@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.42.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.42.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **108 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -465,7 +465,7 @@ Historical index membership, survivorship-free: who was in an index on `as_of_da
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `index` | enum | no | one of `sp500`, `russell1000`, `russell2000`, `russell3000` | Index filter. 'sp500' (~500 large caps; reconstructed history from 1996, incomplete before ~2007, check pit_safe), 'russell1000' (~1000 large/mid), 'russell2000' (~2000 small caps), 'russell3000' (~3000 broad market) — the three Russell indices carry fund-derived history back to 2000-09-30 at medium confidence, with observation spacing that widens before 2007. Omit for no index filter (sector-only or full universe queries). |
+| `index` | enum | no | one of `sp500`, `russell1000`, `russell2000`, `russell3000`, `sp400`, `sp600`, `sp100`, `sp1500`, `djia`, `nasdaq100`, `russellmidcap`, `russelltop200` | Index filter. 'sp500' (~500 large caps; reconstructed history from 1996, incomplete before ~2007, check pit_safe), 'russell1000' (~1000 large/mid), 'russell2000' (~2000 small caps), 'russell3000' (~3000 broad market) — the three Russell indices carry fund-derived history back to 2000-09-30 at medium confidence, with observation spacing that widens before 2007. Built from SEC index-fund portfolio filings, mostly medium or low confidence (date windows), so pit_safe is usually false: 'sp400' (mid caps, from 1999-06), 'sp600' (small caps) and 'sp1500' (S&P 500 + 400 + 600), both from 2000-09, 'sp100' (from 2001-03), 'djia' (30 stocks, from 1999-10), 'nasdaq100' (from 2001-05), 'russellmidcap' (from 2001-09), 'russelltop200' (from 2009-06). Omit for no index filter (sector-only or full universe queries). |
 | `sector` | string | no | — | Sector filter (case-insensitive substring) over the SIC-derived, GICS-aligned label (not licensed GICS — see tool description). E.g. 'Technology', 'Energy'. |
 | `as_of_date` | string | no | — | Historical date (YYYY-MM-DD) for survivorship-free construction. Index queries use index_membership join/leave dates (entrants after the date excluded, later-removed members kept); sector queries use security valid_from/valid_to. Omit for the current universe. |
 | `is_active` | boolean | no | — | Filter to active (currently trading) companies only. Omit to include all. WARNING: setting this to true on a HISTORICAL query reintroduces survivorship bias — companies that were active on as_of_date but later went bankrupt or got acquired will be filtered out.  Leave unset for true PIT backtests. |
@@ -1895,7 +1895,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.42.1); 31 prompts._
+_Generated from the MCP server manifest (v3.42.2); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1939,7 +1939,7 @@ _Generated from the MCP server manifest (v3.42.1); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.42.1); 7 resources._
+_Generated from the MCP server manifest (v3.42.2); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
