@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.43.5) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.43.6) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **108 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -643,7 +643,7 @@ Everything for a 10-K / 10-Q case in ONE call, already cited: the company and th
 | `period` | string | no | default `latest` | 'latest', 'FY2024' or 'Q3-2024'. Ignored when `accession` is given. |
 | `as_of_date` | string | no | — | Point-in-time cutoff: every section reads only what the SEC had accepted by this date. A section that cannot honour it is not run and says so. |
 
-**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`
+**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`, `reading_guide`
 
 ### `get_company_brief_pack`
 
@@ -979,10 +979,10 @@ Upsert a named watchlist with a list of tickers. Replace semantics — the full 
 |---|---|---|---|---|
 | `name` | string | yes | — | Unique-per-user display name. |
 | `tickers` | array | yes | — | US tickers. Normalised to uppercase, deduped. |
-| `criteria` | string | no | — | Optional free-form screening criteria description. |
+| `criteria` | string\|null | no | — | Optional free-form screening criteria description. Null or omitted means no criteria (an edit's `prior.criteria` of null is saved back as-is to undo it). |
 | `weights` | object\|null | no | — | Optional relative position weights, ticker → number (e.g. {"AAPL": 40, "MSFT": 60}). They need NOT sum to 1 or 100 — normalisation is a display decision. Any ticker not in `tickers` is dropped. Omit to leave existing weights untouched; pass null to clear them. |
 
-**Output fields:** `watchlist`, `created`
+**Output fields:** `watchlist`, `created`, `prior`
 
 ### `list_watchlists`
 
@@ -1896,7 +1896,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.43.5); 31 prompts._
+_Generated from the MCP server manifest (v3.43.6); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1940,7 +1940,7 @@ _Generated from the MCP server manifest (v3.43.5); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.43.5); 7 resources._
+_Generated from the MCP server manifest (v3.43.6); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
