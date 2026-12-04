@@ -91,7 +91,7 @@ Founder 2026-11-02: membership dates are facts, and naming an index in plain wor
 - Allowed: plain-text descriptive mentions anywhere (README, docs, examples), e.g. "every S&P 500 member since 1996, including former members, so backtests are survivorship-bias-free". Prefer that over euphemisms such as "large-cap US benchmark universe".
 - Never: an index name as a plan, tier, product or directory-listing NAME (the free tier is "Benchmark"; `server.json` and registry titles carry no index name). No logos, no implied endorsement or licence, never claim data from an index provider.
 - The notice appears ONCE per page that names an index (README "Trademarks", verbatim; other pages the short form: "Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider."), never repeated within a page. `tests/test_trademark_notice.py` pins it.
-- Sources: index membership is built from SEC filings only (founder, 2026-12-03): name them concretely (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' 8-Ks, Form 25 / 15, 8-K12B / 8-K12G3); never name a list website or a fund firm, never say we check against a provider's own lists or announcements, never scrape provider sites.
+- Sources: index membership is built from SEC filings only (founder, 2026-12-03): name them concretely (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / 8-K12G3); never name a list website or a fund firm, never say we check against a provider's own lists or announcements, never scrape provider sites.
 
 ## Docs & git
 

@@ -115,8 +115,8 @@ def test_ddq_carries_no_retired_claims() -> None:
 #: The approved membership sentence (founder, 2026-12-03): index membership is built from SEC filings only.
 SEC_ONLY_MEMBERSHIP = (
     "Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, "
-    "N-30D and N-Q schedules; issuers' 8-Ks, Form 25 / 15, 8-K12B / 8-K12G3); never from an index provider's "
-    "licensed constituent data."
+    "N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / "
+    "8-K12G3); never from an index provider's licensed constituent data."
 )
 
 #: Wording of the retired builds: a public constituent list, news-dated changes, the fund-website Russell panel.
@@ -132,6 +132,9 @@ RETIRED_MEMBERSHIP_WORDING = (
     "Russell panel",
     "2016-12-30",
     "2000-09-30",
+    # The issuer list before the 2026-12-04 correction (the build also reads 10-Ks and 10-Qs); "curated lists" gloss.
+    "issuers' 8-Ks",
+    "curated lists",
 )
 
 MEMBERSHIP_DOCS = ("README.md", "CLAUDE.md", "docs/COMPLIANCE_AND_DDQ.md", "docs/schema.json")
