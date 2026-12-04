@@ -93,7 +93,7 @@ def test_sourcing_claims_are_scoped_to_sec_filings() -> None:
 
 #: DDQ sentences the code and the Terms contradict (2026-10-29 accuracy review).
 DDQ_RETIRED_CLAIMS = (
-    "No web scraping",  # membership reads publicly available constituent lists and fund sponsors' holdings files
+    "No web scraping",  # the pipeline downloads SEC filings and the OpenFIGI mapping programmatically
     "| **PII** | Not present",  # accounts hold emails and names; filings name insiders
     "99.9%",  # plans.ts: self-serve plans carry no SLA or uptime commitment
     "24/7",  # Institutional support is a 4-hour business-hours target, not an SLA
@@ -112,16 +112,61 @@ def test_ddq_carries_no_retired_claims() -> None:
     assert not found, found
 
 
+#: The approved membership sentence (founder, 2026-12-03): index membership is built from SEC filings only.
+SEC_ONLY_MEMBERSHIP = (
+    "Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, "
+    "N-30D and N-Q schedules; issuers' 8-Ks, Form 25 / 15, 8-K12B / 8-K12G3); never from an index provider's "
+    "licensed constituent data."
+)
+
+#: Wording of the retired builds: a public constituent list, news-dated changes, the fund-website Russell panel.
+RETIRED_MEMBERSHIP_WORDING = (
+    "constituent lists",
+    "reports of index changes",
+    "fund_holdings",
+    "public_constituent_list",
+    "historical_seed",
+    "public_list",
+    "fund-holdings observation",
+    "holdings panel",
+    "Russell panel",
+    "2016-12-30",
+    "2000-09-30",
+)
+
+MEMBERSHIP_DOCS = ("README.md", "CLAUDE.md", "docs/COMPLIANCE_AND_DDQ.md", "docs/schema.json")
+
+
 def test_ddq_membership_answer_is_scoped() -> None:
-    """The membership answer names categories of public information, never a website, and never calls membership
-    exact, SEC-only or 1993-deep (founder, 2026-10-29)."""
+    """The membership answer says SEC filings only, never names a website, a fund firm or a provider check, and
+    never calls membership exact or 1993-deep (founder, 2026-10-29; SEC filings only, founder 2026-12-03)."""
     text = _read("docs/COMPLIANCE_AND_DDQ.md")
     section = text.split("- **Index membership:**", 1)[1].split("- **Transformations:**", 1)[0]
-    assert "publicly available constituent lists, public reports of index changes" in section
+    assert SEC_ONLY_MEMBERSHIP in section
     assert "does not fetch data from any index provider's website" in section
-    for banned in ("exact", "SEC-only", "1993", "scrape-free"):
+    for banned in ("exact", "1993", "scrape-free", "public sources", "public information"):
         assert banned not in section, banned
     assert not re.search(r"https?://|www\.|\b[\w-]+\.(org|com|net|io)\b", section), "the answer names a website"
+
+
+@pytest.mark.parametrize("rel", MEMBERSHIP_DOCS)
+def test_membership_docs_carry_no_retired_sourcing_wording(rel: str) -> None:
+    """No public doc still says membership comes from a public list, public reports or a fund-website panel.
+
+    Founder decision 2026-12-03: index membership is built from SEC filings only (``source`` is one of
+    fund_filings, event_filing, rule_calendar, succession_config, segment_identity).
+    """
+    text = _read(rel)
+    found = [w for w in RETIRED_MEMBERSHIP_WORDING if w.lower() in text.lower()]
+    assert not found, (rel, found)
+
+
+def test_readme_membership_row_states_the_sec_only_coverage() -> None:
+    """The README index_membership row names the SEC-only sources and the measured Russell start days."""
+    row = next(ln for ln in _read("README.md").splitlines() if ln.startswith("| `index_membership` |"))
+    assert "SEC filings only" in row
+    assert "RUSSELL1000" in row and "2000-10-02" in row and "2001-04-02" in row
+    assert "effective_known_on" in row and "removal_known_on" in row
 
 
 @pytest.mark.parametrize("rel", ["README.md", "docs/schema.json"])
