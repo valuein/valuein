@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.43.6) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.44.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **108 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -316,7 +316,7 @@ Get the profitability, cash-flow and leverage metrics of a US public company, pl
 
 **Financial Ratios** · min plan `sample` · read-only · paging: none
 
-Financial ratios Valuein precomputes from each company's SEC filings. A bare call returns the ${DEFAULT_RATIO_PERIODS} most recent periods and every category except growth and rank (both large); pass `categories` (e.g. ["growth","rank"]) to get them and `limit` (up to 20) for ...
+Financial ratios Valuein precomputes from each company's SEC filings. A bare call returns the 2 most recent periods and every category except growth and rank (both large); pass `categories` (e.g. ["growth","rank"]) to get them and `limit` (up to 20) for more periods. Served ca...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -465,11 +465,11 @@ Historical index membership, survivorship-free: who was in an index on `as_of_da
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `index` | enum | no | one of `sp500`, `russell1000`, `russell2000`, `russell3000`, `sp400`, `sp600`, `sp100`, `sp1500`, `djia`, `nasdaq100`, `russellmidcap`, `russelltop200` | Index filter. 'sp500' (~500 large caps; reconstructed history from 1996, incomplete before ~2007, check pit_safe), 'russell1000' (~1000 large/mid), 'russell2000' (~2000 small caps), 'russell3000' (~3000 broad market) — the three Russell indices carry fund-derived history back to 2000-09-30 at medium confidence, with observation spacing that widens before 2007. Built from SEC index-fund portfolio filings, mostly medium or low confidence (date windows), so pit_safe is usually false: 'sp400' (mid caps, from 1999-06), 'sp600' (small caps) and 'sp1500' (S&P 500 + 400 + 600), both from 2000-09, 'sp100' (from 2001-03), 'djia' (30 stocks, from 1999-10), 'nasdaq100' (from 2001-05), 'russellmidcap' (from 2001-09), 'russelltop200' (from 2009-06). Omit for no index filter (sector-only or full universe queries). |
+| `index` | enum | no | one of `sp500`, `russell1000`, `russell2000`, `russell3000`, `sp400`, `sp600`, `sp100`, `sp1500`, `djia`, `nasdaq100`, `russellmidcap`, `russelltop200` | Index filter. 'sp500' (~500 large caps; reconstructed history from 1996, incomplete before ~2007, check pit_safe), 'russell1000' (~1000 large/mid), 'russell2000' (~2000 small caps), 'russell3000' (~3000 broad market) — the Russell indices are built from SEC filings only, Russell 1000 from 2000-10-02 and Russell 2000/3000 from 2001-04-02, with fund-filing spacing that widens before about 2005. Built from SEC index-fund portfolio filings, mostly medium or low confidence (date windows), so pit_safe is usually false: 'sp400' (mid caps, from 1999-06), 'sp600' (small caps) and 'sp1500' (S&P 500 + 400 + 600), both from 2000-09, 'sp100' (from 2001-03), 'djia' (30 stocks, from 1999-10), 'nasdaq100' (from 2001-05), 'russellmidcap' (from 2001-09), 'russelltop200' (from 2009-06). Omit for no index filter (sector-only or full universe queries). |
 | `sector` | string | no | — | Sector filter (case-insensitive substring) over the SIC-derived, GICS-aligned label (not licensed GICS — see tool description). E.g. 'Technology', 'Energy'. |
 | `as_of_date` | string | no | — | Historical date (YYYY-MM-DD) for survivorship-free construction. Index queries use index_membership join/leave dates (entrants after the date excluded, later-removed members kept); sector queries use security valid_from/valid_to. Omit for the current universe. |
 | `is_active` | boolean | no | — | Filter to active (currently trading) companies only. Omit to include all. WARNING: setting this to true on a HISTORICAL query reintroduces survivorship bias — companies that were active on as_of_date but later went bankrupt or got acquired will be filtered out.  Leave unset for true PIT backtests. |
-| `as_known` | boolean | no | default `false` | With as_of_date: true returns membership as it was public on that date (a change counts only once a filing or holdings report showed it), false (default) as dated. Requires as_of_date. |
+| `as_known` | boolean | no | default `false` | With as_of_date: true returns membership as it was public on that date (a change counts only once an SEC filing showed it), false (default) as dated. Requires as_of_date. |
 | `include_share_classes` | boolean | no | default `false` | false (default) collapses to one row per CIK (index-provider convention — BRK counts once, not BRK-A + BRK-B). true returns every share-class row (GOOG and GOOGL separately) — for security-level analysis only. |
 | `ticker` | string | no | — | Check ONE company: a ticker or a CIK (SEC identifier), e.g. 'AAPL' or '0000320193'. Returns that company's row if it was a member on as_of_date, none if it was not. A ticker matches the symbol listed ON that date, and a since-delisted member can carry no ticker at all (enriched=false), so prefer the CIK for historical checks. Omit to list the universe. |
 | `limit` | integer | no | default `100` | Rows per page (1–3500; at most 250 are inlined per call). Defaults to 100. `universe_size` always states the full matched count; when more rows remain after this page the response carries a `truncation` envelope — call again with `offset` = its `next_offset`. Universe is deduped to one row per CIK (SP500 ~505, Russell 3000 ~3050). |
@@ -973,16 +973,18 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Save Watchlist** · min plan `sp500` · writes · paging: none
 
-Upsert a named watchlist with a list of tickers. Replace semantics — the full ticker list is the source of truth for that name. Use this for both creation AND modification (delete + recreate is not required for edits). 500-ticker cap per list. Names are case-insensitive unique...
+Create, change or replace a named watchlist of tickers or CIKs. To CHANGE a list pass `add` and/or `remove`: they apply to the list as it is when the write runs (a write held for approval and approved later never undoes a change made in between), `add` on a missing list create...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `name` | string | yes | — | Unique-per-user display name. |
-| `tickers` | array | yes | — | US tickers. Normalised to uppercase, deduped. |
-| `criteria` | string\|null | no | — | Optional free-form screening criteria description. Null or omitted means no criteria (an edit's `prior.criteria` of null is saved back as-is to undo it). |
-| `weights` | object\|null | no | — | Optional relative position weights, ticker → number (e.g. {"AAPL": 40, "MSFT": 60}). They need NOT sum to 1 or 100 — normalisation is a display decision. Any ticker not in `tickers` is dropped. Omit to leave existing weights untouched; pass null to clear them. |
+| `tickers` | array | no | — | The WHOLE list, to create a list or replace it on purpose: every company not named here is removed. To add or remove companies, use `add` / `remove` instead (not both). Normalised to uppercase, deduped. |
+| `add` | array | no | — | Companies to add to the list as it is when the write runs; a missing list is created with them. One already in the list is reported in `changes.already_in_list`. Not with `tickers`. |
+| `remove` | array | no | — | Companies to remove from the list as it is when the write runs. One not in the list is a no-op, reported in `changes.not_in_list`. Not with `tickers`; not a company also in `add`. |
+| `criteria` | string\|null | no | — | Optional free-form screening criteria description. With `tickers`, null or omitted means no criteria (an edit's `prior.criteria` of null is saved back as-is to undo it). With `add` / `remove`, omit it to keep the list's criteria; null clears them. |
+| `weights` | object\|null | no | — | Optional relative position weights, ticker → number (e.g. {"AAPL": 40, "MSFT": 60}). They need NOT sum to 1 or 100 — normalisation is a display decision. Any ticker not in the saved list is dropped. Omit to leave existing weights untouched; pass null to clear them. With `tickers` the map replaces the stored one; with `add` / `remove` it sets the weights of the tickers it names and keeps the rest. |
 
-**Output fields:** `watchlist`, `created`, `prior`
+**Output fields:** `watchlist`, `created`, `prior`, `changes`
 
 ### `list_watchlists`
 
@@ -1214,7 +1216,7 @@ List the caller's own staged actions still awaiting a human decision (status='pr
 
 **Schedule Task** · min plan `sp500` · writes · paging: none
 
-Defer a follow-up task ("re-check AAPL margin compression in 30 days") for up to ${MAX_WAKE_HORIZON_DAYS} days. This is an AGENT-facing primitive — call it mid-conversation/mid-run when you decide something is worth re-checking later; it is NOT a human-authorable "new task" fo...
+Defer a follow-up task ("re-check AAPL margin compression in 30 days") for up to 90 days. This is an AGENT-facing primitive — call it mid-conversation/mid-run when you decide something is worth re-checking later; it is NOT a human-authorable "new task" form (use the Workspace'...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1896,7 +1898,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.43.6); 31 prompts._
+_Generated from the MCP server manifest (v3.44.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1940,7 +1942,7 @@ _Generated from the MCP server manifest (v3.43.6); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.43.6); 7 resources._
+_Generated from the MCP server manifest (v3.44.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
