@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.45.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.45.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1358,10 +1358,10 @@ Create or update one of your agents: a saved goal, companies and trigger. Omit `
 | `name` | string | yes | — | Human-readable label. |
 | `goal` | string | yes | — | What this agent is trying to accomplish: it directs an autonomous agent and documents a workflow agent's steps. |
 | `tickers` | array | yes | — | US tickers this agent operates over. Normalised to uppercase. |
-| `agent_type` | enum | yes | one of `workflow`, `autonomous` | Required on every call and fixed at creation: an update with a different type is refused (delete and recreate the agent to change it). "workflow" runs a fixed list of `steps`, free. "autonomous" is AI-directed and billed to your own AI key first, then your balance; it may set `managed_model`. |
+| `agent_type` | enum | yes | one of `workflow`, `autonomous` | Required on every call and fixed at creation: an update with a different type is refused (delete and recreate the agent to change it). "workflow" runs a fixed list of `steps`, free. "autonomous" is AI-directed and billed to your own AI key first, then your balance. |
 | `when` | enum | yes | one of `manual`, `schedule` | "manual" runs only through `run_agent` or the Workspace; "schedule" runs on the `schedule` object (weekly needs `day_of_week`, monthly `day_of_month`). |
 | `schedule` | object | no | — | Required when when="schedule"; ignored otherwise. |
-| `managed_model` | string | no | — | Model for an `autonomous` agent's runs on your balance (used when no own AI key is connected); only valid for `autonomous`. Omit for the account default. |
+| `managed_model` | string | no | — | Accepted for compatibility and ignored; omit it. Runs on your Valuein balance use Valuein's one model, and runs on your own AI key use that key's model. Only valid for `autonomous`. |
 | `steps` | array | no | — | The fixed steps of a `workflow` agent, each `{ kind: "tool" \| "sop", name, args, label? }`. Required and non-empty when creating a workflow agent; omit it for an `autonomous` agent. |
 
 **Output fields:** `agent`, `created`
@@ -1931,7 +1931,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.45.0); 31 prompts._
+_Generated from the MCP server manifest (v3.45.1); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1975,7 +1975,7 @@ _Generated from the MCP server manifest (v3.45.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.45.0); 7 resources._
+_Generated from the MCP server manifest (v3.45.1); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
