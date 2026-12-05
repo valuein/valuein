@@ -138,9 +138,9 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.44.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.45.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
-**108 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
+**110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
 Plan keys: `sample` = Sample · `sp500` = Benchmark (free) · `pro` = Pro · `full` = Institutional.
 
@@ -242,7 +242,8 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`project_three_statement`](#project_three_statement) | Project Linked Three-Statement Model | `sp500` | read-only | none |
 | [`compute_lbo`](#compute_lbo) | Compute LBO Returns (IRR + MOIC) | `sp500` | read-only | none |
 | [`compute_accretion_dilution`](#compute_accretion_dilution) | Compute M&A Accretion/Dilution | `sp500` | read-only | none |
-| [`compute_price_multiples`](#compute_price_multiples) | Compute Multiples on Your Price | `sp500` | read-only | none |
+| [`audit_lookahead`](#audit_lookahead) | Look-Ahead Audit | `sp500` | read-only | none |
+| [`compute_price_multiples`](#compute_price_multiples) | Compute Multiples on Your Price | `sample` | read-only | none |
 | [`update_report`](#update_report) | Update Report Sections | `sp500` | writes | none |
 | [`edit_report`](#edit_report) | Edit Report Draft (Anchored) | `sp500` | writes | none |
 | [`list_report_versions`](#list_report_versions) | List Report Versions | `sample` | read-only | cursor |
@@ -256,12 +257,13 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`generate_research_brief_docx`](#generate_research_brief_docx) | Generate Research Brief (docx) | `pro` | writes | none |
 | [`generate_comps_xlsx`](#generate_comps_xlsx) | Generate Peer Comparables Workbook (xlsx) | `pro` | writes | none |
 | [`generate_lbo_xlsx`](#generate_lbo_xlsx) | Generate LBO Workbook (xlsx) | `pro` | writes | none |
+| [`generate_three_statement_xlsx`](#generate_three_statement_xlsx) | Generate Three-Statement Workbook (xlsx) | `pro` | read-only | none |
 
 ### `search_companies`
 
 **Search Companies** · min plan `sample` · read-only · paging: none
 
-Search for US public companies by name, ticker symbol, CIK (SEC identifier), or SIC industry code. Returns ticker, company name, sector, industry, exchange, and current S&P 500 membership status. Use this tool to resolve a company name to ticker/CIK before calling `get_company...
+Find a US public company by name, ticker, CIK or SIC code and get its stable `cik`. Call it once, then pass `cik` to every other tool: a ticker can be recycled to another company (DEC, AMR). `resolution` says what happened: `resolved`, `ticker_reused`, `inactive` (no longer fi...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -280,7 +282,7 @@ Search for US public companies by name, ticker symbol, CIK (SEC identifier), or 
 
 **Company Fundamentals** · min plan `sample` · read-only · paging: none
 
-Retrieve standardized SEC EDGAR fundamental financial metrics for a US public company. Returns revenue, gross profit, operating income, net income, EPS (diluted), total assets, total liabilities, stockholders' equity, cash & equivalents, total debt, operating cash flow, and ca...
+As-reported financial statement figures for one company by fiscal period, from 10-K and 10-Q filings: revenue, gross profit, operating income, net income, diluted EPS, assets, liabilities, equity, cash, debt, operating cash flow and capex, each with its `fact_id`. Use it for s...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -300,7 +302,7 @@ Retrieve standardized SEC EDGAR fundamental financial metrics for a US public co
 
 **Valuation Metrics** · min plan `sample` · read-only · paging: none
 
-Get the profitability, cash-flow and leverage metrics of a US public company, plus two parameter-free reference points. No price-based multiple is published, so none is returned and you must never compute one; if the user needs a price, ask for it and label it user-supplied. T...
+Profitability, cash-flow and leverage metrics per period for one company (margins, returns, debt to equity, free cash flow), each with its provenance, plus two assumption-free reference points (`graham_number`, `ncav_per_share`). Use it when the provenance or the reference poi...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -316,7 +318,7 @@ Get the profitability, cash-flow and leverage metrics of a US public company, pl
 
 **Financial Ratios** · min plan `sample` · read-only · paging: none
 
-Financial ratios Valuein precomputes from each company's SEC filings. A bare call returns the 2 most recent periods and every category except growth and rank (both large); pass `categories` (e.g. ["growth","rank"]) to get them and `limit` (up to 20) for more periods. Served ca...
+Precomputed ratios for one company by period. A bare call returns the 2 most recent periods without growth and rank; pass `categories` for those and `limit` (up to 20) for more periods. Categories: profitability, liquidity, leverage, efficiency, per-share, owner earnings (owne...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -333,7 +335,7 @@ Financial ratios Valuein precomputes from each company's SEC filings. A bare cal
 
 **SEC Filing Links** · min plan `sample` · read-only · paging: none
 
-Get direct links to original SEC EDGAR filings for any US public company. Returns four per-filing deep links: `sec_url` (the EDGAR filing-index page listing every document), `viewer_url` (the cgi-bin Financial-Report viewer for the specific accession), `inline_viewer_url` (the...
+Links to a company's original SEC EDGAR filings, filtered by form and date: per filing `inline_viewer_url`, `document_url`, `viewer_url` and `sec_url` (prefer them in that order; the first is the strongest provenance link). Use it to list filings or find an accession for `list...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -350,7 +352,7 @@ Get direct links to original SEC EDGAR filings for any US public company. Return
 
 **Filed Form Types** · min plan `sample` · read-only · paging: none
 
-Which SEC form types each of up to 200 companies filed in the last N months (default 24), as a count per form, in ONE call. Use it to offer only forms a company set actually files (10-K, 10-Q, 20-F, 40-F, 6-K, 8-K, DEF 14A, ...). Amendments count toward their base form (10-K/A...
+Which SEC form types each of up to 200 companies filed in the last N months (default 24), as a count per form, in one call. Use it to offer only the forms a set of companies actually files; amendments count toward their base form. A company that could not be read is `readable:...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -363,7 +365,7 @@ Which SEC form types each of up to 200 companies filed in the last N months (def
 
 **Latest Filings** · min plan `sample` · read-only · paging: none
 
-The newest SEC filing per company per form, for up to 50 companies in ONE call: ticker, cik, form (as filed, `10-Q/A` when an amendment is the newest), accession and SEC `accepted_at`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`); amendments count toward their base ...
+The newest SEC filing per company per form, for up to 50 companies in one call: form (an amendment shows as `10-Q/A`), accession and `accepted_at`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`). `readable: false` means a company could not be read (`unreadable_tickers...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -376,12 +378,12 @@ The newest SEC filing per company per form, for up to 50 companies in ONE call: 
 
 **List Filing Sections** · min plan `sample` · read-only · paging: none
 
-Table of contents of any SEC filing (10-K / 10-Q / 8-K and amendments by Item; 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM and every other form as the whole `document`, a 6-K with its EX-99 exhibits) so an agent can read the filing's WORDS: returns the form, filing/period...
+Table of contents of any SEC filing, so you can read its words: form, dates, document link and each section's `key`, `title`, `char_count` and `first_line`. 10-K and 10-Q keys are Item numbers (`7`, `1A`, `I-2`, `II-1A`), notes are `note-N`, an amendment opens with `explanator...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker, e.g. AAPL — or a CIK (SEC identifier), e.g. '0000320193'. A CIK is the stable identifier. |
-| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. |
+| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. Your plan's filing-history window: the free sample, 5 years of its companies; Benchmark, S&P 500 companies; Pro, filings from 2011; Institutional, everything. |
 | `as_of_date` | string | no | — | Point-in-time guard (YYYY-MM-DD). A filing is its own as-of: if it was accepted by the SEC after this date the call is refused rather than reading text that did not exist yet. |
 
 **Output fields:** `ticker`, `accession_id`, `form_type`, `filing_date`, `report_date`, `accepted_at`, `source_url`, `sec_url`, `total_chars`, `sections`, `notes`, `unread_documents`, `provenance_note`
@@ -390,14 +392,14 @@ Table of contents of any SEC filing (10-K / 10-Q / 8-K and amendments by Item; 2
 
 **Read Filing Section** · min plan `sample` · read-only · paging: none
 
-Read one section of any SEC filing (a form without Items is read as `document`, paged) as plain text: MD&A (10-K `7`, 10-Q `I-2`), Risk Factors (`1A`, `II-1A`), Legal Proceedings, Controls, a financial-statement note (`note-3`), an 8-K Item (`2.02`, `5.02`) or its press-releas...
+Read one section of an SEC filing as plain text (tables as `label | value` pipe rows): MD&A, Risk Factors, a note, an 8-K Item or its press release, or the whole `document`. Use it after `list_filing_sections` (valid keys and sizes) or `find_in_filing` (a hit's `key` and `offs...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker, e.g. AAPL — or a CIK (SEC identifier), e.g. '0000320193'. A CIK is the stable identifier. |
-| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. |
+| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. Your plan's filing-history window: the free sample, 5 years of its companies; Benchmark, S&P 500 companies; Pro, filings from 2011; Institutional, everything. |
 | `as_of_date` | string | no | — | Point-in-time guard (YYYY-MM-DD). A filing is its own as-of: if it was accepted by the SEC after this date the call is refused rather than reading text that did not exist yet. |
-| `key` | string | yes | — | Section key from list_filing_sections: '7', '1A', 'I-2', 'II-1A', 'note-3', 'explanatory-note', '2.02', 'ex-99.1', 'document'. |
+| `key` | string | yes | — | Section key from list_filing_sections: '7', '1A', 'I-2', 'II-1A', 'note-3', 'explanatory-note', '2.02', 'ex-99.1', 'document'. 10-K keys are Item numbers (1 to 16 when present); 10-Q keys are I-1..I-4 and II-1, II-1A, II-2, II-5, II-6; 8-K keys are its Items (`2.02` results, `5.02` officers, `7.01` Regulation FD, `8.01` other events; `5`, `7`, `12` before August 2004) and each EX-99 exhibit (up to the first 4). `document` is the whole filing, exhibits included: read it when an Item is only a page pointer. |
 | `offset` | integer | no | default `0` | Character offset to start from; use the previous page's next_offset. |
 | `max_chars` | integer | no | default `20000` | Page size in characters (1000-60000). Defaults to 20000. |
 
@@ -407,20 +409,20 @@ Read one section of any SEC filing (a form without Items is read as `document`, 
 
 **Find in Filing** · min plan `sample` · read-only · paging: none
 
-Find a statement, note, heading or phrase inside any SEC filing (an 8-K's or 6-K's EX-99 exhibits included) and get where to read it, like grep over the filing: 'Consolidated Balance Sheets', 'goodwill impairment', 'Note 7', 'Risk Factors'. Searches the same text read_filing_s...
+Find a statement, note, heading or exact phrase inside one SEC filing (8-K and 6-K exhibits included), like grep: each hit returns the `key` and `offset` to pass to `read_filing_section`. Matching is exact words, case-insensitive, never by meaning; separate alternatives with `...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker, e.g. AAPL — or a CIK (SEC identifier), e.g. '0000320193'. A CIK is the stable identifier. |
-| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. |
+| `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. Your plan's filing-history window: the free sample, 5 years of its companies; Benchmark, S&P 500 companies; Pro, filings from 2011; Institutional, everything. |
 | `as_of_date` | string | no | — | Point-in-time guard (YYYY-MM-DD). A filing is its own as-of: if it was accepted by the SEC after this date the call is refused rather than reading text that did not exist yet. |
-| `query` | string | yes | — | Words or a phrase to find, e.g. 'Consolidated Balance Sheets', 'Note 7', 'goodwill impairment'. Separate alternatives with '\|'. |
+| `query` | string | yes | — | Words or a phrase to find, e.g. 'Consolidated Balance Sheets', 'Note 7', 'goodwill impairment'. Separate alternatives with '\|'. Case-insensitive; words may be split by line breaks, table pipes or punctuation ('Note 7 – Debt' = 'NOTE 7. DEBT'); '&' = 'and'; a word also finds longer forms ('sheet' finds 'Sheets'); a number is whole ('Note 1' never finds 'Note 12'). No regular expressions. |
 | `match` | enum | no | one of `phrase`, `all_words`; default `phrase` | 'phrase' (default): the words in order. 'all_words': every word within 300 characters, any order. |
 | `section` | string | no | — | Search only this section key from list_filing_sections ('7', 'II-1A', 'note-3', 'ex-99.1'). Omit to search the whole filing. |
 | `kinds` | array | no | — | Keep only these hit kinds, e.g. ['heading'] for section and statement titles. Omit for every kind. |
 | `case_sensitive` | boolean | no | default `false` | Match letter case exactly. Default false. |
 | `whole_word` | boolean | no | default `false` | Match each word whole: 'sheet' no longer finds 'Sheets'. Default false. |
-| `sort` | enum | no | one of `relevance`, `position`; default `relevance` | 'relevance' (default): best place to read first. 'position': document order. |
+| `sort` | enum | no | one of `relevance`, `position`; default `relevance` | 'relevance' (default): best place to read first: `heading` (a title followed by the statement or note itself, ranked by how much follows it), then `text`, `table`, and last `toc` (a contents entry); equal headings in document order. 'position': document order. |
 | `max_results` | integer | no | default `10` | Hits returned (1-50). Defaults to 10; total_matches still counts every hit. |
 | `context_chars` | integer | no | default `200` | Characters of text either side of each match in its snippet (0-600). Defaults to 200. |
 
@@ -430,7 +432,7 @@ Find a statement, note, heading or phrase inside any SEC filing (an 8-K's or 6-K
 
 **Capital Allocation Profile** · min plan `sample` · read-only · paging: none
 
-Get a multi-year capital allocation breakdown for a US public company. Shows how management deploys cash across all six categories — capex, R&D, M&A, dividends, buybacks, and debt — plus pre-computed deployment ratios (% of operating cash flow) and over-distribution flags. Use...
+How a company deploys its cash over several years: capex, R&D, acquisitions, dividends, buybacks and debt, as shares of operating cash flow, plus stock-based compensation and three over-distribution `flags` (`buybacks_exceed_fcf`, `total_returns_exceed_fcf`, `debt_funded_distr...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -444,7 +446,7 @@ Get a multi-year capital allocation breakdown for a US public company. Shows how
 
 **Peer Comparables** · min plan `sample` · read-only · paging: none
 
-Get ratio-based peer comparison for a company and its closest competitors by SIC industry code. Returns pipeline-computed ratios from up to 10 peers alongside the subject company for direct benchmarking. Ratio categories: profitability, liquidity, leverage, efficiency, per_sha...
+Ratios for a company and up to 10 of its closest peers by SIC code, side by side: profitability, liquidity, leverage, efficiency, per-share, owner earnings and price-free reference values (TTM when available). Use it to benchmark one company; for a market-wide ranking use `scr...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -461,7 +463,7 @@ Get ratio-based peer comparison for a company and its closest competitors by SIC
 
 **Point-in-Time Universe** · min plan `sample` · read-only · paging: offset
 
-Historical index membership, survivorship-free: who was in an index on `as_of_date` (companies that existed and belonged on that exact date, including ones delisted since; no hindsight). Use it INSTEAD OF `search_companies` for any past date ("Was X in the S&P 500 on Y?"); `se...
+Who was in an index on `as_of_date`, survivorship-free (members on that date, including those delisted since). Use it for any past date; for current S&P 500 members use `search_companies`. To check one company pass its CIK, `index` and the date: present means member. Coverage:...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -481,7 +483,7 @@ Historical index membership, survivorship-free: who was in an index on `as_of_da
 
 **Compute-Ready Stream** · min plan `sample` · read-only · paging: none
 
-Returns a short-lived (5-min) download URL for a bulk Parquet object that can be piped directly into Python/DuckDB/Polars for high-throughput computation that exceeds the MCP context window. The URL streams the object straight from Valuein storage and supports HTTP range reads...
+A short-lived (5-min) signed download URL for one bulk Parquet object, for work larger than the context window: `duckdb.read_parquet(url)` or `pl.read_parquet(url)` read it directly (HTTP range reads). Datasets: `fact` (one company: pass `ticker`), `ratio` (every computed rati...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -494,7 +496,7 @@ Returns a short-lived (5-min) download URL for a bulk Parquet object that can be
 
 **Describe Data Schema** · min plan `sample` · read-only · paging: none
 
-Describes the Valuein SEC data warehouse. With no arguments it lists every table with a one-line description and its column count; pass `table` (e.g. 'fact') for that table's columns, types, primary keys and foreign-key references. Use this tool to understand the data model be...
+The Valuein SEC data model: with no arguments, every table with a one-line description and its column count; with `table` (e.g. `fact`), that table's columns, types, primary keys and references. Use it to understand a table before reading it with another tool or `get_compute_r...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -506,7 +508,7 @@ Describes the Valuein SEC data warehouse. With no arguments it lists every table
 
 **List Research Playbooks (SOPs)** · min plan `sample` · read-only · paging: none
 
-List Valuein's expert research playbooks — the step-by-step procedures a senior equity analyst follows, each encoding the exact tool sequence, parallel-wave grouping, and output structure for one task (research brief, screen and shortlist, forensic quality audit, capital-alloc...
+List Valuein's research playbooks and skills: the tool order, the parallel steps and the output shape for one task each (research brief, screen and shortlist, forensic audit, capital-allocation review, survivorship-free backtest, smart-money brief and more). Call it first for ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -518,7 +520,7 @@ List Valuein's expert research playbooks — the step-by-step procedures a senio
 
 **Get Research Playbook (SOP)** · min plan `sample` · read-only · paging: none
 
-Load one expert research playbook by name (discover names with `list_sops`). Returns the full procedure: the ordered tool sequence, which calls to group into parallel waves, the provenance and citation rules, and the exact output structure. Supply the playbook's arguments (e.g...
+Load one Valuein research playbook by name (names from `list_sops`): the ordered tool sequence, which calls to run in parallel, the citation rules and the output structure. Pass the playbook's arguments (e.g. `ticker`) for a ready-to-run plan, or omit them for the template wit...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -552,7 +554,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `facts` | array | yes | — | The facts to verify, 1–50 of them. Group a report's whole citation list here rather than calling once per figure. Duplicate (ticker, fact_id) pairs are resolved once and returned once, in first-seen order. |
+| `facts` | array | yes | — | The facts to verify, 1–50 of them. Group a report's whole citation list here rather than calling once per figure. Duplicate (ticker, fact_id) pairs are resolved once and returned once, in first-seen order. Derived items may span at most 5 companies per call: split a larger batch by company. A derived item's `code` is permanent (it cannot be proven) except UPSTREAM_UNAVAILABLE, STALE_SNAPSHOT, RATE_LIMITED, R2_CONCURRENCY and INTERNAL_ERROR, which are transient: retry. |
 | `as_of_date` | string | no | — | Point-in-time cut (YYYY-MM-DD) for `derived_id` items: an input whose filing was accepted after this date is INPUT_NOT_FOUND. Fact items are unaffected. |
 
 **Output fields:** `results`, `summary`
@@ -586,7 +588,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Compare Financial Periods** · min plan `sample` · read-only · paging: none
 
-Compare a company's core financial metrics across two fiscal periods side-by-side. Shows absolute and percentage changes with significance classification (minor &lt; 5%, notable 5–15%, significant > 15%). Each row's `derived_id` cites the percentage change (`delta_pct_display`) a...
+One company's core metrics for two fiscal periods side by side, with the change. Periods are `FY2024` or `Q1-2024`; pass the earlier as `period_a` (an inverted pair is swapped and flagged `swapped`). Quote `period_a_display`, `period_b_display`, `delta_display` and `delta_pct_...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -602,7 +604,7 @@ Compare a company's core financial metrics across two fiscal periods side-by-sid
 
 **Screen Universe by Factor Scores** · min plan `sample` · read-only · paging: offset
 
-Rank companies by cross-sectional factor scores from [withheld]. Returns the underlying factors (roe, gross_margin, operating_margin, net_profit_margin, revenue_growth_yoy, fcf_to_assets, debt_to_equity, asset_turnover, current_ratio, piotroski_f_score) plus their p...
+Rank companies by cross-sectional factor scores: ROE, margins, revenue growth, free cash flow to assets, debt to equity, asset turnover, current ratio and Piotroski F-score, each with a percentile rank (1.0 best). [withheld] (the default sort) is a multi-factor shortcut;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -620,7 +622,7 @@ Rank companies by cross-sectional factor scores from [withheld]. Returns the und
 
 **Earnings Signals** · min plan `sample` · read-only · paging: none
 
-Reported earnings results and a model-derived earnings-trend signal for a company, by fiscal period: actual reported EPS, a trailing-trend EPS estimate ([withheld]), the deviation of actual vs that trend (`eps_surprise_pct`), reported revenue, and year-over-year revenue g...
+Reported EPS and revenue by fiscal period with year-over-year revenue growth, plus [withheld] (a trend estimate from the company's own prior EPS) and `eps_surprise_pct` (the print against that trend). [withheld] is not analyst consensus: Valuein carries no consensus ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -634,7 +636,7 @@ Reported earnings results and a model-derived earnings-trend signal for a compan
 
 **Filing Review Pack** · min plan `sample` · read-only · paging: none
 
-Everything for a 10-K / 10-Q case in ONE call, already cited: the company and the filing (form, accession, period, filed date), this period against the prior comparable period (`compare_periods`, with `derived_id`s), key ratios, earnings signals, forensic flags (`forensic_audi...
+Everything for a 10-K or 10-Q case in one call, already cited: the filing, this period against the prior comparable one, key ratios, earnings signals, forensic flags, restatements, and the filing's reading order (each stop with its exact `read_filing_section` arguments and a `...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -649,7 +651,7 @@ Everything for a 10-K / 10-Q case in ONE call, already cited: the company and th
 
 **Company Brief Pack** · min plan `sample` · read-only · paging: none
 
-The starting bundle for a company case in ONE call, already cited: latest annual and latest quarterly fundamentals, peers (by SIC) with their ratios, and valuation metrics. Each section is the underlying tool's output unchanged (`value`, `fact_id`, `availability`, `metrics_dis...
+The starting bundle for a company case in one call, already cited: latest annual and quarterly fundamentals, SIC peers with their ratios, and valuation metrics. Each section is the underlying tool's output unchanged: quote `metrics_display` exactly. A section above the plan or...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -662,7 +664,7 @@ The starting bundle for a company case in ONE call, already cited: latest annual
 
 **Restatement Radar Feed** · min plan `sample` · read-only · paging: cursor
 
-List financial-statement restatements — facts a later SEC filing materially changed from what was originally reported. Each event carries the as-reported value, the restated value, the signed delta, a severity bucket, the RAW XBRL tag both filings used (the diff is same-tag, s...
+Figures a later SEC filing changed from what was first reported. Each event has the original and restated value, the change, both accessions, an importance tier and `disclosure_class`: `non_reliance` (an 8-K Item 4.02), `amended` (a 10-K/A or 10-Q/A) or `undisclosed` (changed ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -688,7 +690,7 @@ List financial-statement restatements — facts a later SEC filing materially ch
 
 **Explain a Restatement** · min plan `sample` · read-only · paging: none
 
-Why did a restating filing change a number? Reads the RESTATING filing itself (the `current_accession` of a `list_restatements` event) and returns the sentence in which the company states the cause, with the section it sits in. `cause` is `error` (an error correction), `merger...
+Why a restating filing changed a number: reads that filing and returns the company's own sentence stating the cause, with its section. Use it for one event from `list_restatements` (pass its `cik` and `current_accession`). Returns `cause` (`error`, `merger`, `reclass` or `none...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -702,7 +704,7 @@ Why did a restating filing change a number? Reads the RESTATING filing itself (t
 
 **Submit Feedback** · min plan `sample` · writes · paging: none
 
-File product feedback to the Valuein team — a bug, feature request, experience note, or data-quality issue — directly from the agent surface. Plan: every plan, including no sign-in (no token required), so an agent can report a rough edge in-band without the human leaving the c...
+Send product feedback to the Valuein team: a bug, a feature request, an experience note or a data-quality issue. Use it when you hit friction (a tool error, missing data, a result that contradicts its description) or, after a task, when the user agrees to share what worked; as...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -727,7 +729,7 @@ File product feedback to the Valuein team — a bug, feature request, experience
 
 **Submit Artifact Feedback** · min plan `sample` · writes · paging: none
 
-File EXPLICIT, structured feedback about a specific artifact you (or the model) produced — a chat message, a report, a tool call, or the schema.
+Record a structured judgement on one thing you or the model produced (a chat message, a report, a tool call or the schema): `target_type`, `target_id` and a `sentiment` (`positive`, `negative` or `correction`), optionally a `reason` (e.g. `wrong_number`, `bad_citation`), the `...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -748,7 +750,7 @@ File EXPLICIT, structured feedback about a specific artifact you (or the model) 
 
 **Insider Transactions** · min plan `full` · read-only · paging: none
 
-Form 3 / 4 / 5 / 144 line items for a US public company. Returns each transaction (or initial holding / proposed sale) with the insider's name, role, transaction code, share count, price, and notional. Filters by lookback window, transaction code (P=purchase, S=sale, A=grant, ...
+Form 3, 4, 5 and 144 line items for one company: each transaction, initial holding or proposed sale with the insider's name, role, transaction code, shares, price and value. Filter by lookback window, transaction code (P purchase, S sale, A grant, M option exercise, F tax with...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -767,7 +769,7 @@ Form 3 / 4 / 5 / 144 line items for a US public company. Returns each transactio
 
 **Institutional Holdings (by issuer)** · min plan `full` · read-only · paging: none
 
-Returns top-N institutional holders of a US public company at a specific period_end (by default the latest period whose 45-day 13F filing window has closed), with aggregate institutional shares, total market value, holder count, and HHI concentration (sum of squared share-of-t...
+Top institutional (13F) holders of one company at a quarter end, with aggregate shares, market value, holder count and HHI concentration computed over every 13F holder, not only the rows returned. By default it reads the latest quarter whose 45-day filing window has closed: 13...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -784,7 +786,7 @@ Returns top-N institutional holders of a US public company at a specific period_
 
 **Manager Portfolio (13F by filer)** · min plan `full` · read-only · paging: none
 
-Returns a 13F filer's full portfolio at a specific period_end (latest by default), with QoQ deltas vs the prior quarter (new / increased / decreased / exited / unchanged). Specify the filer either by filer_cik (preferred) or filer_name (fuzzy match against entity.name; multipl...
+One 13F filer's full portfolio at a quarter end (latest by default), with the change against the prior quarter per position (new, increased, decreased, exited, unchanged). Name the filer by `filer_cik` (preferred) or `filer_name` (several matches return an ambiguity error list...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -802,7 +804,7 @@ Returns a 13F filer's full portfolio at a specific period_end (latest by default
 
 **Blockholders (SC 13D / 13G)** · min plan `full` · read-only · paging: none
 
-Returns SC 13D / SC 13G blockholder disclosures (5%+ stakes) for a US public company. Each row carries percent_owned, sole/shared voting + dispositive split, schedule_type, and the first-class ``going_active`` flag — TRUE when the same filer flipped 13G → 13D within the lookba...
+Schedule 13D and 13G filings (5%+ stakes) for one company: `percent_owned`, voting and dispositive power, `schedule_type` and `going_active` (true when the same filer moved from 13G to 13D inside the lookback window, the clearest activist signal here). `latest_only` (default t...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -820,7 +822,7 @@ Returns SC 13D / SC 13G blockholder disclosures (5%+ stakes) for a US public com
 
 **Insider Sentiment (composite)** · min plan `full` · read-only · paging: none
 
-Role-weighted insider sentiment score on a fixed [-100, +100] scale for a single issuer over a lookback window. Role weights: CEO/CFO = 3.0 (via officer_title pattern), other NEO Officer = 2.0, 10%-Owner = 1.5, Director = 1.0. P = +1, S = -1; option exercises, grants, and tax ...
+Net direction of one company's insider buying and selling over a lookback window, weighted by role (CEO and CFO 3, other officers 2, 10% owners 1.5, directors 1) on a fixed [-100, +100] scale; purchases count +1, sales -1, and grants, exercises and tax withholdings are neutral...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -834,7 +836,7 @@ Role-weighted insider sentiment score on a fixed [-100, +100] scale for a single
 
 **Top Holders (composite, classified)** · min plan `full` · read-only · paging: none
 
-Classification-aware UNION across insider transactions (latest post_transaction_shares per insider), 13F institutional holdings, and SC 13D / 13G blockholder filings for one issuer. Each row carries holder_class ∈ {insider, institutional, blockholder_13D, blockholder_13G}. Ded...
+One company's holders across insider filings (each insider's latest holding), 13F institutions and 13D/13G blockholders, in one classified list: each row has `holder_class` (`insider`, `institutional`, `blockholder_13D`, `blockholder_13G`). A filer that appears in several sour...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -850,7 +852,7 @@ Classification-aware UNION across insider transactions (latest post_transaction_
 
 **Smart Money Flow (composite)** · min plan `full` · read-only · paging: none
 
-Composite flow score on [-100, +100] aggregating insider transactions, 13F institutional Δ-shares vs the prior quarter, and SC 13D/13G blockholder changes over a lookback window. Each component normalised independently, then combined with configurable weights (default: institu...
+Net direction of insider trades, 13F holders and 13D/13G blockholders for one company over a lookback window, as a unitless composite on [-100, +100] with each component shown so you can say why. It is a directional signal on a matched top-holder basis, not the full institutio...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -867,7 +869,7 @@ Composite flow score on [-100, +100] aggregating insider transactions, 13F insti
 
 **Ownership Pack** · min plan `full` · read-only · paging: none
 
-Who owns the company and who is moving, in ONE call, already cited: top holders (13F, insiders, 13D/13G), recent insider transactions and insider sentiment, blockholders including 13G to 13D flips (`going_active`), and the smart-money flow composite. Each section is the underl...
+Who owns a company and who is moving, in one call, already cited: top holders (13F, insiders, 13D/13G), recent insider transactions and sentiment, blockholders with 13G to 13D flips (`going_active`), and the smart-money flow. Each section is the underlying tool's output unchan...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -881,11 +883,11 @@ Who owns the company and who is moving, in ONE call, already cited: top holders 
 
 **Restore a Deleted Item** · min plan `sp500` · writes · paging: none
 
-Undo a delete: restores a watchlist, signal or report that `delete_*` archived, a rule, citation override or uploaded document that `delete_*` removed, a memory entry removed by `delete_agent_memory` (id = its key), an inbox item hidden by `dismiss_inbox_item` (id = inbox_id),...
+Restore a deleted record to the state it held before the delete: a watchlist, Signal, report, rule, citation correction, uploaded document, memory note, dismissed inbox item, cancelled scheduled task or agent. Key args: `kind` (each kind's limits are on the argument) and `id`....
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `kind` | enum | yes | one of `watchlist`, `signal`, `report`, `rule`, `citation_override`, `uploaded_document`, `agent_memory`, `inbox_item`, `scheduled_task`, `agent` | Which record type to restore. |
+| `kind` | enum | yes | one of `watchlist`, `signal`, `report`, `rule`, `citation_override`, `uploaded_document`, `agent_memory`, `inbox_item`, `scheduled_task`, `agent` | Which record type to restore. Each comes back as it was before the delete, with these limits. signal: a paused one comes back paused. report: its prior status and visibility (private when that was not recorded). rule: resumes evaluating; refused when the Signal cap is full. citation_override: a person's correction, restored only by that person's Undo click in the Workspace, until a new save for the same fact replaces it. uploaded_document: only within its 24-hour life while its file exists. agent_memory: refused (`key_taken`) if the key was written again since. scheduled_task: only while its wake time is ahead and the cap has room; completed and owner-inactive tasks are not restorable. agent: back enabled or paused; a scheduled time missed while deleted moves to the next one, so restoring never starts a run; refused (`id_taken`) if a live agent holds the id. |
 | `id` | string | yes | — | The record's id. For a watchlist this is the `watchlist_id` returned by `delete_watchlist` — NOT its name, because deleting a watchlist frees its name for reuse. For a rule, the `rule_id`; for a citation override, its `fact_id`; for an uploaded document, its `upload_id`; for agent_memory the memory key (up to 128 chars); for inbox_item the `inbox_id`; for scheduled_task the `task_id`; for agent the `agent_id`. |
 
 **Output fields:** `kind`, `id`, `status`, `prior_status_known`
@@ -894,7 +896,7 @@ Undo a delete: restores a watchlist, signal or report that `delete_*` archived, 
 
 **Undo a Change** · min plan `sp500` · writes · paging: none
 
-Put a record back as it was before one write. Pass the `change_id` from the `undo` field of `update_signal`, `update_report`, `mark_inbox_read` (item becomes unread again) or `stage_action` (the proposal is withdrawn as rejected, only while still pending; the target tool never...
+Put a record back as it was before one write. Pass the `change_id` from the `undo` handle of `update_signal`, `update_report`, `mark_inbox_read` or `stage_action` (withdraws a pending proposal; its tool never runs). A report comes back as a new head version, history kept. Refu...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -906,13 +908,13 @@ Put a record back as it was before one write. Pass the `change_id` from the `und
 
 **Run Saved Workflow** · min plan `sp500` · read-only · paging: none
 
-Resolve a saved workflow by id and return a structured execution plan for a single ticker. Each plan entry names a real MCP tool or SOP plus its ticker-substituted arguments; the calling agent invokes them in order, applying any `skip_if` predicate against the previous step's ...
+Returns the plan of a saved workflow for one ticker (or up to 50 with `tickers`); it does not run the steps. Run each `plan` entry yourself, in order: call the named tool or SOP with its `args`, and skip a step when its `skip_if` matches the previous step's output (`path` equa...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `workflow_id` | string | yes | — | Workflow id from the user's Valuein Workspace (valuein.biz/workspace/workflows); ask the user for it. |
 | `ticker` | string | no | — | US-listed ticker the workflow should run against, e.g. 'AAPL'. Pass either `ticker` (single) or `tickers` (batch up to 50). Exactly one is required. |
-| `tickers` | array | no | — | Batch mode — array of US-listed tickers, up to 50. When provided, the response has `plans[]` (one plan per ticker) instead of `plan`. Parity with the frontend batch-runner so agents can request 'plan over my watchlist' in a single call. |
+| `tickers` | array | no | — | Batch mode: up to 50 US-listed tickers, e.g. a watchlist's. The response then has `plans` (one plan per ticker) instead of `plan`. |
 
 **Output fields:** `meta`, `workflow`, `ticker`, `plan`, `plans`, `instructions`
 
@@ -920,7 +922,7 @@ Resolve a saved workflow by id and return a structured execution plan for a sing
 
 **List Citation Overrides** · min plan `sp500` · read-only · paging: cursor
 
-Author-only newest-first listing of the caller's citation corrections. Filterable by ticker (e.g. all AAPL corrections) or by a single fact_id (returns 0 or 1 row). Pair with `save_citation_override` and `delete_citation_override`. Sample tier rejected. Agent use: call with `t...
+Corrections a person made to cited values in your reports, newest first. Use it with `ticker` to respect those corrections when you regenerate a report; corrections are made only by a person in the Workspace. Key args: `ticker`, `fact_id` (at most one row), `limit` (up to 100,...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -935,7 +937,7 @@ Author-only newest-first listing of the caller's citation corrections. Filterabl
 
 **List Figure Reviews** · min plan `sp500` · read-only · paging: none
 
-List every figure review recorded for one report, plus a state-count summary — the coverage view for 'which figures in this report still need a human?' A report with no reviews yet returns an empty list and an all-zero summary; that is a legitimate answer, not an error. Owner-...
+The review marks a person has recorded on the figures of one of your reports, with a count per state. Use it to see which figures still need a person; marks are made only by a person in the Workspace. Key args: `report_id`. Returns `reviews` (`figure_key`, `state`, `corrected_...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -947,7 +949,7 @@ List every figure review recorded for one report, plus a state-count summary —
 
 **Get Auditable Research File** · min plan `sp500` · read-only · paging: none
 
-Fetch the Auditable Research File behind one of the caller's own agent runs — the complete evidence chain an examiner asks for: the originating prompt, every tool the agent called in order, every `fact_id` it cited, every human approval, and which models were used. Assembled f...
+The audit trail behind one of your own agent runs: the prompt, every tool call in order, every cited `fact_id`, every human approval and the models used, read from the ledger written as the run ran. Pass exactly one of `report_id` (richer: adds `human_review` and `sources`) or...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -973,13 +975,13 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Save Watchlist** · min plan `sp500` · writes · paging: none
 
-Create, change or replace a named watchlist of tickers or CIKs. To CHANGE a list pass `add` and/or `remove`: they apply to the list as it is when the write runs (a write held for approval and approved later never undoes a change made in between), `add` on a missing list create...
+Create, change or replace a named watchlist of tickers or CIKs. To CHANGE a list pass `add` and/or `remove`: they apply to the list as it is when the write runs. Pass `tickers`, the whole list, only to create a list or to replace it on purpose. `changes` names what was added a...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `name` | string | yes | — | Unique-per-user display name. |
-| `tickers` | array | no | — | The WHOLE list, to create a list or replace it on purpose: every company not named here is removed. To add or remove companies, use `add` / `remove` instead (not both). Normalised to uppercase, deduped. |
-| `add` | array | no | — | Companies to add to the list as it is when the write runs; a missing list is created with them. One already in the list is reported in `changes.already_in_list`. Not with `tickers`. |
+| `name` | string | yes | — | The list's name, unique per user without regard to case. |
+| `tickers` | array | no | — | The whole list (up to 500), to create a list or replace it on purpose: every company not named here is removed. To add or remove companies, use `add` / `remove` instead (not both). Normalised to uppercase, deduped. |
+| `add` | array | no | — | Companies to add to the list as it is when the write runs (a write approved later never undoes a change made in between); a missing list is created with them. One already in the list is reported in `changes.already_in_list`. Not with `tickers`. |
 | `remove` | array | no | — | Companies to remove from the list as it is when the write runs. One not in the list is a no-op, reported in `changes.not_in_list`. Not with `tickers`; not a company also in `add`. |
 | `criteria` | string\|null | no | — | Optional free-form screening criteria description. With `tickers`, null or omitted means no criteria (an edit's `prior.criteria` of null is saved back as-is to undo it). With `add` / `remove`, omit it to keep the list's criteria; null clears them. |
 | `weights` | object\|null | no | — | Optional relative position weights, ticker → number (e.g. {"AAPL": 40, "MSFT": 60}). They need NOT sum to 1 or 100 — normalisation is a display decision. Any ticker not in the saved list is dropped. Omit to leave existing weights untouched; pass null to clear them. With `tickers` the map replaces the stored one; with `add` / `remove` it sets the weights of the tickers it names and keeps the rest. |
@@ -990,7 +992,7 @@ Create, change or replace a named watchlist of tickers or CIKs. To CHANGE a list
 
 **List Watchlists** · min plan `sp500` · read-only · paging: cursor
 
-Paginated newest-first listing of the caller's watchlists (id, name, tickers, status, counts). Filter by `status` (active/archived/all). Returns metadata only — use get_watchlist for one list's full ticker set, or watchlist_diff for new filings across a list. Plan: Benchmark a...
+Your watchlists, newest first: `id`, `name`, `tickers`, `status` and counts. Use it to find a list; `get_watchlist` reads one list, `watchlist_diff` finds new filings across lists. Key args: `status` (`active` by default, `archived`, `all`), `limit` (up to 100, default 20), `c...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1004,7 +1006,7 @@ Paginated newest-first listing of the caller's watchlists (id, name, tickers, st
 
 **Get Watchlist** · min plan `sp500` · read-only · paging: none
 
-Fetch a single watchlist (full ticker set + criteria) by its name, not an id (case-insensitive). NOT_FOUND if the name is unknown to this user. Plan: Benchmark and above (a free account).
+One of your watchlists by `name` (case-insensitive; not an id): its full ticker set, criteria and weights. An unknown name returns `NOT_FOUND`. For new filings across it use `watchlist_diff`. Plan: Benchmark and above.
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1016,7 +1018,7 @@ Fetch a single watchlist (full ticker set + criteria) by its name, not an id (ca
 
 **Archive Watchlist** · min plan `sp500` · destructive · paging: none
 
-Soft-delete a watchlist by its name (not id): status flips to `archived` (still readable via list_watchlists status=all/archived). The name is freed for reuse by a new save_watchlist. Idempotent. Plan: Benchmark and above (a free account).
+Delete one of your watchlists by `name` (not id); the name is free to reuse at once. It stays readable with `list_watchlists` `status: archived`. Returns `watchlist_id`: pass it, not the name, to `restore_deleted` (kind `watchlist`) to undo. Repeating the call is harmless. Pla...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1028,7 +1030,7 @@ Soft-delete a watchlist by its name (not id): status flips to `archived` (still 
 
 **Set Agent Memory** · min plan `sp500` · writes · paging: none
 
-Store or update ONE durable memory entry (key → value) for this user so context survives across sessions — preferences, prior conclusions, working context. Replace semantics per key (reusing a key overwrites it). Do NOT store a number you would later cite as a fact: financial ...
+Save one note for this user under a `key` so it carries across sessions: preferences, prior conclusions, working context. Reusing a key replaces its value and returns the old one in `prior_value`. Never store a figure you would cite: figures come from the data tools with their...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1041,7 +1043,7 @@ Store or update ONE durable memory entry (key → value) for this user so contex
 
 **Get Agent Memory** · min plan `sp500` · read-only · paging: none
 
-Recall this user's durable memory. Omit `key` (or pass null) to read EVERYTHING you have remembered, newest-first — do this at the START of a task to re-ground yourself. Pass a specific `key` to fetch one entry. An absent key returns an empty list, never an error (absence is a...
+Your saved notes for this user, newest first: preferences, prior conclusions and working context kept across sessions. Use it at the start of a task to re-ground yourself; omit `key` for every note, or pass one `key`. Returns `memories`; an absent key returns an empty list, no...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1053,7 +1055,7 @@ Recall this user's durable memory. Omit `key` (or pass null) to read EVERYTHING 
 
 **Delete Agent Memory** · min plan `sp500` · destructive · paging: none
 
-Forget ONE durable memory entry by key — use it when a note you stored is now wrong, superseded, or was only ever scratch. Every entry is re-read into your context at the start of every future run, so leaving a stale one behind means re-grounding yourself in something false; d...
+Delete one of your notes for this user by `key` when it is wrong, superseded or was scratch: every note is read back at the start of later runs. Returns `deleted` (false when the key was already absent, not an error); it also frees a slot under the 200-note cap. Undo with `res...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1065,7 +1067,7 @@ Forget ONE durable memory entry by key — use it when a note you stored is now 
 
 **Watchlist Diff** · min plan `sp500` · read-only · paging: none
 
-Return new SEC filings across a set of companies since a given date. Name the companies with `name` (one watchlist you have already saved), `names` (several saved watchlists scanned together, companies de-duplicated; a name that does not exist is listed in `watchlists_not_foun...
+New SEC filings across a set of companies since a date. Name them with exactly one of `name` (a saved watchlist), `names` (several) or `tickers` (an ad-hoc list: do not save a watchlist just to ask). Filing metadata only. Up to 50 companies per call (`truncated` when more); a ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1081,15 +1083,15 @@ Return new SEC filings across a set of companies since a given date. Name the co
 
 **Create Signal** · min plan `sp500` · writes · paging: none
 
-Signals alert a person when a data condition holds; for a trigger → action automation use the *_rule tools. Persist a signal and register it with the firing pipeline. Four condition shapes: * `filing_event` — fire when a ticker files a chosen form type (8-K, 10-K, etc.). * `ra...
+Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Create one Signal. Conditions: `filing_event` (a company files a chosen form), `ratio_threshold` (a ratio crosses a level), `watchlist_change` (any company on a watchl...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `name` | string | yes | — | Human-readable label. |
-| `condition` | object | yes | — | Condition evaluated each cron tick — a discriminated union of `filing_event` (a watched ticker files a new form), `ratio_threshold` (a financial ratio crosses a comparator/threshold), `watchlist_change` (any ticker in a named watchlist files), or `fundamental_change` (Pro+ — a standard_concept reports a new period or gets restated). |
-| `channel` | object | no | — | ONE delivery channel for a match — `email` (filing conditions: the morning digest; other conditions: one transactional email per signal per UTC day, the rest go to the inbox), `webhook` (HMAC-SHA256-signed POST to your URL), `slack` (POST to a hooks.slack.com incoming-webhook URL), `dashboard` (in-app inbox, readable via list_signal_inbox), or `agent_run` (runs a standing agent identified by its id, delivering the finished artifact to your inbox). Use `channels` instead to deliver to several at once; one of the two is required. |
-| `channels` | array | no | — | SEVERAL delivery channels for a match, in order (up to 4, each a distinct type+target) — e.g. `[{type:'dashboard'},{type:'email',target:'you@fund.com'}]` to get the inbox item AND the email. The first entry is what `channel` reports. Takes precedence over `channel` when both are given. |
-| `replaces_signal_id` | string | no | — | Optional. The id of a signal this call REPLACES with a NEW one. Prefer `update_signal`, which edits in place and keeps the fire history; use this only when you deliberately want a fresh record. A verified live record you own is discounted from the tier cap so the swap is cap-neutral; an unknown, deleted, or foreign id is ignored and the cap applies normally. |
+| `condition` | object | yes | — | What to watch, checked every few minutes: `filing_event` (a company files a chosen form), `ratio_threshold` (a ratio crosses a level), `watchlist_change` (any company on a watchlist files), `fundamental_change` (Pro and above: one concept reports a new period or is restated) or `watchlist_restatement` (Pro and above: a company on a watchlist has a figure restated by a later filing). Insider forms (3, 4, 5, 144), 13F-HR, SC 13D, SC 13G and an empty `forms` list (every form) need Institutional; other plans get `ENTITLEMENT_DENIED` with an upgrade link. |
+| `channel` | object | no | — | One delivery channel for a match: `email` (filing conditions: every filing matched since the last digest, each with its SEC link, in one email at the person's local 7am; other conditions: at most one email per Signal per UTC day, the rest go to the inbox), `webhook` (HMAC-SHA256-signed POST to your URL), `slack` (POST to a hooks.slack.com incoming-webhook URL), `dashboard` (the in-app inbox, read with `list_signal_inbox`) or `agent_run` (runs one of your agents by its id and delivers the result to your inbox; the run is billed to your own AI key or balance). On Benchmark, filing alerts on every channel are held to one release a day at 20:00 New York time. Use `channels` to deliver to several; one of the two is required. |
+| `channels` | array | no | — | Several delivery channels for a match, in order (up to 4, each a distinct type and target), e.g. `[{type:'dashboard'},{type:'email',target:'you@fund.com'}]` for the inbox item and the email. The first entry is what `channel` reports. Wins over `channel` when both are given. |
+| `replaces_signal_id` | string | no | — | Optional: the id of a Signal this call replaces with a new one. Prefer `update_signal`, which edits in place and keeps the fire history; use this only when you want a fresh record. A live Signal you own is not counted against the cap, so the swap takes no extra slot; an unknown, deleted or foreign id is ignored and the cap applies normally. |
 
 **Output fields:** `signal`, `cron_indexed`
 
@@ -1097,14 +1099,14 @@ Signals alert a person when a data condition holds; for a trigger → action aut
 
 **Update Signal** · min plan `sp500` · writes · paging: none
 
-Edit an existing signal IN PLACE — rename it, change what it watches, or change where it delivers — keeping its id, its fire history (`trigger_count`, `last_triggered_at`) and every inbox item and delivery already tied to it. Pass only the fields to change; omitted fields keep...
+Edit one of your Signals in place (name, condition or channels), keeping its id, fire history and past deliveries; `create_signal` makes a new one. Key args: `alert_id`, then only the fields to change (`channels` replaces the whole list). A deleted Signal is refused: `restore_...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `alert_id` | string | yes | — | The signal's `id` from `list_signals` / `create_signal`. |
 | `name` | string | no | — | New human-readable label. |
-| `condition` | object | no | — | New condition — the same discriminated union `create_signal` takes. Replaces the stored condition entirely. |
-| `channels` | array | no | — | New delivery list (up to 4, each a distinct type+target). Replaces the stored list entirely; the first entry becomes `channel`. |
+| `condition` | object | no | — | New condition, the same shapes `create_signal` takes, with the same plan rules (`fundamental_change` and `watchlist_restatement` need Pro). Replaces the stored condition entirely. |
+| `channels` | array | no | — | New delivery list (up to 4, each a distinct type and target). Replaces the stored list entirely; the first entry becomes `channel`. A webhook entry that keeps its URL and omits `hmac_secret` keeps the stored secret. |
 
 **Output fields:** `signal`, `cron_indexed`, `undo`
 
@@ -1112,7 +1114,7 @@ Edit an existing signal IN PLACE — rename it, change what it watches, or chang
 
 **List Signals** · min plan `sp500` · read-only · paging: cursor
 
-Signals alert a person when a data condition holds; for a trigger → action automation use the *_rule tools. Paginated newest-first listing of the caller's signals (id, condition, channel, status, trigger_count, evaluator health). Filter by `status` (active/paused/deleted/all)....
+Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Lists your Signals, newest first: `id`, `condition`, `channels`, `status`, `trigger_count` and evaluator health (`last_error_message`). Key args: `status` (`active` by...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1126,7 +1128,7 @@ Signals alert a person when a data condition holds; for a trigger → action aut
 
 **Delete Signal** · min plan `sp500` · destructive · paging: none
 
-Signals alert a person when a data condition holds; for a trigger → action automation use the *_rule tools. Soft-delete a signal by its id (from create_signal/list_signals): status flips to `deleted` and it is removed from the cron evaluator index so it stops firing. To change...
+Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Delete one of your Signals by `signal_id`: it stops firing at once. To change a Signal use `update_signal`, which keeps its id and history. Undo with `restore_deleted`...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1138,7 +1140,7 @@ Signals alert a person when a data condition holds; for a trigger → action aut
 
 **Test Signal (synthetic fire)** · min plan `sp500` · writes · paging: none
 
-Signals alert a person when a data condition holds; for a trigger → action automation use the *_rule tools. Fire a synthetic notification through EVERY channel the signal is configured with. Use this immediately after `create_signal` to verify the channels (email address valid...
+Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Sends a test alert through every channel of one Signal, to check that an email address, webhook or Slack hook works; use it right after `create_signal`. It is marked `...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1150,11 +1152,11 @@ Signals alert a person when a data condition holds; for a trigger → action aut
 
 **List Signal Inbox** · min plan `sp500` · read-only · paging: cursor
 
-Newest-first listing of the caller's in-app inbox. Items are signal FIRES with a `dashboard` channel — written by the cron evaluator (or `test_signal`) — plus platform notifications written by the edge-gateway (agent run completions, morning briefs, skipped runs); use list_sig...
+Your in-app inbox, newest first: Signal alerts sent to the `dashboard` channel (and `test_signal` fires) plus notices such as finished or skipped agent runs and morning briefs. Use it to see what fired; for the Signal definitions use `list_signals`. Key args: `unread_only`, `i...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `unread_only` | boolean | no | default `false` | When true, return only items where read_at IS NULL. |
+| `unread_only` | boolean | no | default `false` | When true, return only unread items. |
 | `include_dismissed` | boolean | no | default `false` | When true, also return items the caller previously dismissed. |
 | `limit` | integer | no | default `20` | Maximum number of inbox items to return (1–100). Defaults to 20. |
 | `cursor` | integer | no | — | Pagination cursor — the `fired_at` of the last item on the previous page. |
@@ -1165,7 +1167,7 @@ Newest-first listing of the caller's in-app inbox. Items are signal FIRES with a
 
 **Mark Inbox Item Read** · min plan `sp500` · writes · paging: none
 
-Set `read_at` on a single inbox item by its id (from list_signal_inbox or the signals feed resource) — not a signal id. Idempotent — re-marking does NOT reset the first-read timestamp; there is no unmark. Returns the new unread_count so the agent/UI can update its badge withou...
+Mark one inbox item read by its `inbox_id` (from `list_signal_inbox`; not a Signal id). Marking it again keeps the first read time. Returns `unread_count`, and `undo` when it marked an unread item (`undo_change` makes it unread again); an already-read item returns `undo: null`...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1177,7 +1179,7 @@ Set `read_at` on a single inbox item by its id (from list_signal_inbox or the si
 
 **Dismiss Inbox Item** · min plan `sp500` · destructive · paging: none
 
-Soft-delete a single inbox item by its id (from list_signal_inbox) — not a signal id; sets `dismissed_at`. The row stays queryable via `list_signal_inbox(include_dismissed=true)` for audit. Undoable: `restore_deleted` with kind `inbox_item` and this inbox_id un-dismisses it. I...
+Hide one inbox item by its `inbox_id` (from `list_signal_inbox`; not a Signal id). It stays readable with `include_dismissed: true`; repeating the call is harmless. Returns `unread_count`. Undo with `restore_deleted` (kind `inbox_item`). Plan: Benchmark and above.
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1189,13 +1191,13 @@ Soft-delete a single inbox item by its id (from list_signal_inbox) — not a sig
 
 **Stage Action** · min plan `sp500` · writes · paging: none
 
-Propose an MCP tool call for human approval BEFORE running it. Call this — instead of calling the tool directly — whenever an autonomous or unattended caller (a scheduled standing agent, an unattended agent-runner run, or any MCP client operating without a human watching) is a...
+Propose a write for a person to approve; nothing runs. Use it instead of the write itself when you act with no person watching (a scheduled agent, an unattended run) and the write is risky. A read tool returns `not_required`: call it directly. Returns `staged_action_id` and an...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `tool_name` | string | yes | — | The MCP tool this action would call once approved (e.g. 'save_thesis', 'create_signal', 'publish_report'). |
-| `tool_args` | object | no | default `{}` | The exact arguments to replay through that tool if/when a human approves. |
-| `origin` | string | yes | — | Free-form label identifying who/what is proposing this action — e.g. 'agent-runner:managed', 'claude-connector', 'cursor', or any caller-supplied identifier. Lets a human distinguish which session/agent proposed a given write. |
+| `tool_name` | string | yes | — | The tool this action would call once a person approves it (e.g. `create_signal`, `publish_report`). Its own risk hints decide: a read-only tool is never staged (`result: not_required`, call it directly); a write is staged. A sign-off, review mark or citation correction is refused. |
+| `tool_args` | object | no | default `{}` | The exact arguments to replay through that tool if a person approves. |
+| `origin` | string | yes | — | Free-form label naming who proposes this action, e.g. 'agent-runner:managed', 'claude-connector' or 'cursor', so the person can tell which session or agent proposed it. |
 
 **Output fields:** `result`, `risk_tier`, `staged_action_id`, `staged_action`, `undo`
 
@@ -1203,7 +1205,7 @@ Propose an MCP tool call for human approval BEFORE running it. Call this — ins
 
 **List Pending Approvals** · min plan `sp500` · read-only · paging: cursor
 
-List the caller's own staged actions still awaiting a human decision (status='proposed'), newest-first. Use this to check what an autonomous run has queued up before a person approves or rejects it in Control room. Plan: Benchmark and above (a free account).
+Your staged actions still waiting for a person's decision (status `proposed`), newest first. Use it to see what an unattended run has queued; a person approves or rejects each one in the Workspace. Key args: `limit` (up to 100, default 25), `cursor`. Returns `staged_actions`, ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1216,13 +1218,13 @@ List the caller's own staged actions still awaiting a human decision (status='pr
 
 **Schedule Task** · min plan `sp500` · writes · paging: none
 
-Defer a follow-up task ("re-check AAPL margin compression in 30 days") for up to 90 days. This is an AGENT-facing primitive — call it mid-conversation/mid-run when you decide something is worth re-checking later; it is NOT a human-authorable "new task" form (use the Workspace'...
+Set a follow-up for later ("re-check AAPL margins in 30 days") for up to 90 days ahead. When it is due an inbox item lands for the owner. Use it when you decide mid-task that something is worth re-checking; for recurring work use an agent with a schedule (`save_agent`). With `...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `task` | string | yes | — | Human-readable description of the deferred work. |
+| `task` | string | yes | — | What to re-check, in plain words; it is the inbox item's text when the task is due. |
 | `wake_in_days` | number | yes | — | How many days from now this task becomes due (0 &lt; n &lt;= 90). |
-| `context` | object | no | — | Saved thesis/claim/report ids and any other state needed to reconstitute a fresh prompt at wake time. Set `managed: true` + `team_id: "<standing_agent id>"` to also kick off a live managed re-run of that team at wake time (see description). |
+| `context` | object | no | — | State needed to rebuild a fresh prompt when the task is due (report ids, notes). Set `managed: true` and `team_id: "<agent id>"` to also start a billed run of that agent when due, grounded in this context; if the run cannot be started then, only the inbox item lands, so report the outcome you see. |
 
 **Output fields:** `task_id`, `wake_at`, `status`
 
@@ -1230,7 +1232,7 @@ Defer a follow-up task ("re-check AAPL margin compression in 30 days") for up to
 
 **List Scheduled Tasks** · min plan `sp500` · read-only · paging: cursor
 
-Paginated newest-first listing of the caller's own scheduled (deferred) tasks — transparency into what an agent has queued for the future. Filter by `status` (pending/completed/cancelled/cancelled_owner_inactive/all). Plan: Benchmark and above (a free account).
+Your scheduled follow-ups (from `schedule_task`), newest first: what is queued and what already woke. Key args: `status` (`pending` by default, `completed`, `cancelled`, `cancelled_owner_inactive`, `all`), `limit` (up to 100, default 20), `cursor`. Returns `tasks`, `next_curso...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1244,7 +1246,7 @@ Paginated newest-first listing of the caller's own scheduled (deferred) tasks �
 
 **Cancel Scheduled Task** · min plan `sp500` · destructive · paging: none
 
-Cancel a pending scheduled task by id (from schedule_task or list_scheduled_tasks). Only a `pending` task can be cancelled — one that already woke (completed) cannot be un-woken. Idempotent: cancelling an already-cancelled task is a no-op. Undoable: `restore_deleted` with kind...
+Cancel one of your pending scheduled tasks by `task_id`. Only a `pending` task can be cancelled; `cancelled` is false when it already woke, was cancelled or is not found. Undo with `restore_deleted` (kind `scheduled_task`) while its wake time is still ahead and the cap has roo...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1256,15 +1258,15 @@ Cancel a pending scheduled task by id (from schedule_task or list_scheduled_task
 
 **Create Rule** · min plan `sp500` · writes · paging: none
 
-Persist a trigger -> action automation rule (an alert to a person is create_signal). Live trigger types x five action types, with an optional single-comparison condition_expr evaluated against the trigger payload. Read the returned rule's trigger_wiring_status, and test_rule t...
+Rules automate: a trigger starts an action (run an agent, write a report, post to the inbox, schedule a task, send an alert); to alert a person use create_signal. An optional single comparison filters the trigger payload; read the returned trigger_wiring_status and dry-run wit...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `name` | string | yes | — | Human-readable label. |
-| `trigger` | object | yes | — | Discriminated union — which live event fires this rule. |
-| `condition_expr` | string | no | — | Optional single comparison against the trigger payload, e.g. "ratio_value gt 5". Omit to fire on the trigger alone. |
-| `action` | object | yes | — | Discriminated union — what happens when the rule fires. |
-| `replaces_rule_id` | string | no | — | Optional. The id of a signal this call REPLACES — set it when saving an edit, which is stored as create-then-delete because neither engine has an update tool. A verified live record you own is discounted from the tier cap so an edit is cap-neutral; an unknown, deleted, or foreign id is ignored and the cap applies normally. |
+| `trigger` | object | yes | — | Which live event fires this rule. A `filing_event` rule fires within minutes of a filing on Pro and Institutional; on Benchmark it fires once a day at 20:00 New York time for filings detected by then, with no inbox item, webhook, Slack message or agent run before it. |
+| `condition_expr` | string | no | — | Optional single comparison on the trigger payload, "field op value" with op one of gt, gte, lt, lte, eq (e.g. "ratio_value gt 5"). Omit to fire on the trigger alone. No AND, OR or loops, by design (it also guards against rule loops): compose several rules instead. |
+| `action` | object | yes | — | What happens when the rule fires: run_team, send_alert, create_report, schedule_task or post_inbox. `score_thesis` is retired and refused. |
+| `replaces_rule_id` | string | no | — | Optional: the id of the rule this call replaces, when saving an edit (rules have no update tool, so an edit is a create, then `delete_rule` on the old one). A live rule you own is not counted against the cap, so the edit takes no extra slot; an unknown, deleted or foreign id is ignored and the cap applies normally. |
 
 **Output fields:** `rule`, `warning`
 
@@ -1272,7 +1274,7 @@ Persist a trigger -> action automation rule (an alert to a person is create_sign
 
 **List Rules** · min plan `sp500` · read-only · paging: cursor
 
-Rules automate (trigger → action); to alert a person when a data condition holds use the *_signal tools. Paginated newest-first listing of the caller's own rules. Plan: Benchmark and above (a free account).
+Rules automate: a trigger starts an action; to alert a person when a data condition holds use the `*_signal` tools. Lists your rules, newest first, each with its `trigger_wiring_status`. Key args: `limit` (up to 100, default 20), `cursor`. Returns `rules`, `next_cursor`. Plan:...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1285,11 +1287,11 @@ Rules automate (trigger → action); to alert a person when a data condition hol
 
 **Delete Rule** · min plan `sp500` · destructive · paging: none
 
-Rules automate (trigger → action); to alert a person when a data condition holds use the *_signal tools. Delete a rule by id (from create_rule/list_rules) — hides it from the catalog and removes it from the evaluator's scan index, so it stops firing immediately. UNDOABLE: rest...
+Rules automate: a trigger starts an action; to alert a person when a data condition holds use the `*_signal` tools. Delete one of your rules by `rule_id`: it stops firing at once. To change a rule, call `create_rule` with `replaces_rule_id` set to this id, then delete this one...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `rule_id` | string | yes | — | Identifier of the rule to delete. |
+| `rule_id` | string | yes | — | Identifier of the rule to delete, from `create_rule` or `list_rules`. Deleting it again is harmless. |
 
 **Output fields:** `rule_id`, `status`
 
@@ -1297,12 +1299,12 @@ Rules automate (trigger → action); to alert a person when a data condition hol
 
 **Test Rule (dry run)** · min plan `sp500` · read-only · paging: none
 
-Rules automate (trigger → action); to alert a person when a data condition holds use the *_signal tools. Dry-run a rule's condition_expr against a SYNTHETIC trigger payload — reports whether it WOULD have fired, but NEVER dispatches the action (no report generated, no team run...
+Rules automate: a trigger starts an action; to alert a person when a data condition holds use the `*_signal` tools. Dry-runs one rule's `condition_expr` against a sample trigger payload and says whether it would fire; it never runs the action. Use it right after `create_rule`....
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `rule_id` | string | yes | — | Identifier of the rule to dry-run, from create_rule or list_rules. |
-| `sample_payload_override` | object | no | — | Merged over the built-in synthetic payload for this rule's trigger_type — lets you test a specific value. |
+| `sample_payload_override` | object | no | — | Field values merged over the built-in sample payload for this rule's trigger type, e.g. `{ form_type: "10-K" }` for a `filing_event` rule or `{ ratio_value: 7 }` for an `alert_fired` rule. |
 
 **Output fields:** `rule_id`, `would_fire`, `reason`, `synthetic_payload`, `action_type`, `note`
 
@@ -1310,7 +1312,7 @@ Rules automate (trigger → action); to alert a person when a data condition hol
 
 **Get Morning Brief** · min plan `sp500` · read-only · paging: none
 
-Read the caller's Morning Brief — a daily AI-generated market digest covering overnight moves across the customer's own watchlists and theses, produced by the Workspace. Omit `day` to get the most recent brief available (not necessarily today's); pass a specific `day` (YYYY-MM...
+Read the caller's morning brief: what changed overnight across their watchlists, as the Workspace wrote it. Omit `day` for the newest brief, or pass `day` (YYYY-MM-DD). Returns `found`, `day`, `status`, `body_markdown`. `found: false` means none exists yet, which is normal. Pl...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1322,7 +1324,7 @@ Read the caller's Morning Brief — a daily AI-generated market digest covering 
 
 **List Agent Runs** · min plan `sp500` · read-only · paging: none
 
-List the caller's own standing-agent runs, newest first — status, goal, cost, and timing for each. A run may have been kicked off by this same agent (e.g. via create_rule's run_team action, a schedule_task wake, or run_agent) OR by the customer's own Workspace UI; this tool le...
+Your agent runs, newest first, whatever started them: `run_agent`, a schedule, a rule, a `schedule_task` wake or the Workspace. Use it to check on runs; for one run's full detail use `get_agent_run`. Key args: `status` (exact match, e.g. `completed`, `failed`, `running`), `age...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1336,7 +1338,7 @@ List the caller's own standing-agent runs, newest first — status, goal, cost, 
 
 **Get Agent Run** · min plan `sp500` · read-only · paging: none
 
-Fetch full detail for one of the caller's own standing-agent runs by id (from list_agent_runs) — status, goal, tickers, cost, artifact ids, role breakdown, and any error. A run may have been triggered by this same agent or by the customer's own Workspace; this tool works eithe...
+Full detail of one of your agent runs: status, goal, tickers, cost, artifact ids, role breakdown and any error. Use it after `run_agent` or `list_agent_runs`; it reads runs started anywhere, the Workspace included. Key args: `run_id`. Returns `found` and `run` (`status`, `arti...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1348,19 +1350,19 @@ Fetch full detail for one of the caller's own standing-agent runs by id (from li
 
 **Save Agent** · min plan `sp500` · writes · paging: none
 
-Create or update a standing agent — a saved {goal + tickers + schedule} that fires either a fixed step recipe (agent_type="workflow", free/deterministic) or an AI-directed team (agent_type="autonomous", charged — settles against the owner's BYO key first, falling back to the m...
+Create or update one of your agents: a saved goal, companies and trigger. Omit `agent_id` to create; pass it to update. `agent_type` is fixed at creation: `workflow` runs a fixed list of `steps` (free), `autonomous` is AI-directed and billed to your own AI key first, then your...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `agent_id` | string | no | — | Omit to create a new agent; pass an existing agent's id (from save_agent/list_agents/get_agent) to update it. |
 | `name` | string | yes | — | Human-readable label. |
-| `goal` | string | yes | — | What this agent is trying to accomplish — drives an autonomous agent's AI-directed team, and documents intent for a workflow agent's fixed steps. |
+| `goal` | string | yes | — | What this agent is trying to accomplish: it directs an autonomous agent and documents a workflow agent's steps. |
 | `tickers` | array | yes | — | US tickers this agent operates over. Normalised to uppercase. |
-| `agent_type` | enum | yes | one of `workflow`, `autonomous` | STRUCTURAL and immutable. "workflow" = fixed step recipe, free/deterministic, requires `steps`. "autonomous" = AI-directed team, charged, may set `managed_model`. |
-| `when` | enum | yes | one of `manual`, `schedule` | Trigger mode. "manual" fires only via run_agent/the UI; "schedule" requires the `schedule` object. |
+| `agent_type` | enum | yes | one of `workflow`, `autonomous` | Required on every call and fixed at creation: an update with a different type is refused (delete and recreate the agent to change it). "workflow" runs a fixed list of `steps`, free. "autonomous" is AI-directed and billed to your own AI key first, then your balance; it may set `managed_model`. |
+| `when` | enum | yes | one of `manual`, `schedule` | "manual" runs only through `run_agent` or the Workspace; "schedule" runs on the `schedule` object (weekly needs `day_of_week`, monthly `day_of_month`). |
 | `schedule` | object | no | — | Required when when="schedule"; ignored otherwise. |
-| `managed_model` | string | no | — | Managed-lane model override for agent_type="autonomous" only (e.g. when no BYO key is connected). Omit to use the account default. |
-| `steps` | array | no | — | Fixed step recipe for agent_type="workflow". Required + non-empty when CREATING a workflow agent; must be omitted for agent_type="autonomous". |
+| `managed_model` | string | no | — | Model for an `autonomous` agent's runs on your balance (used when no own AI key is connected); only valid for `autonomous`. Omit for the account default. |
+| `steps` | array | no | — | The fixed steps of a `workflow` agent, each `{ kind: "tool" \| "sop", name, args, label? }`. Required and non-empty when creating a workflow agent; omit it for an `autonomous` agent. |
 
 **Output fields:** `agent`, `created`
 
@@ -1368,7 +1370,7 @@ Create or update a standing agent — a saved {goal + tickers + schedule} that f
 
 **List Agents** · min plan `sp500` · read-only · paging: none
 
-List the caller's own standing agents (id, name, goal, tickers, agent_type, trigger config, schedule, enabled state, last/next run). Optionally filter by `agent_type` ("workflow" or "autonomous"). Use get_agent for one agent's full detail, list_agent_runs for run history, or r...
+Your agents: `id`, `name`, `goal`, `tickers`, `agent_type`, trigger, schedule, enabled state and last and next run. Use it to find an agent; for one agent's detail use `get_agent`, for its runs `list_agent_runs`, to start one now `run_agent`. Key args: `agent_type` (`workflow`...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1381,7 +1383,7 @@ List the caller's own standing agents (id, name, goal, tickers, agent_type, trig
 
 **Get Agent** · min plan `sp500` · read-only · paging: none
 
-Fetch full detail for one of the caller's own standing agents by id (from save_agent/list_agents). Returns `found: false` (not an error) for an unknown id OR an id belonging to another customer — there is no distinguishing signal, by design, matching get_agent_run's posture. P...
+Full detail of one of your agents by `agent_id` (from `list_agents` or `save_agent`). Use it before changing the agent with `save_agent`. Returns `found` and `agent`. `found: false` means the id is unknown or not yours; the two are never told apart. Plan: Benchmark and above.
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1393,11 +1395,11 @@ Fetch full detail for one of the caller's own standing agents by id (from save_a
 
 **Delete Agent** · min plan `sp500` · destructive · paging: none
 
-Delete one of the caller's own standing agents by id. Undoable: `restore_deleted` with kind `agent` and this agent_id brings it back as it was (enabled or paused). System agents (is_system:true on get_agent/list_agents — built-in agents the platform provisions) cannot be delet...
+Delete one of your agents by `agent_id`. A built-in system agent (`is_system: true`) is refused; an unknown or already-deleted id returns `NOT_FOUND`. Undo with `restore_deleted` (kind `agent`): it comes back enabled or paused, as it was. Plan: Benchmark and above.
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `agent_id` | string | yes | — | Identifier of the agent to delete. |
+| `agent_id` | string | yes | — | Identifier of the agent to delete, from `list_agents` or `get_agent`. |
 
 **Output fields:** `agent_id`, `status`
 
@@ -1405,11 +1407,11 @@ Delete one of the caller's own standing agents by id. Undoable: `restore_deleted
 
 **Run Agent** · min plan `sp500` · writes · paging: none
 
-Fire one of the caller's own standing agents now, out of band from its schedule. For agent_type="autonomous" this costs money — it settles against the owner's own BYO LLM key first, falling back to the managed wallet only if funded; agent_type="workflow" runs are free/determin...
+Start one of your own agents now, outside its schedule. An `autonomous` agent's run is billed to your own AI key first, then your balance; a `workflow` run is free. A run that cannot start (no funded AI, an inactive account, no steps or no companies) returns an error that says...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `agent_id` | string | yes | — | Identifier of the agent to run now. |
+| `agent_id` | string | yes | — | Identifier of the agent to run now, from `list_agents` or `save_agent`. |
 
 **Output fields:** `run_id`, `recipe_id`
 
@@ -1417,7 +1419,7 @@ Fire one of the caller's own standing agents now, out of band from its schedule.
 
 **Create Research Report** · min plan `sp500` · writes · paging: none
 
-Synchronously generate a research report and persist it under the caller's authorship. One subtype, `reverse_dcf`: • `reverse_dcf` — solves the stage-1 free-cash-flow growth rate a user-supplied price implies, with a 5×5 sensitivity grid across WACC × terminal-growth assumptio...
+Creates and saves a reverse-DCF report: the stage-1 free-cash-flow growth a share price implies, with a 5×5 WACC × terminal-growth grid and every figure cited to its SEC filing. Use it to save a reverse DCF; for a forward DCF use `compute_dcf`, to save your own writing use `sa...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1433,12 +1435,12 @@ Synchronously generate a research report and persist it under the caller's autho
 
 **Get Research Report** · min plan `sp500` · read-only · paging: none
 
-Fetch the current HEAD of a report by id. `format=markdown` returns the rendered body, `format=json` returns the full structured payload (sections + citations + report-type-specific data), `format=preview` returns abstract-only. Authors see any of their own reports; non-author...
+Returns the current version of one report: its markdown, its full structured payload or a preview. Use it to read a report; for an archived version use `get_report_version`, to find published reports use `search_reports`. Key args: `report_id`, `format` (`markdown` by default;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
-| `format` | enum | no | one of `markdown`, `json`, `preview`; default `markdown` | Response shape. Defaults to markdown. |
+| `format` | enum | no | one of `markdown`, `json`, `preview`; default `markdown` | `markdown` (default): the rendered body. `json`: sections with `block_ids`, citations and the report type's structured data. `preview`: title and abstract only; a guest who is not the author always gets the preview. |
 
 **Output fields:** `report`, `format`, `markdown`, `sections`, `citations`, `structured`
 
@@ -1450,8 +1452,8 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
-| `include_cause` | boolean | no | default `false` | Also read WHY each figure was revised from the restating filing (adds one filing read per revised figure). Default false. |
+| `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`: your own report, or a published one your plan can read. |
+| `include_cause` | boolean | no | default `false` | Also read why each figure was revised, from the revising filing: adds `cause` (error, merger, reclass or none), `cause_quote` and `cause_state`, one filing read per revised figure. Default false. |
 
 **Output fields:** `report_id`, `basis`, `checked`, `degraded`, `revised`
 
@@ -1459,7 +1461,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **List My Research Reports** · min plan `sp500` · read-only · paging: cursor
 
-Cursor-paginated newest-first listing of the caller's own reports (owner-scoped). Filters compose with AND; `status` defaults to 'ready' so pass status='draft' or 'all' to see drafts. Use `cursor` from the previous response's `next_cursor` to fetch the next page (limit max 100...
+Lists your own reports, newest first. Use it to find a report id; to search reports others published use `search_reports`. Key args: `status` (default `ready`; pass `draft` or `all` to see drafts), `report_type`, `ticker`, `limit` (up to 100), `cursor` (the previous `next_curs...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1475,7 +1477,7 @@ Cursor-paginated newest-first listing of the caller's own reports (owner-scoped)
 
 **Delete (Soft) Research Report** · min plan `sp500` · destructive · paging: none
 
-Soft-delete a report owned by the caller: status flips to `delisted`, visibility to `private` — not a hard delete, the row and R2 artifact are preserved (90-day audit window). Idempotent (deleting an already-delisted report succeeds). Sample tier rejected.
+Deletes one of your own reports: it leaves the catalog, turns private and is kept 90 days, so `restore_deleted` can bring it back. Use it to remove a report; to stop sharing it but keep it use `unpublish_report`. Key args: `report_id`. Returns: `report_id`, `status: "delisted"...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1487,14 +1489,14 @@ Soft-delete a report owned by the caller: status flips to `delisted`, visibility
 
 **Publish Report (free)** · min plan `sp500` · writes · paging: none
 
-Publish a report for FREE at `listed` or `unlisted` visibility to build your public author profile. `listed` makes it discoverable via `search_reports` (keyword catalog search); `unlisted` keeps it out of the catalog but accessible by direct id (shareable link). Author can set...
+Publish one of your own reports (free). A person approves this in the Workspace when it is staged. `listed` puts it in `search_reports`; `unlisted` makes it readable only by its link. Run `verify_report_figures` first: a figure the filing contradicts that no person has reviewe...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | yes | — | Id of one of your reports, from `create_report`, `save_freeform_report` or `list_my_reports`. |
+| `report_id` | string | yes | — | Id of one of your reports, from `create_report`, `save_freeform_report` or `list_my_reports`. Fix each `differs` from `verify_report_figures` first: quote the filing's own `display` with `update_report`, or ask the person to review it in the Workspace (a review mark is a person's click, never a tool call). Each share price the author supplied in the report needs its date, and at most 25 such prices are allowed. |
 | `visibility` | enum | no | one of `unlisted`, `listed`; default `listed` | `listed`: found by `search_reports`. `unlisted`: readable only by its link. Default `listed`. |
-| `price_cents` | integer | no | — | Currently must be omitted or 0 — all listings are free. A non-zero value is rejected until paid listings ship. |
-| `tier_required` | enum | no | one of `sample`, `sp500`, `pro`, `full`, `enterprise` | Minimum subscriber tier to read the full body. Defaults to the author's plan. |
+| `price_cents` | integer | no | — | Omit, or pass 0: every listing is free, and any other value is refused. |
+| `tier_required` | enum | no | one of `sample`, `sp500`, `pro`, `full`, `enterprise` | The lowest plan that reads the full body, no higher than your own. Defaults to your plan. |
 
 **Output fields:** `report`
 
@@ -1502,7 +1504,7 @@ Publish a report for FREE at `listed` or `unlisted` visibility to build your pub
 
 **Unpublish Report (back to private)** · min plan `sp500` · destructive · paging: none
 
-Revert a published report (listed or unlisted) back to `private` visibility, removing it from the public catalog. Author-only. Idempotent. Plan: Benchmark and above.
+Takes one of your published reports back to private: out of the catalog, and its link stops working for others. Use it to stop sharing a report; to remove it use `delete_report`. Key args: `report_id`. Returns: `report`. Unpublishing twice succeeds. Plan: Benchmark and above.
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1514,14 +1516,14 @@ Revert a published report (listed or unlisted) back to `private` visibility, rem
 
 **Search Published Reports** · min plan `sample` · read-only · paging: cursor
 
-Search the catalog of published research reports. All listings are free to read. Filters: free-text (matches title + abstract), ticker, report_type. Sort: `newest` (default) or `oldest`. Tier-gated: callers only see reports their plan tier can read.
+Searches published research reports by keyword over title and abstract. Use it to find reports others published; for your own use `list_my_reports`, to read one use `get_report`. Key args: `query`, `ticker`, `report_type`, `sort` (`newest` by default, or `oldest`), `limit`, `c...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `query` | string | no | — | Free-text query over title + abstract (case-insensitive). |
 | `ticker` | string | no | — | Filter to a single subject ticker. |
 | `report_type` | enum | no | one of `reverse_dcf` | Filter by report type. |
-| `price_max_cents` | integer | no | — | Reserved for future paid listings; currently ignored (all reports are free). |
+| `price_max_cents` | integer | no | — | Ignored: every listing is free. |
 | `sort` | enum | no | one of `newest`, `oldest`; default `newest` | Order by publish time. Default `newest`. |
 | `limit` | integer | no | default `20` | Reports per page (1–100). Default 20. |
 | `cursor` | string | no | — | `next_cursor` from the previous page; omit for the first page. |
@@ -1532,7 +1534,7 @@ Search the catalog of published research reports. All listings are free to read.
 
 **Compute Forward DCF** · min plan `sp500` · read-only · paging: none
 
-Forward discounted-cash-flow valuation (two-stage Gordon-growth model) under YOUR assumptions: you give stage-1 growth, WACC, terminal growth and horizon; it returns the per-share intrinsic value (`value_per_share_cents`, cents of `result.reporting_currency`, never converted) ...
+Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth and horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote exactly; state the assumptions beside...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1541,11 +1543,11 @@ Forward discounted-cash-flow valuation (two-stage Gordon-growth model) under YOU
 | `wacc` | number | no | default `0.09` | Discount rate. Default 0.09. |
 | `terminal_growth_rate` | number | no | default `0.025` | Long-run growth. Default 0.025. |
 | `stage1_years` | integer | no | default `5` | Number of explicit high-growth projection years before the terminal stage (3–15). Defaults to 5. |
-| `fcf_base_override` | number | no | — | Override the auto-pulled FCF base (USD). Leave unset to use R2-derived. |
-| `shares_override` | number | no | — | Override shares outstanding. Leave unset to use R2-derived. |
+| `fcf_base_override` | number | no | — | Override the filed FCF base (USD). An override ships no `derived_id`: quote the result as your own assumption. |
+| `shares_override` | number | no | — | Override the filed shares outstanding. An override ships no `derived_id`: quote the result as your own assumption. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) for the auto-pulled inputs. Fundamentals are filtered by SEC accepted_at (strict PIT). Omit to use the latest knowable inputs. |
 | `share_price` | object | no | — | Optional share price YOU supply (never from memory) for the company valued, same fields as a `compute_price_multiples` row (cik optional, ticker not used). Adds `result.upside_pct`: the DCF value per share against your price, with the price and its date in the figure's `derived_id`. Call it your price, user-supplied, with its date. |
-| `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound fcf_base by stage1_growth_rate every year (unchanged original behavior). "three_statement": derive the FCF stream from a full linked 3-statement projection instead — see the tool description for details. |
+| `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound the FCF base by `stage1_growth_rate` every year. "three_statement": take the FCF stream from `project_three_statement`'s linked projection; `stage1_growth_rate` is then ignored, the detail is in `three_statement_detail`, and no `derived_id` is shipped. |
 | `three_statement_assumptions` | object | no | — | Only used when fcf_source is "three_statement". Overrides for the underlying projection; unset fields use project_three_statement's defaults. |
 
 **Output fields:** `ticker`, `result`
@@ -1554,7 +1556,7 @@ Forward discounted-cash-flow valuation (two-stage Gordon-growth model) under YOU
 
 **Forensic Audit (Beneish + Sloan + Solvency)** · min plan `sp500` · read-only · paging: none
 
-Deterministic forensic-accounting scores for a single ticker: partial Beneish M-Score, Sloan accruals, and a solvency snapshot. Returns a red-flag narrative ranked by severity, with citations to source filings. Used by the `forensic_earnings_brief` SOP. Note: full Beneish need...
+Forensic-accounting checks for one company: a partial Beneish M-Score, Sloan accruals and a solvency snapshot, with red flags ranked by severity and each figure cited to its filing. Use it for an earnings-quality check; for figures a later filing changed use `list_restatements...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1566,7 +1568,7 @@ Deterministic forensic-accounting scores for a single ticker: partial Beneish M-
 
 **Point-in-Time TTM Financials** · min plan `pro` · read-only · paging: none
 
-Point-in-time trailing-twelve-month (TTM) financials for a company on a historical date, safe for backtesting: every figure comes from SEC filings accepted on or before `as_of_date`, so no later information leaks in. TTM sums the four most recent standalone quarters (or uses t...
+Trailing-twelve-month financials for a company as known on `as_of_date`, safe for backtests: only filings accepted by then. Returns TTM revenue, gross profit, operating income, EBITDA, net income, operating cash flow, capex and free cash flow, a balance-sheet snapshot (diluted...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1579,7 +1581,7 @@ Point-in-time trailing-twelve-month (TTM) financials for a company on a historic
 
 **Daily Price History** · min plan `sp500` · read-only · paging: none
 
-Daily stock prices for a company over a date range, from free public sources: last regular-session sales published by IEX (from 2016-12-12) and the prior-day closes the SEC prints in its Fails-to-Deliver data (from 2007; OTC names are sparse). Each row: `symbol`, `price_date`,...
+Daily stock prices for one company over a date range, from free public sources: IEX last regular-session sales (from 2016-12-12) and the prior-day closes in SEC Fails-to-Deliver data (from 2007). Prices are as traded, never split- or dividend-adjusted (`split_suspect` flags a ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1596,11 +1598,11 @@ Daily stock prices for a company over a date range, from free public sources: la
 
 **Run Bounded Factor Backtest** · min plan `pro` · read-only · paging: none
 
-A SMALL, BOUNDED, in-Worker sanity-check backtest — NOT a full-universe backtesting engine. Answers a quick question like 'does this factor actually work on these 5 names over the last year' inline, mid-conversation, without leaving MCP. Composes two existing tools (`get_pit_u...
+A small sanity-check backtest: up to 10 tickers × 12 dates, filings only, no prices. On each date it keeps the tickers in the survivorship-free point-in-time universe (one not yet listed or already delisted is dropped, not an error) and returns their trailing-twelve-month marg...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `tickers` | array | yes | — | 1-10 stock ticker symbols, e.g. ["AAPL","MSFT"]. |
+| `tickers` | array | yes | — | 1-10 stock ticker symbols, e.g. ["AAPL","MSFT"]. Coverage follows your plan, as in the tools it composes. |
 | `rebalance_dates` | array | yes | — | 1-12 historical dates (YYYY-MM-DD) to snapshot TTM margins on. Order does not matter — the tool sorts them chronologically. Each cell also reports the factors as the NEXT date in the sorted list shows them (filings only, no returns). |
 | `factors` | array | no | — | Which of get_pit_valuation_ratios's own output fields to include as factor_values. One or more of: gross_margin_pct, operating_margin_pct, net_margin_pct. Omit to include all of them. |
 
@@ -1610,7 +1612,7 @@ A SMALL, BOUNDED, in-Worker sanity-check backtest — NOT a full-universe backte
 
 **Project Linked Three-Statement Model** · min plan `sp500` · read-only · paging: none
 
-Linked forward Income Statement / Balance Sheet / Cash Flow projection, seeded from the company's latest historical annual period. The balance sheet ties out (assets == liabilities + equity) EVERY projected year by algebraic construction — each year's `tie_out_ok` field is a l...
+Linked income statement, balance sheet and cash-flow projection for 1 to 15 years on your assumptions, seeded from the company's latest filed annual period. Use it for a forward model; pass it to `compute_dcf` with `fcf_source: "three_statement"`, and for a buyout use `compute...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1634,7 +1636,7 @@ Linked forward Income Statement / Balance Sheet / Cash Flow projection, seeded f
 
 **Compute LBO Returns (IRR + MOIC)** · min plan `sp500` · read-only · paging: none
 
-Leveraged buyout returns analysis: caller provides entry/exit multiples, leverage, and a hold period; the tool builds a Day-1 pro-forma opening balance sheet from the deal's own sources & uses (cash-free, debt-free convention — entry_debt = leverage_multiple x EBITDA, sponsor_...
+Leveraged-buyout returns on your deal terms: the sponsor's MOIC and IRR, from an opening balance sheet built from the deal's sources and uses and the company's filed operating figures, projected with the `project_three_statement` engine. Use it to ask what a buyout could retur...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1658,7 +1660,7 @@ Leveraged buyout returns analysis: caller provides entry/exit multiples, leverag
 
 **Compute M&A Accretion/Dilution** · min plan `sp500` · read-only · paging: none
 
-M&A accretion/dilution: the standard sell-side/banker quick-screen for whether a proposed acquisition adds to (accretive) or subtracts from (dilutive) the acquirer's EPS in the first pro-forma year. Pulls net income + shares outstanding for both companies. A share price comes ...
+Tests whether a proposed acquisition raises (accretive) or lowers (dilutive) the acquirer's EPS in the first pro-forma year, from both companies' filed net income and shares. Use it for a quick deal screen; it covers one year, not a multi-year merger model. Key args: `acquirer...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1670,21 +1672,36 @@ M&A accretion/dilution: the standard sell-side/banker quick-screen for whether a
 | `cash_financing_source` | enum | no | one of `new_debt`, `balance_sheet_cash`; default `new_debt` | Where the cash consideration is funded from. "new_debt" (default) applies an after-tax interest drag; "balance_sheet_cash" applies none. |
 | `new_debt_interest_rate` | number | no | default `0.06` | Annual interest rate on new acquisition debt (only used when cash_financing_source is "new_debt"). Default 0.06. |
 | `tax_rate` | number | no | default `0.21` | Effective tax rate applied to synergies and the interest drag. Default 0.21. |
-| `acquirer_share_price_override` | number | no | — | The acquirer's share price in USD, supplied by you. Required when cash_pct &lt; 1. |
+| `acquirer_share_price_override` | number | no | — | The acquirer's share price in USD, from the user or a `get_price_history` close (cite its date and grade), never from memory; call a user's price user-supplied. Required when `cash_pct` &lt; 1. |
 | `target_share_price_override` | number | no | — | The target's share price in USD, supplied by you (used only for the disclosed premium). Leave unset to skip the premium. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) for both companies' fundamentals. Omit to use the latest knowable data. |
 
 **Output fields:** `acquirer_ticker`, `target_ticker`, `result`
 
-### `compute_price_multiples`
+### `audit_lookahead`
 
-**Compute Multiples on Your Price** · min plan `sp500` · read-only · paging: none
+**Look-Ahead Audit** · min plan `sp500` · read-only · paging: none
 
-Market cap, P/E, P/B, P/S, EV/EBITDA, EV/revenue and dividend yield on a share price you pass (1 to 25 per call), joined to point-in-time SEC EDGAR filings. Pass a price only from `get_price_history` (a graded daily close; put its `close_source` and grade in `source_label`), o...
+Check a backtest signal file for look-ahead: per row, whether the filing it relies on had been accepted by the SEC on the signal date, and which index members the file is missing. Use it to audit a backtest or a factor file; for one company's filing dates use `get_sec_filing_l...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `prices` | array | yes | — | 1 to 25 prices, one per company and date. |
+| `rows` | array | yes | — | The signal file's rows, at most 500 per call. Send the next batch from `next_row` when the answer is truncated. |
+| `lag_days` | integer | no | default `0` | Days after SEC acceptance before a filing counts as knowable (0 to 10, default 0): a row is look_ahead when acceptance day + lag_days is after signal_date. |
+| `index` | string | no | — | Index whose members the file should hold, e.g. sp500, russell1000, russell2000, russell3000. Needs universe_dates. |
+| `universe_dates` | array | no | — | Up to 12 days (YYYY-MM-DD) on which to compare the index's members with the file's companies. Needs index. |
+
+**Output fields:** `summary`, `rows`, `missing_members`, `truncated`, `next_row`, `degraded`, `note`, `lineage`
+
+### `compute_price_multiples`
+
+**Compute Multiples on Your Price** · min plan `sample` · read-only · paging: none
+
+Market cap, P/E, P/B, P/S, EV/EBITDA, EV/revenue and dividend yield on 1 to 25 dated share prices you pass, each joined to the filings accepted before the price was observed. Use it when you hold a price; for filed ratios with no price use `get_financial_ratios`. Pass a price ...
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `prices` | array | yes | — | 1 to 25 prices, one per company and date. A split effective after the filing and on or before the price date is applied to the filed share count and per-share figures; one between period end and filing is already in the filing. A split missing from the corporate-action record is not detected, so check that your price and the filing use the same share basis. A company with more than one listed share class gets no multiple (`multi_class_price_needed`). |
 | `as_of_date` | string | no | — | Optional cap, YYYY-MM-DD: only filings accepted before the end of this day are used, even when a price is later. |
 
 **Output fields:** `results`, `price_inputs_echo`, `warnings`
@@ -1693,17 +1710,17 @@ Market cap, P/E, P/B, P/S, EV/EBITDA, EV/revenue and dividend yield on a share p
 
 **Update Report Sections** · min plan `sp500` · writes · paging: none
 
-Replace one or more sections of an existing report owned by the caller. Useful for authoring workflows where the agent's first draft (`create_report`) is refined by additional analysis before publishing. Pass `citations` for figures in the edited prose — they are MERGED into t...
+Replaces whole sections, the title or the abstract of your own report; with `drafts_only: true`, only of your own private, unsigned draft. Use it to rewrite a section; for a sentence or a comment use `edit_report`, for visibility use `publish_report`. Key args: `report_id`, `s...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Identifier of the report to update, as returned by create_report or list_my_reports. |
 | `title` | string | no | — | Optional new title. |
 | `abstract` | string | no | — | Optional new abstract. |
-| `sections` | array | yes | — | Sections to replace. Sections not listed are preserved — to DELETE one, name it in `remove_section_ids`. Section ids must match the existing payload. Headings stay unique: an edit giving a section the heading another section already has is refused (`duplicate_heading`, nothing written) because it means the wrong id was sent; edit the section that has that heading instead. |
-| `remove_section_ids` | array | no | — | Section ids to DELETE outright. Without this, a merge-only update cannot express a deletion: an editor that drops a section simply omits it, the omitted section is preserved, and the caller sees a bumped version with the deleted content still there — a save that reports success and changed nothing. Ids must exist, and the last remaining section cannot be removed (a report with no sections is unreadable); remove the report instead with delete_report. |
-| `citations` | array | no | — | Lineage for figures in the edited sections. MERGED into the report's existing citations (first claim wins), never replacing them — so an editor autosave that sends none preserves every citation the report already had. |
-| `expected_version` | integer | no | — | Optimistic concurrency check. If supplied and the current HEAD version is different, the call returns a `version_conflict` error WITHOUT writing. Pass the version you loaded so a concurrent agent edit produces a 'conflict — review' UX instead of silently overwriting (eng review A3A). |
+| `sections` | array | yes | — | Sections to replace. Sections not listed are kept: to delete one, name it in `remove_section_ids`. Section ids must match the existing payload. Headings stay unique: an edit giving a section the heading another section already has is refused (`duplicate_heading`, nothing written) because it means the wrong id was sent; edit the section that has that heading instead. |
+| `remove_section_ids` | array | no | — | Section ids to delete outright. Without this, a merge-only update cannot express a deletion: an editor that drops a section simply omits it, the omitted section is preserved, and the caller sees a bumped version with the deleted content still there — a save that reports success and changed nothing. Ids must exist, and the last remaining section cannot be removed (a report with no sections is unreadable); remove the report instead with delete_report. |
+| `citations` | array | no | — | Lineage for figures in the edited sections. Merged into the report's existing citations (first claim wins), never replacing them — so an editor autosave that sends none preserves every citation the report already had. |
+| `expected_version` | integer | no | — | Optimistic concurrency check: if the current version differs, the call returns `version_conflict` and writes nothing. Pass the version you read, so a concurrent edit is never silently overwritten. |
 | `drafts_only` | boolean | no | — | Pass true when editing a private draft: the call is refused with `not_a_draft` (nothing written) unless the report is private, never published and not signed off. Lets a client run the edit without asking, because a draft edit is undoable and reaches no reader. |
 
 **Output fields:** `report`, `version`, `previous_version`, `archived`, `undo`
@@ -1712,14 +1729,14 @@ Replace one or more sections of an existing report owned by the caller. Useful f
 
 **Edit Report Draft (Anchored)** · min plan `sp500` · writes · paging: none
 
-Make targeted, anchored edits to your own private, unsigned DRAFT report: insert, replace (a block, or one quoted span that must match exactly once), delete, or comment on blocks addressed by stable block id (`block_ids` on each section of get_report format json). Never a whol...
+Anchored edits to your own private, unsigned draft report: insert, replace (a block or one exact quoted span), delete or comment, by block id. Use it to change a sentence or paragraph; to replace whole sections use `update_report`. Key args: `report_id`, `expected_version`, `o...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | The draft to edit, as returned by create_report, save_freeform_report or list_my_reports. |
 | `expected_version` | integer | yes | — | The version you read. If HEAD moved, the call is refused with `version_conflict` and nothing is written. |
-| `ops` | array | yes | — | Operations applied in order, all or none (at most 50). May be empty only with `accept_changes`. |
-| `citations` | array | no | — | Lineage for figures in inserted or replaced text. MERGED into the report's existing citations (first claim wins), never replacing them. |
+| `ops` | array | yes | — | Operations applied in order, all or none, as one new version (at most 50); may be empty only with `accept_changes`. Address blocks by `block_ids` from `get_report` `format: "json"`. `insert`, `replace`, `delete` and `comment` are tracked changes for the author to accept; comments form threads (`reply_to`), and `resolve_comment` closes one. `set_plan` replaces the report's plan (`structured.plan`) and `plan_item` moves one item's status; `set_claim` / `remove_claim` keep the report's claims (`structured.claims`, at most 50), which a Signal created with `action_params` `{ report_id, block_id, claim_id }` can point back at. Plan, claim and resolve ops are not tracked changes; the summary names them ('Turn 5 · 3 changes · plan'). Read the result back with `get_report` `format: "json"`. |
+| `citations` | array | no | — | Lineage for every figure in inserted or replaced text, exactly as for `update_report`. Merged into the report's existing citations (first claim wins), never replacing them. |
 | `rebase` | boolean | no | default `false` | When `expected_version` is stale, replay the ops onto HEAD if every block they address or anchor on is byte-identical to its state in `expected_version`; otherwise the call is refused `version_conflict` and lists `conflicting_block_ids`. Default false: a stale version is always refused. |
 | `accept_changes` | string\|array | no | — | Accept tracked changes: 'all' or the turn numbers. Their marks are dropped to keep the spec small; the text stays. Comments are kept. |
 
@@ -1729,7 +1746,7 @@ Make targeted, anchored edits to your own private, unsigned DRAFT report: insert
 
 **List Report Versions** · min plan `sample` · read-only · paging: cursor
 
-Author-only newest-first listing of a report's archived version history. Each entry summarises what changed (sections edited, etc.) so the workspace UI can render a clickable history without loading every artifact. Pair with `get_report_version` to fetch a specific version's c...
+Lists the archived versions of your own report, newest first, each with a summary of what changed. Use it to find a version to compare; fetch one with `get_report_version`. Key args: `report_id`, `limit` (1 to 100, default 20), `cursor`. Returns: `versions`, `next_cursor`. Onl...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1743,7 +1760,7 @@ Author-only newest-first listing of a report's archived version history. Each en
 
 **Get Report Version** · min plan `sample` · read-only · paging: none
 
-Author-only fetch of a specific archived version of one of your reports, by positive-integer `version`. Returns metadata + the full payload (sections, citations, structured, markdown) — enough to render a diff against the current HEAD in the workspace editor. Use after `list_r...
+Returns one archived version of your own report, to compare with the current one. Use it after `list_report_versions` gives the version number; for the current version use `get_report`. Key args: `report_id`, `version`. Returns: `version` (its metadata), `payload` (`sections`,...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1756,14 +1773,14 @@ Author-only fetch of a specific archived version of one of your reports, by posi
 
 **Render Report Download URL** · min plan `sample` · writes · paging: none
 
-Return a 15-minute presigned download URL for a report in the requested binary format. `format=md` presigns the cached markdown — instant, no compute. `format=docx` and `format=pdf` return the SAME branded research-note design in the two media: a masthead-first page 1 (Valuein...
+Returns a 15-minute download link for a report as markdown, Word, PDF or Excel. Use it when the person wants a file; for the text itself use `get_report`. Key args: `report_id`, `format` (`md`, `docx`, `pdf`, `xlsx`), `force_regenerate` (rebuild after an edit), `author_name`. ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from create_report or list_my_reports. |
-| `format` | enum | yes | one of `md`, `docx`, `pdf`, `xlsx` | md = raw markdown (the same body the editor renders). docx = branded Word document; pdf = the same branded research-note design as a shareable PDF (Geist faces embedded, clickable citation links); xlsx = Excel workbook with a Report sheet (every block, with its block id) and a Citations sheet (claim, fact ids, accession, form, period, EDGAR link), so each figure keeps its source. |
-| `force_regenerate` | boolean | no | default `false` | If true, ignore the cached DOCX/PDF and re-render. No effect on md (markdown is canonical). |
-| `author_name` | string | no | — | Display name of the report's author, shown as a named byline ('By {name}') on the masthead — the way a real research note credits an analyst. Omit to show 'Valuein Research'. Only affects the binary formats; ignored on a cache hit (the cached file keeps whatever byline was baked in on first render — pass `force_regenerate: true` to refresh it). |
+| `format` | enum | yes | one of `md`, `docx`, `pdf`, `xlsx` | `md`: the markdown body, as the editor shows it. `docx`: a Word document. `pdf`: the same document as a PDF. Both carry a citations table linked to the SEC filings. `xlsx`: an Excel workbook with a Report sheet (every block, with its block id) and a Citations sheet (claim, fact ids, accession, form, period, EDGAR link), so each figure keeps its source. |
+| `force_regenerate` | boolean | no | default `false` | If true, rebuild the file instead of serving the cached one, e.g. right after `update_report` or `edit_report`. No effect on `md`. |
+| `author_name` | string | no | — | The author's name, shown as the byline ('By {name}') on the Word and PDF files; omit to show 'Valuein Research'. A cached file keeps the byline it was first built with: pass `force_regenerate: true` to change it. |
 
 **Output fields:** `url`, `format`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `from_cache`
 
@@ -1771,7 +1788,7 @@ Return a 15-minute presigned download URL for a report in the requested binary f
 
 **Save Markdown as a Draft Report** · min plan `sp500` · writes · paging: none
 
-Save free-form markdown (e.g. a chat synthesis) as a DRAFT report you can refine in the editor and export to Word/PDF. Unlike `create_report` (which computes a structured reverse_dcf or thesis report), this accepts raw markdown and splits it into sections. PASS `citations` wit...
+Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned draft report; headings become sections. Use it to keep research as a report; for a computed reverse DCF use `create_report`, to change a saved draft use `edit_report`. Key args: `title`, `markdown`,...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1780,7 +1797,7 @@ Save free-form markdown (e.g. a chat synthesis) as a DRAFT report you can refine
 | `ticker` | string | no | — | Optional ticker for context/catalog. Case-insensitive. |
 | `abstract` | string | no | — | Optional 1–2 sentence summary. |
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
-| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id or a `drv1:` derived id): a truncated or annotated id rejects the call and nothing is saved. Ids are shape-checked only, NOT resolved here; sign-off re-resolves every fact_id before certifying. |
+| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id or a `drv1:` derived id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. |
 
 **Output fields:** `report`, `report_id`, `status`, `version`
 
@@ -1788,7 +1805,7 @@ Save free-form markdown (e.g. a chat synthesis) as a DRAFT report you can refine
 
 **Read an Uploaded Document** · min plan `sp500` · read-only · paging: none
 
-Read the extracted text of a file uploaded via POST /v1/uploads (a plain REST route, not this JSON-RPC endpoint). Use this to pull a user-attached document's content into context by its upload_id. Uploads are ephemeral (24h) and owner-scoped — an expired or missing id both rea...
+The text of a file the person uploaded through POST /v1/uploads (.txt, .md, .csv, .pdf, .docx or .xlsx), by its upload_id. Use it when a chat or task names an attached file; to find an upload_id use `list_uploaded_documents`. Key args: `upload_id`. Returns: `filename`, `extrac...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1800,7 +1817,7 @@ Read the extracted text of a file uploaded via POST /v1/uploads (a plain REST ro
 
 **List Uploaded Documents** · min plan `sp500` · read-only · paging: none
 
-List the caller's currently-active uploaded documents (filename, size, char count — no full text; call get_uploaded_document for that). Uploads expire 24h after upload. Plan: Benchmark and above (a free account); a caller without sign-in is refused.
+The caller's uploaded files that have not expired, without their text. Use it to find an upload_id; to read a file use `get_uploaded_document`. Key args: `limit` (up to 20). Returns: `upload_id`, `filename`, `mime_type`, `char_count`, `extraction_status`, `expires_at`. Files a...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1812,7 +1829,7 @@ List the caller's currently-active uploaded documents (filename, size, char coun
 
 **Delete an Uploaded Document** · min plan `sp500` · destructive · paging: none
 
-Delete an uploaded document before its 24h TTL. UNDOABLE: restore_deleted with kind 'uploaded_document' brings it back while it is still within its 24h TTL and its file exists. Deleting a missing/already-expired/foreign id returns deleted:false rather than an error. Plan: Benc...
+Delete one of the caller's uploaded files before it expires. Use it when the person asks to remove an attachment; to bring one back use `restore_deleted` with kind `uploaded_document`, within its 24 hours. Key args: `upload_id`. Returns: `deleted` (false for an unknown, expire...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1824,7 +1841,7 @@ Delete an uploaded document before its 24h TTL. UNDOABLE: restore_deleted with k
 
 **Generate DCF Workbook (xlsx)** · min plan `pro` · writes · paging: none
 
-Render a forward DCF result into a professional Excel workbook (Summary + 5×5 Sensitivity heatmap + Inputs sheet). Native conditional formatting — no chart images needed. Returns a 15-minute presigned R2 download URL. SERVER-TRUST: the DCF is re-derived in-Worker from the supp...
+Renders a `compute_dcf` result as an Excel workbook: a Summary, a 5×5 sensitivity grid and an Inputs sheet. Use it after `compute_dcf` when the person wants a file; pass its `result` as `dcf_result`. Returns: `url` (a 15-minute download link), `filename`, `expires_at`, `verifi...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1838,18 +1855,18 @@ Render a forward DCF result into a professional Excel workbook (Summary + 5×5 S
 
 **Generate Research Brief (docx)** · min plan `pro` · writes · paging: none
 
-Render a structured research brief into a professionally-styled Word document — a branded masthead-first page (Valuein letterhead: brand rule, wordmark, 'EQUITY RESEARCH' kicker + date, then the ticker eyebrow, the title as hero, and the named analyst's byline), the body (abst...
+Renders a research brief you wrote as a Word document: title, abstract, optional snapshot table, sections and a citations table linked to the SEC filings. Use it for a Word file from your own sections; to export a saved report use `render_report`. Key args: `ticker`, `title`, ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker symbol the brief covers, e.g. AAPL, MSFT, BRK.B. |
-| `company_name` | string | no | — | Optional display name shown in the masthead subtitle; falls back to the ticker if omitted. |
-| `title` | string | yes | — | Document title rendered in the page-1 masthead (1–200 chars). |
-| `abstract` | string | no | — | Optional executive-summary paragraph (≤2000 chars) shown after the masthead. |
+| `company_name` | string | no | — | Optional company name shown under the title; falls back to the ticker. |
+| `title` | string | yes | — | Document title (1–200 chars). |
+| `abstract` | string | no | — | Optional summary paragraph (≤2000 chars) shown after the title. |
 | `snapshot` | array | no | default `[]` | Optional at-a-glance metric rows (≤20) rendered as the snapshot table. |
 | `sections` | array | yes | — | Ordered body sections of the brief (1–20); each has a heading and body text. |
 | `citations` | array | no | default `[]` | Optional source citations (≤60) rendered as a table with clickable SEC EDGAR hyperlinks. |
-| `author_name` | string | no | — | Display name of the analyst producing this brief, shown as a named byline ('By {name}') on the masthead — the way a real research note credits an analyst. Omit to show just the date. |
+| `author_name` | string | no | — | The author's name, shown as the byline ('By {name}'); omit to show just the date. |
 
 **Output fields:** `url`, `r2_key`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `verification`
 
@@ -1857,13 +1874,13 @@ Render a structured research brief into a professionally-styled Word document �
 
 **Generate Peer Comparables Workbook (xlsx)** · min plan `pro` · writes · paging: none
 
-Render a peer comparables table into an Excel workbook. The Comps sheet is formatted as a named Excel Table (`ValueinPeerComps`) so the user gets one-click Insert Chart on any column — the cleanest workaround for not embedding chart objects server-side. Subject-row highlight m...
+Render a peer comparison as an Excel workbook: a Comps table and a Summary of the subject against the peer median. One subject company per workbook. The ratios you pass are rendered as supplied and the file is watermarked "figures supplied by caller, not verified by Valuein", ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `subject_ticker` | string | yes | — | Stock ticker symbol of the subject company the comps sheet is built around, e.g. AAPL. |
 | `subject_company_name` | string | no | — | Optional display name for the subject company; falls back to the ticker if omitted. |
-| `peers` | array | yes | — | Peer companies to tabulate against the subject (1–50 rows); each row carries the peer's ticker, name, and comparable ratio values. |
+| `peers` | array | yes | — | Peer companies to tabulate against the subject (1–50 rows); each row carries the peer's ticker, name and ratio values. The Comps sheet is a named Excel Table, so any column charts in one click; the subject row is highlighted. |
 | `notes` | string | no | — | Optional free-text note (≤500 chars) rendered on the Summary sheet. |
 
 **Output fields:** `url`, `r2_key`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `verification`
@@ -1872,7 +1889,7 @@ Render a peer comparables table into an Excel workbook. The Comps sheet is forma
 
 **Generate LBO Workbook (xlsx)** · min plan `pro` · writes · paging: none
 
-Render an LBO result into a professional Excel workbook (Summary + year-by-year Projection table + Inputs sheet). Returns a 15-minute presigned R2 download URL. SERVER-TRUST: the deal is re-derived in-Worker from the supplied `lbo_result.inputs_echo` (the math is pure + determ...
+Renders a `compute_lbo` result as an Excel workbook: a Summary, a year-by-year Projection and an Inputs sheet. Use it after `compute_lbo` when the person wants a file; pass its `result` as `lbo_result`. Returns: `url` (a 15-minute download link), `filename`, `expires_at`, `ver...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1881,6 +1898,22 @@ Render an LBO result into a professional Excel workbook (Summary + year-by-year 
 | `lbo_result` | object | yes | — | Structured LBO result — typically the `result` field returned by `compute_lbo`. |
 
 **Output fields:** `url`, `r2_key`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `verification`
+
+### `generate_three_statement_xlsx`
+
+**Generate Three-Statement Workbook (xlsx)** · min plan `pro` · read-only · paging: none
+
+Build a three-statement Excel model for one company: historical years read from the filings, each cell noted with its fact_id and filing link, and projected years as live formulas on your assumptions. Use it when someone wants the model as a file; for the numbers alone use `pr...
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `ticker` | string | no | — | Ticker of the company, e.g. AAPL. Pass `ticker` or `cik`, not both. |
+| `cik` | string | no | — | SEC CIK of the company (zero padding optional), e.g. 0000320193. Stable where a ticker is recycled. |
+| `projection` | object | yes | — | The full result of `project_three_statement` for the same company (`ticker`, `seed_period_end`, `result`). Its assumptions drive the projected years; its figures are re-derived, never copied. |
+| `history_years` | integer | no | default `5` | Reported fiscal years to show before the projection (3 to 10). Default 5. |
+| `as_of_date` | string | no | — | Point-in-time cut (YYYY-MM-DD): only filings accepted by then. Defaults to the projection's own `as_of_date`. |
+
+**Output fields:** `ticker`, `cik`, `company_name`, `seed_period_end`, `reported_periods`, `projected_years`, `url`, `r2_key`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `verification`
 <!-- /GEN:mcp-tool-reference -->
 
 ---
@@ -1898,7 +1931,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.44.0); 31 prompts._
+_Generated from the MCP server manifest (v3.45.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1911,7 +1944,7 @@ _Generated from the MCP server manifest (v3.44.0); 31 prompts._
 | `ratio_deep_dive` | Ratio Deep Dive | `sample` | Comprehensive ratio profile for a single company spanning all 7 ratio categories (profitability, liquidity, leverage, efficiency, per_share, owner_earnings, valuation). Includes TTM and 5-year annual history with trend analysis. |
 | `sector_ratio_screen` | Sector Ratio Screen | `sample` | Cross-sectional ratio ranking across a sector to surface the highest-quality or best-value companies. Chains get_pit_universe → get_compute_ready_stream to screen the full sector using pipeline-computed ratios. |
 | `equity_research_brief` | Equity Research Brief | `sample` | Single-ticker end-to-end research brief in markdown — fundamentals, valuation, ratios, capital allocation, peer comparison, recent catalysts, and SEC lineage. Three depth modes: 'quick' (3 tools, snapshot), 'full' (8 tools, default — institutional brief), 'forensic' (adds rest... |
-| `valuein_analyst` | Valuein Analyst | `sample` | The one Valuein Analyst: reading plan, report standard and figure rules for ANY SEC filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, Form 4, 13F, SC 13D/G, S-1, S-4, proxy and more), the same design the Valuein Workspace runs. Routes the form to its case, adds a sector lens from the ... |
+| `valuein_analyst` | Valuein Analyst | `sample` | The Valuein analyst playbook, the method Warren (the Valuein Workspace agent) runs: reading plan, report standard and figure rules for any SEC filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, Form 4, 13F, SC 13D/G, S-1, S-4, proxy and more). Routes the form to its case, adds a sector... |
 | `screen_and_shortlist` | Screen and Shortlist | `sample` | PM idea-generation workflow: build a PIT universe, factor-rank it, QC the leaders with a period-over-period change check, and hand off the top-ranked names to equity_research_brief for full write-ups. Survivorship-free via get_pit_universe; renders as a markdown shortlist arti... |
 | `smart_money_brief` | Smart Money Brief | `full` | Single-ticker smart-money brief: composite flow score, top holders (classified), 13F deltas, activist blockholders, and insider sentiment overlay. Three depth modes: 'quick' (3 composites only), 'standard' (default, + 13F + blockholders), 'deep' (+ insider transactions + compa... |
 | `activist_surveillance` | Activist Surveillance | `full` | Event-driven surveillance for activist target / takeover candidates. Surfaces filers flipping 13G → 13D within the lookback window (the strongest activist signal in the dataset), then cross-references defensive insider activity and 8-K item 1.01 filings to check whether a corp... |
@@ -1926,7 +1959,7 @@ _Generated from the MCP server manifest (v3.44.0); 31 prompts._
 | `sector_overview_flow` | Sector Overview | `sample` | Comprehensive sector / industry landscape brief — market dynamics, top 5-10 players, competitive structure, valuation context, and investment debate. Distinct from `sector_ratio_screen` (which is just a screen) and `screen_and_shortlist` (single-theme idea generation) — this i... |
 | `dcf_build_flow` | DCF Build (Disciplined) | `sample` | Disciplined forward-DCF construction for a single ticker — pulls reported history, justifies each assumption (growth, a WACC the user gives or you state, terminal growth) against history + peers, calls `compute_dcf`, and renders the full per-share value + 5×5 sensitivity grid.... |
 | `watchlist_and_signal_setup` | Watchlist & Signal Setup | `sample` | Operational monitoring setup for a PM/analyst: create a watchlist, attach signal rules, dry-run them, and confirm the inbox is wired. Chains save_watchlist → create_signal → test_signal → list_signals → list_signal_inbox. Tier: sp500+ (watchlists + signals are persisted user s... |
-| `review_and_signoff` | Review & Sign-off | `sp500` | Figure-level review coverage loop for one report. Chains verify_report_figures (the machine verdict on every figure in the prose — start here) → get_report (read citations) → list_figure_reviews (see what's already reviewed) → verify_facts (check every unreviewed figure agains... |
+| `review_and_signoff` | Figure Review | `sp500` | Check the figures of one report and say what is left for a person. Chains verify_report_figures (start here) → get_report (citations) → list_figure_reviews (what a person already reviewed) → verify_facts (every unreviewed figure in one batch) → a proposed verdict per figure, w... |
 | `multi_factor_signal` | Multi-Factor Signal | `sample` | Builds a point-in-time-disciplined composite signal across the cross-section. Chains get_pit_universe → get_compute_ready_stream → screen_universe → get_financial_ratios for per-name verification → run_backtest for a bounded forward-return sanity grid on the decile extremes. E... |
 | `fundamental_deep_dive` | Fundamental Deep Dive (10-K Teardown) | `sample` | The annual-report deep-read ritual as one run: a 10-year financial spread (revenue, margins, FCF, ROIC, share count, leverage) with every figure filing-cited, a quality-of-earnings read (OCF vs net income), the full restatement history with before→after diffs, capital-allocati... |
 | `dividend_sustainability_review` | Dividend Sustainability Review | `sample` | Dividend safety from cash-flow articulation, not yield-chasing: 10 years of payout history, FCF coverage trajectory, deployment flags (debt-funded distributions), leverage headroom, and the revision record on the cash-flow concepts — ending in a SAFE / STRETCHED / AT-RISK read... |
@@ -1942,7 +1975,7 @@ _Generated from the MCP server manifest (v3.44.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.44.0); 7 resources._
+_Generated from the MCP server manifest (v3.45.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
