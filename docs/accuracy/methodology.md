@@ -6,10 +6,10 @@ The measured source of truth is [`baseline.json`](baseline.json) — re-derive i
 
 | Bucket | Filings | Accuracy |
 |---|---:|---:|
-| **Standardized facts — modern era (≥ 2010 XBRL)** — *the honest figure* | <!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,129<!-- /accuracy --> | **<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->93.80 %<!-- /accuracy -->** |
-| Standardized facts — overall (all eras, evaluable filings) | <!-- accuracy:standardized_facts.overall.filings:count -->19,891<!-- /accuracy --> | **<!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->95.32 %<!-- /accuracy -->** |
-| Standardized facts — legacy era (< 2010), evaluable filings only — *do not cite* ⚠️ | <!-- accuracy:standardized_facts.by_era.legacy_pre_2010.filings:count -->8,762<!-- /accuracy --> | see `baseline.json` |
-| **Unstandardized facts** (correctly left as `'Other'`; share of `Other` facts) | <!-- accuracy:unstandardized_facts.facts_with_standard_concept_other:millions -->38.2 M<!-- /accuracy --> | **<!-- accuracy:unstandardized_facts.accuracy_pct:pct -->58.69 %<!-- /accuracy -->** |
+| **Standardized facts — modern era (≥ 2010 XBRL)** — *the honest figure* | <!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,112<!-- /accuracy --> | **<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->93.85 %<!-- /accuracy -->** |
+| Standardized facts — overall (all eras, evaluable filings) | <!-- accuracy:standardized_facts.overall.filings:count -->19,864<!-- /accuracy --> | **<!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->95.42 %<!-- /accuracy -->** |
+| Standardized facts — legacy era (< 2010), evaluable filings only — *do not cite* ⚠️ | <!-- accuracy:standardized_facts.by_era.legacy_pre_2010.filings:count -->8,752<!-- /accuracy --> | see `baseline.json` |
+| **Unstandardized facts** (correctly left as `'Other'`; share of `Other` facts) | <!-- accuracy:unstandardized_facts.facts_with_standard_concept_other:millions -->39.7 M<!-- /accuracy --> | **<!-- accuracy:unstandardized_facts.accuracy_pct:pct -->57.82 %<!-- /accuracy -->** |
 
 ⚠️ Pre-2010 XBRL was optional, so most legacy filings carry no facts; filings with no testable facts are excluded from the denominators above (`filings` vs `filings_in_universe` in `baseline.json`). **Use modern-era (≥ 2010) as the honest measurement**, per the `_note` in `baseline.json`. The numbers above are a snapshot; [`baseline.json`](baseline.json) is always the live source of truth.
 
@@ -169,7 +169,7 @@ When the SEC releases new XBRL taxonomy or a filer changes tagging convention, t
 
 ## 6. Limitations & honest caveats
 
-* **Legacy era (pre-2010)** XBRL was optional, so most pre-2010 filings have no facts in our database — they trivially pass every identity check and inflate the all-era figure. **Read the modern-era (≥ 2010) number as the honest one** (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,129<!-- /accuracy --> of <!-- accuracy:standardized_facts.overall.filings:count -->19,891<!-- /accuracy --> filings in the latest [`baseline.json`](baseline.json) snapshot).
+* **Legacy era (pre-2010)** XBRL was optional, so most pre-2010 filings have no facts in our database — they trivially pass every identity check and inflate the all-era figure. **Read the modern-era (≥ 2010) number as the honest one** (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,112<!-- /accuracy --> of <!-- accuracy:standardized_facts.overall.filings:count -->19,864<!-- /accuracy --> filings in the latest [`baseline.json`](baseline.json) snapshot).
 
 * **Sector convention is real**. We don't apply balance-sheet identities to REIT operating-partnership filings the same way we apply them to a tech megacap. The structural-skip thresholds are documented in [`identities.json`](identities.json); analysts who disagree with our skip threshold can filter `qa_violation` directly.
 
