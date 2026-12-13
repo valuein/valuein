@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.48.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.49.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1719,7 +1719,8 @@ Replaces whole sections, the title or the abstract of your own report; with `dra
 | `abstract` | string | no | — | Optional new abstract. |
 | `sections` | array | yes | — | Sections to replace. Sections not listed are kept: to delete one, name it in `remove_section_ids`. Section ids must match the existing payload. Headings stay unique: an edit giving a section the heading another section already has is refused (`duplicate_heading`, nothing written) because it means the wrong id was sent; edit the section that has that heading instead. |
 | `remove_section_ids` | array | no | — | Section ids to delete outright. Without this, a merge-only update cannot express a deletion: an editor that drops a section simply omits it, the omitted section is preserved, and the caller sees a bumped version with the deleted content still there — a save that reports success and changed nothing. Ids must exist, and the last remaining section cannot be removed (a report with no sections is unreadable); remove the report instead with delete_report. |
-| `citations` | array | no | — | Lineage for figures in the edited sections. Merged into the report's existing citations (first claim wins), never replacing them — so an editor autosave that sends none preserves every citation the report already had. |
+| `citations` | array | no | — | Lineage for figures in the edited sections. Merged into the report's existing citations (first claim wins), never replacing them unless `replace_citations` is true — so an editor autosave that sends none preserves every citation the report already had. |
+| `replace_citations` | boolean | no | — | Pass true to correct a wrong receipt: a citation whose `claim` the report already has then replaces the stored one. Every other stored citation is kept. |
 | `expected_version` | integer | no | — | Optimistic concurrency check: if the current version differs, the call returns `version_conflict` and writes nothing. Pass the version you read, so a concurrent edit is never silently overwritten. |
 | `drafts_only` | boolean | no | — | Pass true when editing a private draft: the call is refused with `not_a_draft` (nothing written) unless the report is private, never published and not signed off. Lets a client run the edit without asking, because a draft edit is undoable and reaches no reader. |
 
@@ -1931,7 +1932,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.48.0); 31 prompts._
+_Generated from the MCP server manifest (v3.49.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1975,7 +1976,7 @@ _Generated from the MCP server manifest (v3.48.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.48.0); 7 resources._
+_Generated from the MCP server manifest (v3.49.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
