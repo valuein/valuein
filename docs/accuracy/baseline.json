@@ -2,12 +2,12 @@
   "$schema": "https://valuein.biz/schemas/accuracy_baseline.v1.json",
   "_about": "Quantitative accuracy proof for the Valuein SEC fact dataset, regenerated nightly from production by .github/workflows/publish-accuracy-baseline.yml.  Re-derive locally: scripts/accuracy/accuracy_check.sql.",
   "version": "1.0.0",
-  "measured_at": "2026-11-25T15:32:44Z",
+  "measured_at": "2026-12-13T04:51:12Z",
   "universe": {
     "name": "sp500",
     "as_of_date": "latest",
-    "entities": 1291,
-    "filings": 19949,
+    "entities": 1283,
+    "filings": 19891,
     "form_types": [
       "10-K",
       "20-F",
@@ -20,45 +20,45 @@
   "standardized_facts": {
     "_definition": "A filing is 'clean' when it passes every active error-severity accounting identity in identities.json. Only EVALUABLE filings count \u2014 those carrying at least one standardized numeric fact, so some identity actually had inputs to test. Filings with no testable facts are excluded from the denominator rather than scored as passes.",
     "overall": {
-      "filings": 19949,
-      "filings_in_universe": 22995,
-      "clean_filings": 18602,
-      "filings_with_errors": 1347,
-      "accuracy_pct": 93.25
+      "filings": 19891,
+      "filings_in_universe": 22991,
+      "clean_filings": 18961,
+      "filings_with_errors": 930,
+      "accuracy_pct": 95.32
     },
     "by_era": {
       "modern_2010_onward": {
-        "filings": 11148,
-        "filings_in_universe": 11721,
-        "clean_filings": 10170,
-        "filings_with_errors": 978,
-        "accuracy_pct": 91.23
+        "filings": 11129,
+        "filings_in_universe": 11715,
+        "clean_filings": 10439,
+        "filings_with_errors": 690,
+        "accuracy_pct": 93.8
       },
       "legacy_pre_2010": {
-        "filings": 8801,
-        "filings_in_universe": 11274,
-        "clean_filings": 8432,
-        "filings_with_errors": 369,
-        "accuracy_pct": 95.81,
+        "filings": 8762,
+        "filings_in_universe": 11276,
+        "clean_filings": 8522,
+        "filings_with_errors": 240,
+        "accuracy_pct": 97.26,
         "_note": "Pre-2010 XBRL was optional, so most pre-2010 filings carry no facts. They are now EXCLUDED from this denominator (filings vs filings_in_universe shows how many); previously they were counted as passes, which inflated the legacy and overall figures."
       }
     },
     "top_remaining_pareto": [
       {
-        "identity_key": "is_01_gross_profit",
-        "filings_failed": 718
+        "identity_key": "is_04_continuing_ops",
+        "filings_failed": 284
       },
       {
         "identity_key": "eps_01_basic_eps_consistency",
-        "filings_failed": 536
-      },
-      {
-        "identity_key": "is_04_continuing_ops",
-        "filings_failed": 450
+        "filings_failed": 268
       },
       {
         "identity_key": "bs_07_ppe_net",
-        "filings_failed": 403
+        "filings_failed": 225
+      },
+      {
+        "identity_key": "is_01_gross_profit",
+        "filings_failed": 184
       },
       {
         "identity_key": "is_10_comprehensive_income",
@@ -73,22 +73,22 @@
         "filings_failed": 139
       },
       {
-        "identity_key": "eps_03_diluted_shares_ge_basic",
-        "filings_failed": 41
+        "identity_key": "eq_01_total_parent_nci",
+        "filings_failed": 100
       },
       {
-        "identity_key": "bs_02_assets_partition",
-        "filings_failed": 34
+        "identity_key": "eps_03_diluted_shares_ge_basic",
+        "filings_failed": 40
       },
       {
         "identity_key": "sp_08_gross_profit_le_revenue",
-        "filings_failed": 34
+        "filings_failed": 37
       }
     ]
   },
   "identity_set": {
     "_definition": "Fingerprint of the rule set the accuracy figure was graded against: every active error-severity accounting identity (key, tolerance, severity) plus the QA runner. A change in it means the figure moved because the rules moved, not (only) the data.",
-    "fingerprint": "a79532d4e2cbf4315b650d7b95afa407e1a70d43cf2f6ba0d0d252a856fa5076",
+    "fingerprint": "7b251b426a5e7d9128078ca015af86375a51cdb8079ea6c4c69a047b6c2f1b53",
     "identities": [
       {
         "identity_key": "bs_01_accounting_equation",
@@ -122,6 +122,26 @@
       },
       {
         "identity_key": "eps_03_diluted_shares_ge_basic",
+        "tolerance_mode": "absolute",
+        "tolerance_value": 0.0
+      },
+      {
+        "identity_key": "eq_01_total_parent_nci",
+        "tolerance_mode": "absolute",
+        "tolerance_value": 0.0
+      },
+      {
+        "identity_key": "eq_02_parent_common_preferred",
+        "tolerance_mode": "absolute",
+        "tolerance_value": 0.0
+      },
+      {
+        "identity_key": "eq_03_temporary_split",
+        "tolerance_mode": "absolute",
+        "tolerance_value": 0.0
+      },
+      {
+        "identity_key": "eq_04_liab_temp_equity",
         "tolerance_mode": "absolute",
         "tolerance_value": 0.0
       },
@@ -179,77 +199,107 @@
         "identity_key": "sp_09_cogs_nonnegative",
         "tolerance_mode": "absolute",
         "tolerance_value": 0.0
+      },
+      {
+        "identity_key": "sp_11_revenue_floor",
+        "tolerance_mode": "percent",
+        "tolerance_value": 0.01
       }
     ],
     "per_identity": [
       {
         "identity_key": "eps_01_basic_eps_consistency",
-        "modern_filings_failed": 255,
-        "modern_pct_without": 93.4
+        "modern_filings_failed": 146,
+        "modern_pct_without": 95.05
       },
       {
         "identity_key": "bs_07_ppe_net",
-        "modern_filings_failed": 211,
-        "modern_pct_without": 92.99
-      },
-      {
-        "identity_key": "is_01_gross_profit",
-        "modern_filings_failed": 207,
-        "modern_pct_without": 93.03
+        "modern_filings_failed": 123,
+        "modern_pct_without": 94.81
       },
       {
         "identity_key": "is_10_comprehensive_income",
         "modern_filings_failed": 102,
-        "modern_pct_without": 92.0
+        "modern_pct_without": 94.59
       },
       {
         "identity_key": "is_11_comprehensive_income_consolidated",
         "modern_filings_failed": 90,
-        "modern_pct_without": 91.9
+        "modern_pct_without": 94.5
       },
       {
         "identity_key": "bs_01_accounting_equation",
         "modern_filings_failed": 64,
-        "modern_pct_without": 91.68
+        "modern_pct_without": 94.22
+      },
+      {
+        "identity_key": "is_01_gross_profit",
+        "modern_filings_failed": 59,
+        "modern_pct_without": 94.3
+      },
+      {
+        "identity_key": "eq_01_total_parent_nci",
+        "modern_filings_failed": 56,
+        "modern_pct_without": 94.26
       },
       {
         "identity_key": "is_04_continuing_ops",
-        "modern_filings_failed": 43,
-        "modern_pct_without": 91.52
+        "modern_filings_failed": 25,
+        "modern_pct_without": 93.93
       },
       {
         "identity_key": "bs_02_assets_partition",
         "modern_filings_failed": 20,
-        "modern_pct_without": 91.38
+        "modern_pct_without": 93.95
       },
       {
         "identity_key": "eps_03_diluted_shares_ge_basic",
         "modern_filings_failed": 20,
-        "modern_pct_without": 91.36
+        "modern_pct_without": 93.94
+      },
+      {
+        "identity_key": "sp_11_revenue_floor",
+        "modern_filings_failed": 11,
+        "modern_pct_without": 93.85
+      },
+      {
+        "identity_key": "eq_04_liab_temp_equity",
+        "modern_filings_failed": 11,
+        "modern_pct_without": 93.84
       },
       {
         "identity_key": "sp_08_gross_profit_le_revenue",
-        "modern_filings_failed": 9,
-        "modern_pct_without": 91.29
+        "modern_filings_failed": 10,
+        "modern_pct_without": 93.83
       },
       {
         "identity_key": "sp_09_cogs_nonnegative",
-        "modern_filings_failed": 5,
-        "modern_pct_without": 91.27
+        "modern_filings_failed": 4,
+        "modern_pct_without": 93.84
       },
       {
         "identity_key": "sp_01_total_assets_positive",
-        "modern_filings_failed": 3,
-        "modern_pct_without": 91.25
+        "modern_filings_failed": 2,
+        "modern_pct_without": 93.81
+      },
+      {
+        "identity_key": "sp_03_cash_nonnegative",
+        "modern_filings_failed": 1,
+        "modern_pct_without": 93.81
+      },
+      {
+        "identity_key": "eq_02_parent_common_preferred",
+        "modern_filings_failed": 1,
+        "modern_pct_without": 93.81
       }
     ]
   },
   "unstandardized_facts": {
     "_definition": "A fact with standard_concept='Other' is correctly unstandardized if it is non-us-gaap namespace or a long-tail us-gaap tag with < 5 000 facts in our corpus.",
-    "facts_with_standard_concept_other": 23176806,
-    "correctly_unstandardized": 14887996,
-    "mapping_gaps": 8288810,
-    "accuracy_pct": 64.24
+    "facts_with_standard_concept_other": 38152446,
+    "correctly_unstandardized": 22391097,
+    "mapping_gaps": 15761349,
+    "accuracy_pct": 58.69
   },
   "reproducibility": {
     "sql_script": "scripts/accuracy/accuracy_check.sql",
