@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.50.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.51.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -684,7 +684,7 @@ Figures a later SEC filing changed from what was first reported. Each event has 
 | `cause` | array | no | — | Only with include_cause: keep events of these causes (error \| merger \| reclass \| none) from THIS PAGE. It filters the page returned, not the whole feed; `filtered_out` counts the rows dropped. |
 | `cursor` | string | no | — | Opaque pagination cursor from a prior response's next_cursor. |
 
-**Output fields:** `events`, `total`, `filtered_out`, `next_cursor`, `note`
+**Output fields:** `events`, `total`, `filtered_out`, `notices`, `notices_state`, `next_cursor`, `note`
 
 ### `explain_restatement`
 
@@ -1088,7 +1088,7 @@ Signals alert a person when a data condition holds; for a trigger → action aut
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `name` | string | yes | — | Human-readable label. |
-| `condition` | object | yes | — | What to watch, checked every few minutes: `filing_event` (a company files a chosen form), `ratio_threshold` (a ratio crosses a level), `watchlist_change` (any company on a watchlist files), `fundamental_change` (Pro and above: one concept reports a new period or is restated) or `watchlist_restatement` (Pro and above: a company on a watchlist has a figure restated by a later filing). Insider forms (3, 4, 5, 144), 13F-HR, SC 13D, SC 13G and an empty `forms` list (every form) need Institutional; other plans get `ENTITLEMENT_DENIED` with an upgrade link. |
+| `condition` | object | yes | — | What to watch, checked every few minutes: `filing_event` (a company files a chosen form), `ratio_threshold` (a ratio crosses a level), `watchlist_change` (any company on a watchlist files), `fundamental_change` (Pro and above: one concept reports a new period or is restated) or `watchlist_restatement` (Pro and above: a company you follow, or on one watchlist, changes a figure it already filed, amends a report or files an 8-K Item 4.02; fires when the filing arrives). Insider forms (3, 4, 5, 144), 13F-HR, SC 13D, SC 13G and an empty `forms` list (every form) need Institutional; other plans get `ENTITLEMENT_DENIED` with an upgrade link. |
 | `channel` | object | no | — | One delivery channel for a match: `email` (filing conditions: every filing matched since the last digest, each with its SEC link, in one email at the person's local 7am; other conditions: at most one email per Signal per UTC day, the rest go to the inbox), `webhook` (HMAC-SHA256-signed POST to your URL), `slack` (POST to a hooks.slack.com incoming-webhook URL), `dashboard` (the in-app inbox, read with `list_signal_inbox`) or `agent_run` (runs one of your agents by its id and delivers the result to your inbox; the run is billed to your own AI key or balance). On Benchmark, filing alerts on every channel are held to one release a day at 20:00 New York time. Use `channels` to deliver to several; one of the two is required. |
 | `channels` | array | no | — | Several delivery channels for a match, in order (up to 4, each a distinct type and target), e.g. `[{type:'dashboard'},{type:'email',target:'you@fund.com'}]` for the inbox item and the email. The first entry is what `channel` reports. Wins over `channel` when both are given. |
 | `replaces_signal_id` | string | no | — | Optional: the id of a Signal this call replaces with a new one. Prefer `update_signal`, which edits in place and keeps the fire history; use this only when you want a fresh record. A live Signal you own is not counted against the cap, so the swap takes no extra slot; an unknown, deleted or foreign id is ignored and the cap applies normally. |
@@ -1932,7 +1932,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.50.1); 31 prompts._
+_Generated from the MCP server manifest (v3.51.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1976,7 +1976,7 @@ _Generated from the MCP server manifest (v3.50.1); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.50.1); 7 resources._
+_Generated from the MCP server manifest (v3.51.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
