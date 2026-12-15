@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.53.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.54.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -937,13 +937,13 @@ Corrections a person made to cited values in your reports, newest first. Use it 
 
 **List Figure Reviews** · min plan `sp500` · read-only · paging: none
 
-The review marks a person has recorded on the figures of one of your reports, with a count per state. Use it to see which figures still need a person; marks are made only by a person in the Workspace. Key args: `report_id`. Returns `reviews` (`figure_key`, `state`, `corrected_...
+The review marks a person has recorded on the figures of one of your reports, with a count per state. Use it to see which figures still need a person; marks are made only by a person in the Workspace. Key args: `report_id`. Returns `reviews` (with each mark's frozen figure and...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Identifier of the report to list figure reviews for. |
 
-**Output fields:** `report_id`, `reviews`, `summary`
+**Output fields:** `report_id`, `reviews`, `summary`, `cleared`
 
 ### `get_research_file`
 
@@ -955,9 +955,10 @@ The audit trail behind one of your own agent runs: the prompt, every tool call i
 |---|---|---|---|---|
 | `report_id` | string | no | — | Report identifier — from create_report, list_my_reports or search_reports. Resolves the run behind that report and adds the human_review + sources sections. Pass this OR run_id, not both. |
 | `run_id` | string | no | — | Run identifier, as returned by list_agent_runs. Pass this OR report_id, not both. |
-| `format` | enum | no | one of `json`, `pdf`; default `json` | json (default) = the assembled file inline. pdf = a presigned download URL for the branded compliance PDF — the human-facing artifact; rendered fresh on every call, never cached. |
+| `format` | enum | no | one of `json`, `pdf`, `xlsx`; default `json` | json (default) = the assembled file inline. pdf = a presigned download URL for the branded compliance PDF — the human-facing artifact; rendered fresh on every call, never cached. xlsx = the figure register (with document `figure_register`). |
+| `document` | enum | no | one of `figures`, `audit_file`, `start_here`, `certificate`, `annotated_report`, `figure_register` | A report's evidence document (needs report_id), all drawn from one set of figure records. `figures` (format json): every figure with its F-id, kind (filed, computed, found, judgment, exception), receipt id, verify link and SEC source. `audit_file`, `certificate`, `annotated_report`, `start_here` (format pdf). `figure_register` (format xlsx). Omit it for the run's research file. |
 
-**Output fields:** `found`, `run_id`, `file`, `url`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`
+**Output fields:** `found`, `run_id`, `file`, `figures`, `counts`, `url`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`
 
 ### `verify_report_figures`
 
@@ -1932,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.53.0); 31 prompts._
+_Generated from the MCP server manifest (v3.54.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1976,7 +1977,7 @@ _Generated from the MCP server manifest (v3.53.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.53.0); 7 resources._
+_Generated from the MCP server manifest (v3.54.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
