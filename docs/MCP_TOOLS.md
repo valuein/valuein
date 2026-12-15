@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.51.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.52.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1781,7 +1781,7 @@ Returns a 15-minute download link for a report as markdown, Word, PDF or Excel. 
 | `report_id` | string | yes | — | Id from create_report or list_my_reports. |
 | `format` | enum | yes | one of `md`, `docx`, `pdf`, `xlsx` | `md`: the markdown body, as the editor shows it. `docx`: a Word document. `pdf`: the same document as a PDF. Both carry a citations table linked to the SEC filings. `xlsx`: an Excel workbook with a Report sheet (every block, with its block id) and a Citations sheet (claim, fact ids, accession, form, period, EDGAR link), so each figure keeps its source. |
 | `force_regenerate` | boolean | no | default `false` | If true, rebuild the file instead of serving the cached one, e.g. right after `update_report` or `edit_report`. No effect on `md`. |
-| `author_name` | string | no | — | The author's name, shown as the byline ('By {name}') on the Word and PDF files; omit to show 'Valuein Research'. A cached file keeps the byline it was first built with: pass `force_regenerate: true` to change it. |
+| `author_name` | string | no | — | The author's name, shown as 'Prepared by' on the Word and PDF files; omit to show 'Valuein Research'. |
 
 **Output fields:** `url`, `format`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`, `from_cache`
 
@@ -1932,7 +1932,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.51.2); 31 prompts._
+_Generated from the MCP server manifest (v3.52.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1976,7 +1976,7 @@ _Generated from the MCP server manifest (v3.51.2); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.51.2); 7 resources._
+_Generated from the MCP server manifest (v3.52.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
