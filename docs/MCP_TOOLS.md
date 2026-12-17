@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.54.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.55.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -365,7 +365,7 @@ Which SEC form types each of up to 200 companies filed in the last N months (def
 
 **Latest Filings** · min plan `sample` · read-only · paging: none
 
-The newest SEC filing per company per form, for up to 50 companies in one call: form (an amendment shows as `10-Q/A`), accession and `accepted_at`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`). `readable: false` means a company could not be read (`unreadable_tickers...
+The newest SEC filing per company per form, for up to 50 companies in one call: form (`10-Q/A` = amended), accession, `accepted_at`. Each row has its `category`; a recent 8-K lists its `items`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`). `readable: false` = a comp...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1535,7 +1535,7 @@ Searches published research reports by keyword over title and abstract. Use it t
 
 **Compute Forward DCF** · min plan `sp500` · read-only · paging: none
 
-Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth and horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote exactly; state the assumptions beside...
+Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth, horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote exactly with its assumptions. It is a sc...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1547,7 +1547,7 @@ Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WAC
 | `fcf_base_override` | number | no | — | Override the filed FCF base (USD). An override ships no `derived_id`: quote the result as your own assumption. |
 | `shares_override` | number | no | — | Override the filed shares outstanding. An override ships no `derived_id`: quote the result as your own assumption. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) for the auto-pulled inputs. Fundamentals are filtered by SEC accepted_at (strict PIT). Omit to use the latest knowable inputs. |
-| `share_price` | object | no | — | Optional share price YOU supply (never from memory) for the company valued, same fields as a `compute_price_multiples` row (cik optional, ticker not used). Adds `result.upside_pct`: the DCF value per share against your price, with the price and its date in the figure's `derived_id`. Call it your price, user-supplied, with its date. |
+| `share_price` | object | no | — | Optional share price YOU supply (never from memory) for the company valued, same fields as a `compute_price_multiples` row (cik optional, ticker not used). Adds `result.upside_pct` (the gap between the DCF value per share and your price, value ÷ price − 1, a number and never a rating) and `result.implied_growth` (the stage-1 growth your price implies on the same model), each with the price and its date in its `derived_id`. Call it your price, user-supplied, with its date. |
 | `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound the FCF base by `stage1_growth_rate` every year. "three_statement": take the FCF stream from `project_three_statement`'s linked projection; `stage1_growth_rate` is then ignored, the detail is in `three_statement_detail`, and no `derived_id` is shipped. |
 | `three_statement_assumptions` | object | no | — | Only used when fcf_source is "three_statement". Overrides for the underlying projection; unset fields use project_three_statement's defaults. |
 
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.54.0); 31 prompts._
+_Generated from the MCP server manifest (v3.55.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.54.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.54.0); 7 resources._
+_Generated from the MCP server manifest (v3.55.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
