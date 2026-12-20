@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.55.8) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.56.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -533,7 +533,7 @@ Load one Valuein research playbook by name (names from `list_sops`): the ordered
 
 **Verify Fact Lineage** · min plan `sample` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -550,7 +550,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Verify Facts (batch)** · min plan `sample` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -563,7 +563,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Match Derived Figures** · min plan `sample` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -576,7 +576,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 
 **Verify Filing Figures** · min plan `sample` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -964,7 +964,7 @@ The audit trail behind one of your own agent runs: the prompt, every tool call i
 
 **Verify Report Figures** · min plan `sp500` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1449,7 +1449,7 @@ Returns the current version of one report: its markdown, its full structured pay
 
 **Check Report Figures Are Current** · min plan `sp500` · read-only · paging: none
 
-Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F rows → verify_filing_figures; every number in a saved report → verify_report_figures; figur...
+Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.55.8); 31 prompts._
+_Generated from the MCP server manifest (v3.56.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.55.8); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.55.8); 7 resources._
+_Generated from the MCP server manifest (v3.56.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
