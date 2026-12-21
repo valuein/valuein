@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.58.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.59.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -343,7 +343,7 @@ Links to a company's original SEC EDGAR filings, filtered by form and date: per 
 | `form_types` | array | no | default `["10-K", "10-Q"]` | EDGAR form codes to include (any form). Defaults to 10-K and 10-Q. |
 | `start_date` | string | no | — | Inclusive lower bound on filing_date (YYYY-MM-DD). E.g. '2023-01-01'. |
 | `end_date` | string | no | — | Inclusive upper bound on filing_date (YYYY-MM-DD). E.g. '2023-12-31'. |
-| `event_types` | array | no | — | 8-K item codes to filter by. E.g. ['1.01'] for material agreements, ['2.01'] for asset acquisitions, ['5.02'] for director/officer changes. Only relevant when form_types includes '8-K'. |
+| `event_types` | array | no | — | 8-K item codes to filter by. E.g. ['1.01'] for material agreements, ['2.01'] for asset acquisitions, ['5.02'] for director/officer changes. A modern code also finds the old Item it replaced on an 8-K filed before 2004-08-23 ('2.02' finds Item 12). Only relevant when form_types includes '8-K'. |
 | `limit` | integer | no | default `10` | Maximum number of filings to return (1–50). Defaults to 10. |
 
 **Output fields:** `ticker`, `resolved_cik`, `other_ciks_for_ticker`, `filings_returned`, `filings`, `note`
@@ -399,7 +399,7 @@ Read one section of an SEC filing as plain text (tables as `label | value` pipe 
 | `ticker` | string | yes | — | Stock ticker, e.g. AAPL — or a CIK (SEC identifier), e.g. '0000320193'. A CIK is the stable identifier. |
 | `accession` | string | yes | — | EDGAR accession number of any filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, S-1, F-1, S-3, S-4, F-4, POS AM, ...), e.g. '0000320193-19-000119'. Take it from get_sec_filing_links. Your plan's filing-history window: the free sample, 5 years of its companies; Benchmark, S&P 500 companies; Pro, filings from 2011; Institutional, everything. |
 | `as_of_date` | string | no | — | Point-in-time guard (YYYY-MM-DD). A filing is its own as-of: if it was accepted by the SEC after this date the call is refused rather than reading text that did not exist yet. |
-| `key` | string | yes | — | Section key from list_filing_sections: '7', '1A', 'I-2', 'II-1A', 'note-3', 'explanatory-note', '2.02', 'ex-99.1', 'document'. 10-K keys are Item numbers (1 to 16 when present); 10-Q keys are I-1..I-4 and II-1, II-1A, II-2, II-5, II-6; 8-K keys are its Items (`2.02` results, `5.02` officers, `7.01` Regulation FD, `8.01` other events; `5`, `7`, `12` before August 2004) and each EX-99 exhibit (up to the first 4). `document` is the whole filing, exhibits included: read it when an Item is only a page pointer. |
+| `key` | string | yes | — | Section key from list_filing_sections: '7', '1A', 'I-2', 'II-1A', 'note-3', 'explanatory-note', '2.02', 'ex-99.1', 'document'. 10-K keys are Item numbers (1 to 16 when present); 10-Q keys are I-1..I-4 and II-1, II-1A, II-2, II-5, II-6; 8-K keys are its Items (`2.02` results, `5.02` officers, `7.01` Regulation FD, `8.01` other events; `5`, `7`, `12` before August 2004, where the modern code reads the old Item too: `2.02` reads Item 12) and each EX-99 exhibit (up to the first 4; a filing before 2001 also its EX-13 annual report, `ex-13.1`). `document` is the whole filing, exhibits included: read it when an Item is only a page pointer. |
 | `offset` | integer | no | default `0` | Character offset to start from; use the previous page's next_offset. |
 | `max_chars` | integer | no | default `20000` | Page size in characters (1000-60000). Defaults to 20000. |
 
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.58.0); 31 prompts._
+_Generated from the MCP server manifest (v3.59.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.58.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.58.0); 7 resources._
+_Generated from the MCP server manifest (v3.59.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
