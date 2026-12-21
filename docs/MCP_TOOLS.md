@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.59.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.59.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1720,12 +1720,12 @@ Replaces whole sections, the title or the abstract of your own report; with `dra
 | `abstract` | string | no | — | Optional new abstract. |
 | `sections` | array | yes | — | Sections to replace. Sections not listed are kept: to delete one, name it in `remove_section_ids`. Section ids must match the existing payload. Headings stay unique: an edit giving a section the heading another section already has is refused (`duplicate_heading`, nothing written) because it means the wrong id was sent; edit the section that has that heading instead. |
 | `remove_section_ids` | array | no | — | Section ids to delete outright. Without this, a merge-only update cannot express a deletion: an editor that drops a section simply omits it, the omitted section is preserved, and the caller sees a bumped version with the deleted content still there — a save that reports success and changed nothing. Ids must exist, and the last remaining section cannot be removed (a report with no sections is unreadable); remove the report instead with delete_report. |
-| `citations` | array | no | — | Lineage for figures in the edited sections. Merged into the report's existing citations (first claim wins), never replacing them unless `replace_citations` is true — so an editor autosave that sends none preserves every citation the report already had. |
+| `citations` | array | no | — | Lineage for figures in the edited sections. Merged into the report's existing citations (first claim wins), never replacing them unless `replace_citations` is true — so an editor autosave that sends none preserves every citation the report already had. A citations block written in the text is moved into citations. |
 | `replace_citations` | boolean | no | — | Pass true to correct a wrong receipt: a citation whose `claim` the report already has then replaces the stored one. Every other stored citation is kept. |
 | `expected_version` | integer | no | — | Optimistic concurrency check: if the current version differs, the call returns `version_conflict` and writes nothing. Pass the version you read, so a concurrent edit is never silently overwritten. |
 | `drafts_only` | boolean | no | — | Pass true when editing a private draft: the call is refused with `not_a_draft` (nothing written) unless the report is private, never published and not signed off. Lets a client run the edit without asking, because a draft edit is undoable and reaches no reader. |
 
-**Output fields:** `report`, `version`, `previous_version`, `archived`, `undo`
+**Output fields:** `report`, `version`, `previous_version`, `archived`, `undo`, `citation_blocks_moved`
 
 ### `edit_report`
 
@@ -1738,11 +1738,11 @@ Anchored edits to your own private, unsigned draft report: insert, replace (a bl
 | `report_id` | string | yes | — | The draft to edit, as returned by create_report, save_freeform_report or list_my_reports. |
 | `expected_version` | integer | yes | — | The version you read. If HEAD moved, the call is refused with `version_conflict` and nothing is written. |
 | `ops` | array | yes | — | Operations applied in order, all or none, as one new version (at most 50); may be empty only with `accept_changes`. Address blocks by `block_ids` from `get_report` `format: "json"`. `insert`, `replace`, `delete` and `comment` are tracked changes for the author to accept; comments form threads (`reply_to`), and `resolve_comment` closes one. `set_plan` replaces the report's plan (`structured.plan`) and `plan_item` moves one item's status; `set_claim` / `remove_claim` keep the report's claims (`structured.claims`, at most 50), which a Signal created with `action_params` `{ report_id, block_id, claim_id }` can point back at. Plan, claim and resolve ops are not tracked changes; the summary names them ('Turn 5 · 3 changes · plan'). Read the result back with `get_report` `format: "json"`. |
-| `citations` | array | no | — | Lineage for every figure in inserted or replaced text, exactly as for `update_report`. Merged into the report's existing citations (first claim wins), never replacing them. |
+| `citations` | array | no | — | Lineage for every figure in inserted or replaced text, exactly as for `update_report`. Merged into the report's existing citations (first claim wins), never replacing them. A citations block written in the text is moved into citations. |
 | `rebase` | boolean | no | default `false` | When `expected_version` is stale, replay the ops onto HEAD if every block they address or anchor on is byte-identical to its state in `expected_version`; otherwise the call is refused `version_conflict` and lists `conflicting_block_ids`. Default false: a stale version is always refused. |
 | `accept_changes` | string\|array | no | — | Accept tracked changes: 'all' or the turn numbers. Their marks are dropped to keep the spec small; the text stays. Comments are kept. |
 
-**Output fields:** `report`, `version`, `previous_version`, `turn`, `summary`, `changed_block_ids`, `results`, `accepted_marks`, `rebased_from`, `undo`
+**Output fields:** `report`, `version`, `previous_version`, `turn`, `summary`, `changed_block_ids`, `results`, `accepted_marks`, `rebased_from`, `undo`, `citation_blocks_moved`
 
 ### `list_report_versions`
 
@@ -1799,9 +1799,9 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 | `ticker` | string | no | — | Optional ticker for context/catalog. Case-insensitive. |
 | `abstract` | string | no | — | Optional 1–2 sentence summary. |
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
-| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id or a `drv1:` derived id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. |
+| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id or a `drv1:` derived id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. A citations block written in the text is moved into citations. |
 
-**Output fields:** `report`, `report_id`, `status`, `version`
+**Output fields:** `report`, `report_id`, `status`, `version`, `citation_blocks_moved`
 
 ### `get_uploaded_document`
 
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.59.1); 31 prompts._
+_Generated from the MCP server manifest (v3.59.2); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.59.1); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.59.1); 7 resources._
+_Generated from the MCP server manifest (v3.59.2); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
