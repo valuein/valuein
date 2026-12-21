@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.59.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.59.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.59.0); 31 prompts._
+_Generated from the MCP server manifest (v3.59.1); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.59.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.59.0); 7 resources._
+_Generated from the MCP server manifest (v3.59.1); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1986,7 +1986,7 @@ _Generated from the MCP server manifest (v3.59.0); 7 resources._
 | `pricing-current` | Pricing & plan tiers | `sample` | Full tier ladder (Sample → Benchmark (free) → Pro → Institutional → Enterprise) with prices, (a subscription buys data; a separate balance pays for AI compute, with no run limits), Stripe SKUs, breadth/depth coverage, filing types, and feature flags. Plus the MPP price book (c... |
 | `analyst-report-standard` | Analyst report standard | `sample` | What every Valuein Analyst report must contain: thesis first, business model, lifecycle, split risks, valuation assumptions, sources. |
 | `analyst-figure-rules` | Analyst figure rules | `sample` | The three receipts a number may carry, and the market-price rule (a dated price from get_price_history, or none). |
-| `analyst-cases` | Analyst cases | `sample` | Every case the Analyst routes a form to (periodic review, event, insider, ownership, offering, merger, general): forms, sections and checklist. |
+| `analyst-cases` | Analyst cases | `sample` | Every case the Analyst routes a form to (periodic review, results release, event, foreign issuer report, proxy statement, insider activity, ownership change, offering, merger or exchange offer, other filing): forms, sections and checklist. |
 | `analyst-lenses` | Analyst sector lenses | `sample` | The sector lenses (banks, insurance, REITs, software, semiconductors, ... general): KPIs, statement quirks, risks, valuation approach, accounting traps. |
 <!-- /GEN:mcp-resources -->
 
