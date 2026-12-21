@@ -201,7 +201,7 @@
       }
     },
     "security": {
-      "description": "Ticker symbols and tradeable instrument metadata (SCD Type 2 with date ranges).",
+      "description": "Ticker symbols and tradeable instrument metadata (SCD Type 2 with date ranges).  A row exists only when an SEC record confirms the symbol for the company; its dates come from SEC records (Forms 3/4/5, XBRL cover pages, SEC's ticker files, the company's own filing text, exchange registrations and Form 25 / 15 exits), never from a price file.  FIGI columns come from OpenFIGI.",
       "columns": {
         "id": {
           "type": "INTEGER",
@@ -230,32 +230,47 @@
           "type": "BOOLEAN"
         },
         "figi": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "Exchange-level FIGI.  Source: OpenFIGI (openfigi.com), matched by ticker.  On a closed row (valid_to set) it is kept only when OpenFIGI's name for the instrument matches the company's current or former SEC name, else NULL: a recycled ticker's lookup returns today's holder."
         },
         "composite_figi": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "Composite (country-level) FIGI; OpenFIGI, same rule as `figi`."
         },
         "share_class_figi": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "Share-class FIGI; OpenFIGI, same rule as `figi`.  Joins `institutional_holding.share_class_figi`."
         },
         "security_type": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "OpenFIGI's security type for the instrument (a vendor classification, unchanged).  For what the SEC cover page says the line is, read `instrument_class`."
         },
         "market_sector": {
           "type": "VARCHAR"
         },
         "figi_ticker": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "The ticker OpenFIGI returned for the instrument; NULL with `figi`."
         },
         "figi_name": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "OpenFIGI's name for the instrument; NULL with `figi`."
         },
         "figi_exch_code": {
-          "type": "VARCHAR"
+          "type": "VARCHAR",
+          "description": "OpenFIGI's exchange code; NULL with `figi`."
         },
         "is_primary_ticker": {
           "type": "BOOLEAN",
           "description": "TRUE for the entity's primary listing.  Multi-share-class issuers (BRK-A/BRK-B, GOOG/GOOGL) have several active rows; filter is_primary_ticker=TRUE for one row per CIK."
+        },
+        "instrument_class": {
+          "type": "VARCHAR",
+          "description": "What the line is, read from its SEC cover-page 12(b) title: common | preferred | depositary | debt | warrant | right | unit | other (a title no rule reads; the title is in `security_12b_title`).  NULL when no SEC title exists for the company and symbol: never guessed, never taken from `security_type` or any other source."
+        },
+        "security_12b_title": {
+          "type": "VARCHAR",
+          "description": "The latest non-blank title of the security as the filer's cover page prints it ('Class A Common Stock, $0.001 par value'), the text `instrument_class` was read from; NULL when none."
         },
         "ingested_at": {
           "type": "TIMESTAMPTZ"
@@ -510,7 +525,7 @@
       }
     },
     "index_membership": {
-      "description": "Index constituents keyed on `cik`.  Join `references.cik = index_membership.cik` to attach company metadata (name, sector, ticker).  Filter by `index_name` for the index, and by `effective_date` / `removal_date` for the as-of window (half-open [) semantics).  `cik` is named `cik` here, not `entity_id` as on security, filing and fact.  HISTORICAL DEPTH AND PROVENANCE DIFFER BY INDEX.  Read this before using the table for point-in-time work.  The `source`, `confidence` and `date_precision` columns say how far to trust each row's dates.  `effective_known_on` / `removal_known_on` say when each boundary became publicly knowable (day-level, from the SEC acceptance time of the filing behind the row): filter on them for a point-in-time strategy that must not use a change before the day it could have been seen; NULL = no dated SEC filing proves it. * SP500: from 1996-01-02.  Membership comes from SEC portfolio filings of index funds (N-PORT and N-CSR) and, for change dates, issuers' own SEC filings (8-Ks, 10-Ks, 10-Qs, Form 25 / Form 15) and the funds' own SEC reports; nothing outside SEC filings.  There are about 500 members at every year end from 1996.  Where a change date is not known to the day, the row is a window: `effective_date` is the conservative point (the latest plausible join day, the earliest plausible exit day) and the bounds sit in the `*_earliest` / `*_latest` columns.  Most changes before 2007 are windows.  A change newer than the latest fund filing is `status='provisional'` until a fund filing confirms it, which can take a few months. * SP400 / SP600 / SP100 / SP1500 / DJIA / NASDAQ100 / RUSSELL1000 / RUSSELL2000 / RUSSELL3000 / RUSSELLMIDCAP / RUSSELLTOP200: built the same way as SP500, from the SEC portfolio filings of passive funds tracking each index (N-PORT, N-CSR, N-Q, N-30D) and, for change dates, issuers' SEC filings; SP1500 is the union of SP500, SP400 and SP600.  A tracking fund only proxies its index (a sampled fund can miss a member, a few holdings sit outside it), so these rows are our derived membership, not the index provider's list.  Russell reconstitution days are not inferred from the calendar: a Russell change no SEC filing dates is a window between two fund filings, published at its conservative point.  The Russell rows hold their partition: RUSSELLTOP200 and RUSSELLMIDCAP never share a month, every RUSSELLMIDCAP month is a RUSSELL1000 month, and every RUSSELL1000 or RUSSELL2000 month is a RUSSELL3000 month; where one index's own fund filings lack such a month it is a `source='segment_identity'` row (`confidence` 'medium', no date bounds), known no earlier than the rows it derives from.  The RUSSELL3000 is that union only from the first day both segments have coverage.  Each index starts at its first fund filing that another fund's filing confirmed (RUSSELL1000 2000-09, RUSSELL2000 and RUSSELL3000 2001-03, DJIA 1999-10, SP400 1999-06, SP600 and SP1500 2000-09, SP100 2001-03, NASDAQ100 2001-05, RUSSELLMIDCAP 2001-09, RUSSELLTOP200 2009-06).  Every month from that start has members: between two fund filings a member's spell is continuous.  Before about 2005 funds filed only twice or four times a year, so change dates are windows (`date_precision` 'window', bounds in `*_earliest` / `*_latest`) and some early year ends hold fewer members than the index's size (a member no fund filing of the window listed is absent, never invented).  From 2019-09 (monthly N-PORT) every month is observed.  Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / 8-K12G3); never from an index provider's licensed constituent data. Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider.",
+      "description": "Index constituents keyed on `cik`.  Join `references.cik = index_membership.cik` to attach company metadata (name, sector, ticker).  Filter by `index_name` for the index, and by `effective_date` / `removal_date` for the as-of window (half-open [) semantics).  `cik` is named `cik` here, not `entity_id` as on security, filing and fact.  HISTORICAL DEPTH AND PROVENANCE DIFFER BY INDEX.  Read this before using the table for point-in-time work.  The `source`, `confidence` and `date_precision` columns say how far to trust each row's dates.  `effective_known_on` / `removal_known_on` say when each boundary became publicly knowable (day-level, from the SEC acceptance time of the filing behind the row): filter on them for a point-in-time strategy that must not use a change before the day it could have been seen; NULL = no dated SEC filing proves it. * SP500: from 1996-01-02.  Membership comes from SEC portfolio filings of index funds (N-PORT and N-CSR) and, for change dates, issuers' own SEC filings (8-Ks, 10-Ks, 10-Qs, Form 25 / Form 15) and the funds' own SEC reports; nothing outside SEC filings.  There are about 500 members at every year end from 1996.  Where a change date is not known to the day, the row is a window: `effective_date` is the conservative point (the latest plausible join day, the earliest plausible exit day) and the bounds sit in the `*_earliest` / `*_latest` columns.  Most changes before 2007 are windows.  THE TIP IS NOT COMPLETE: a removal is dated from the issuer's own 8-K or Form 25 within days, but an addition is written only once index funds' N-PORT / N-CSR schedules have listed the company on three report dates, so the newest members can be missing and the member count at the tip runs short.  Each bucket manifest that lists this table carries the key `index_membership_coverage`: per `index_name`, `additions_known_through` (the third-newest fund report date: additions are confirmed through it; null when it cannot be decided, never guessed), `last_fund_report` (the newest fund report read) and `built_at`.  Read it before trusting the newest members or the member count of a date after `additions_known_through`; a fund-only exit after it is held open until later reports settle it. * SP400 / SP600 / SP100 / SP1500 / DJIA / NASDAQ100 / RUSSELL1000 / RUSSELL2000 / RUSSELL3000 / RUSSELLMIDCAP / RUSSELLTOP200: built the same way as SP500, from the SEC portfolio filings of passive funds tracking each index (N-PORT, N-CSR, N-Q, N-30D) and, for change dates, issuers' SEC filings; SP1500 is the union of SP500, SP400 and SP600.  A tracking fund only proxies its index (a sampled fund can miss a member, a few holdings sit outside it), so these rows are our derived membership, not the index provider's list.  Russell reconstitution days are not inferred from the calendar: a Russell change no SEC filing dates is a window between two fund filings, published at its conservative point.  The Russell rows hold their partition: RUSSELLTOP200 and RUSSELLMIDCAP never share a month, every RUSSELLMIDCAP month is a RUSSELL1000 month, and every RUSSELL1000 or RUSSELL2000 month is a RUSSELL3000 month; where one index's own fund filings lack such a month it is a `source='segment_identity'` row (`confidence` 'medium', no date bounds), known no earlier than the rows it derives from.  The RUSSELL3000 is that union only from the first day both segments have coverage.  Each index starts at its first fund filing that another fund's filing confirmed (RUSSELL1000 2000-09, RUSSELL2000 and RUSSELL3000 2001-03, DJIA 1999-10, SP400 1999-06, SP600 and SP1500 2000-09, SP100 2001-03, NASDAQ100 2001-05, RUSSELLMIDCAP 2001-09, RUSSELLTOP200 2009-06).  Every month from that start has members: between two fund filings a member's spell is continuous.  Before about 2005 funds filed only twice or four times a year, so change dates are windows (`date_precision` 'window', bounds in `*_earliest` / `*_latest`) and some early year ends hold fewer members than the index's size (a member no fund filing of the window listed is absent, never invented).  From 2019-09 (monthly N-PORT) every month is observed.  Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / 8-K12G3); never from an index provider's licensed constituent data. Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider.",
       "columns": {
         "id": {
           "type": "INTEGER",
@@ -534,7 +549,7 @@
         },
         "removal_reason": {
           "type": "VARCHAR",
-          "description": "merger | acquisition | bankruptcy | criteria | spinoff | reorganization | other.  reorganization: the company moved to a new SEC registrant (holding company, redomicile, inversion) and `successor_cik` took the seat on the same day.  NULL when removal_date IS NULL."
+          "description": "merger | acquisition | bankruptcy | criteria | spinoff | reorganization | other.  reorganization: the company moved to a new SEC registrant (holding company, redomicile, inversion) and `successor_cik` took the seat on the same day.  NULL when removal_date IS NULL, and on a closed row that only index fund filings date: no filing states why the company left, and none is guessed."
         },
         "successor_cik": {
           "type": "VARCHAR",
@@ -592,7 +607,7 @@
         },
         "status": {
           "type": "VARCHAR",
-          "description": "confirmed | provisional | NULL.  'provisional' = the change is known from an issuer's SEC filing but no fund filing confirms it yet; it is included in current-members queries, and a point-in-time query that matches it is not `pit_safe`.  NULL on rows with `date_precision` NULL."
+          "description": "confirmed | provisional | NULL.  Every published row is 'confirmed': a change newer than the latest fund filing is not published as a provisional row (an addition waits for the funds' reports; see the table description), so none is published.  'provisional' is reserved for a change known from an issuer's SEC filing that no fund filing confirms yet; a point-in-time query that matches one is not `pit_safe`.  NULL on rows with `date_precision` NULL."
         },
         "effective_known_on": {
           "type": "DATE",
@@ -794,7 +809,7 @@
       }
     },
     "ratio": {
-      "description": "Financial ratios per company per fiscal period, derived from fact data.  Point-in-time: each row's `accepted_at` is the SEC acceptance time of the latest input fact, so a restated period is a new vintage row rather than an overwrite.  Filter `accepted_at <= as_of` and take the latest vintage to avoid look-ahead bias.  No accession_id (a ratio can draw on several filings).  `accepted_at` is NULL for cross-sectional rank rows (`*_sector_pctile`) and for years whose source facts carry no acceptance timestamp.  Equity ratios name the equity they use: `return_on_equity` is on common equity (the default basis), `return_on_parent_equity` on parent equity, `return_on_total_equity` on total equity including noncontrolling interest; `book_value_per_share` and the tangible variants are on common equity; `debt_to_equity`, `liabilities_to_equity`, `long_term_debt_to_equity`, `debt_to_capital` and `equity_multiplier` are on total equity.  Averages use the same equity concept at both ends; a missing or non-positive equity leaves the ratio absent.",
+      "description": "Financial ratios per company per fiscal period, derived from fact data.  Point-in-time: each row's `accepted_at` is the SEC acceptance time of the latest input fact, so a restated period is a new vintage row rather than an overwrite.  Filter `accepted_at <= as_of` and take the latest vintage to avoid look-ahead bias.  No accession_id (a ratio can draw on several filings).  `accepted_at` is NULL for cross-sectional rank rows (`*_sector_pctile`) and for years whose source facts carry no acceptance timestamp.  Equity ratios name the equity they use: `return_on_equity` is on common equity (the default basis), `return_on_parent_equity` on parent equity, `return_on_total_equity` on total equity including noncontrolling interest; `book_value_per_share` and the tangible variants are on common equity; `debt_to_equity`, `liabilities_to_equity`, `long_term_debt_to_equity`, `debt_to_capital` and `equity_multiplier` are on total equity.  Averages use the same equity concept at both ends; a missing or non-positive equity leaves the ratio absent.  `net_interest_margin` is the spread, net interest income over average total assets, published for bank years only (earning assets are not one reported line, so it reads a little below a bank's own reported NIM); `net_interest_income_to_revenue` is net interest income as a share of revenue, for every company that reports both interest legs.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -805,7 +820,7 @@
         },
         "category": {
           "type": "VARCHAR",
-          "description": "Groups ratios for filtering.  Values: profitability | per_share | liquidity | leverage | efficiency | forensic | growth | owner_earnings | valuation.  `valuation` holds only parameter-free measures built from filings: graham_number and ncav_per_share.  The price-based multiples (price-to-earnings, price-to-book, price-to-sales, EV multiples, dividend yield, market cap) were withdrawn on 2026-11-11 and are not published; no share-price series is published.  It carries no intrinsic-value estimate: that depends on the caller's own assumptions, so it is computed on demand (MCP `compute_dcf`) and never published as a fact."
+          "description": "Groups ratios for filtering.  Values: profitability | per_share | liquidity | leverage | efficiency | forensic | growth | owner_earnings | valuation.  `valuation` holds only parameter-free measures built from filings: graham_number and ncav_per_share.  The price multiples (pe_ratio, pb_ratio, ps_ratio, ev_ebitda, ev_revenue, dividend_yield, market_cap) were withdrawn on 2026-11-11 and are not published; no share-price series is published.  It carries no intrinsic-value estimate: that depends on the caller's own assumptions, so it is computed on demand (MCP `compute_dcf`) and never published as a fact."
         },
         "value": {
           "type": "DOUBLE"
@@ -816,7 +831,11 @@
         },
         "unit": {
           "type": "VARCHAR",
-          "description": "percent | per_share | pure | x | percentile"
+          "description": "currency | per_share | ratio | percent | percentile | days | score.  `currency` and `per_share` are money (read `currency`); the others are unitless."
+        },
+        "currency": {
+          "type": "VARCHAR",
+          "description": "ISO 4217 code of the money in `value` when `unit` is `currency` or `per_share` (USD, EUR, KRW, ...): the filer's own reporting currency for that fiscal year, never converted.  NULL for a unitless row.  A year whose money facts mix currencies, or whose currency cannot be proved, publishes no ratio row.  A growth rate, CAGR or TTM row across a change of currency is withheld; a year after a change publishes its own-year ratios in its own currency."
         },
         "period_end": {
           "type": "DATE"
@@ -2243,6 +2262,73 @@
         "data_quality": {
           "type": "VARCHAR",
           "description": "`fact.data_quality` of the source row ('standard' = XBRL-tagged by the filer)."
+        }
+      }
+    },
+    "fact_share_class": {
+      "description": "Per-class values of multi-class companies (Berkshire Class A / B, Alphabet GOOG / GOOGL / Class B): earnings per share, weighted-average shares, shares outstanding and dividends per share, one row per company, filing, tag, class and period, as filed.  `fact` holds one value per concept and period, so a company that reports per class has its consolidated value there and its per-class values here.  `class_member` is the ClassOfStock member exactly as the filer names it (`EquivalentClassA` and `CommonClassA` are different members: no normalisation).  `symbol` is the ticker the SAME filing's cover page ties to that member, NULL when it ties none (a member the cover names differently, or no cover symbol): never matched by name.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant.  Rows come from SEC's quarterly Financial Statement Data Sets, so they arrive with each data set (not real-time); a company extension tag is not included.  SEC-only.",
+      "columns": {
+        "entity_id": {
+          "type": "VARCHAR",
+          "references": "entity.cik"
+        },
+        "accession_id": {
+          "type": "VARCHAR",
+          "references": "filing.accession_id",
+          "description": "The filing the value was reported in."
+        },
+        "concept": {
+          "type": "VARCHAR",
+          "description": "The XBRL tag as filed, without its namespace (EarningsPerShareBasic)."
+        },
+        "standard_concept": {
+          "type": "VARCHAR",
+          "description": "The catalog concept the tag maps to: EPSBasic, EPSDiluted, EPSBasicAndDiluted, WeightedAvgSharesBasic, WeightedAvgSharesDiluted, CommonSharesOutstanding, SharesOutstandingCover or DividendPerShare."
+        },
+        "class_member": {
+          "type": "VARCHAR",
+          "description": "The ClassOfStock member as the filing names it (CommonClassA, CapitalClassC, ...)."
+        },
+        "symbol": {
+          "type": "VARCHAR",
+          "description": "Cover-page ticker of the same member in the same filing; NULL when the cover ties none."
+        },
+        "value": {
+          "type": "DOUBLE"
+        },
+        "unit": {
+          "type": "VARCHAR",
+          "description": "USD/shares (or another currency per share) for a per-share amount, shares for a count."
+        },
+        "currency": {
+          "type": "VARCHAR",
+          "description": "ISO 4217 code a per-share amount is in; NULL for a share count."
+        },
+        "period_start": {
+          "type": "DATE",
+          "description": "First day of a duration; NULL for an instant."
+        },
+        "period_end": {
+          "type": "DATE"
+        },
+        "fiscal_year": {
+          "type": "SMALLINT",
+          "description": "As `fact.fiscal_year`."
+        },
+        "fiscal_period": {
+          "type": "VARCHAR",
+          "description": "As `fact.fiscal_period` (FY, Q1, ...)."
+        },
+        "fsds_quarter": {
+          "type": "VARCHAR",
+          "description": "The SEC data set the row was read from (2026q1): provenance."
+        },
+        "accepted_at": {
+          "type": "TIMESTAMPTZ",
+          "description": "SEC acceptance instant of the filing; never the load time."
+        },
+        "ingested_at": {
+          "type": "TIMESTAMPTZ"
         }
       }
     },
