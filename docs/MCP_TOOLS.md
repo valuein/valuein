@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.56.4) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.58.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -477,7 +477,7 @@ Who was in an index on `as_of_date`, survivorship-free (members on that date, in
 | `limit` | integer | no | default `100` | Rows per page (1–3500; at most 250 are inlined per call). Defaults to 100. `universe_size` always states the full matched count; when more rows remain after this page the response carries a `truncation` envelope — call again with `offset` = its `next_offset`. Universe is deduped to one row per CIK (SP500 ~505, Russell 3000 ~3050). |
 | `offset` | integer | no | default `0` | Zero-based row offset where this page starts. Pass the previous response's `truncation.next_offset` to fetch the next page. Defaults to 0. |
 
-**Output fields:** `as_of_date`, `index`, `sector`, `universe_size`, `returned_rows`, `complete`, `limit_truncated`, `survivorship_free`, `coverage_gap`, `coverage`, `confidence_summary`, `note`, `truncation`, `companies`
+**Output fields:** `as_of_date`, `index`, `sector`, `universe_size`, `returned_rows`, `complete`, `limit_truncated`, `survivorship_free`, `coverage_gap`, `coverage`, `confidence_summary`, `membership_coverage`, `note`, `truncation`, `companies`
 
 ### `get_compute_ready_stream`
 
@@ -538,13 +538,13 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | no | — | Stock ticker symbol, e.g. AAPL, MSFT, BRK.B — or a CIK (SEC identifier), e.g. '0000320193'. Required with a bare 64-hex `fact_id` or with `concept`: a fact_id is unique within its company's filings, so pass the company it came from (every result that gives you a fact_id also names the company's CIK). Not needed with a fact reference (`<CIK>-<fact_id>`) or with `derived_id`. |
-| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
+| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
 | `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `StockholdersEquity`, `StockholdersEquityIncludingNCI`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures` | Standard concept to look up the most recently known fact for (see the enum for the full fundamentals + capital-allocation set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
 | `period_end` | string | no | — | [DEPRECATED — pass `as_of_date` instead.] Filing-acceptance cutoff (YYYY-MM-DD) used with `concept`; despite the name it filters on filing accepted_at, not the returned fact's period_end. Kept one release for back-compat. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) used with `concept` — returns the latest fact whose 10-K/10-Q was accepted by SEC on or before this date (true PIT, no lookahead; any calendar date works). Canonical name across the suite; supersedes the legacy `period_end`. |
 | `derived_id` | string | no | — | Citation id of a computed figure (`drv1:...`), exactly as a tool result gave it to you. Re-derived from its input facts; `as_of_date` applies the point-in-time cut to every input. |
 
-**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `error`, `verdict`, `see_instead`
+**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `error`, `verdict`, `see_instead`
 
 ### `verify_facts`
 
@@ -1933,7 +1933,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.56.4); 31 prompts._
+_Generated from the MCP server manifest (v3.58.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ _Generated from the MCP server manifest (v3.56.4); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.56.4); 7 resources._
+_Generated from the MCP server manifest (v3.58.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
