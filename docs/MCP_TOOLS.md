@@ -138,9 +138,9 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.60.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.61.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
-**110 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
+**111 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
 Plan keys: `sample` = Sample · `sp500` = Benchmark (free) · `pro` = Pro · `full` = Institutional.
 
@@ -168,6 +168,7 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`verify_fact_lineage`](#verify_fact_lineage) | Verify Fact Lineage | `sample` | read-only | none |
 | [`verify_facts`](#verify_facts) | Verify Facts (batch) | `sample` | read-only | none |
 | [`match_derived`](#match_derived) | Match Derived Figures | `sample` | read-only | none |
+| [`match_reported`](#match_reported) | Match Printed Numbers To Filing Facts | `sample` | read-only | none |
 | [`verify_filing_figures`](#verify_filing_figures) | Verify Filing Figures | `sample` | read-only | none |
 | [`compare_periods`](#compare_periods) | Compare Financial Periods | `sample` | read-only | none |
 | [`screen_universe`](#screen_universe) | Screen Universe by Factor Scores | `sample` | read-only | offset |
@@ -302,7 +303,7 @@ As-reported financial statement figures for one company by fiscal period, from 1
 
 **Valuation Metrics** · min plan `sample` · read-only · paging: none
 
-Profitability, cash-flow and leverage metrics per period for one company (margins, returns, debt to equity, free cash flow), each with its provenance, plus two assumption-free reference points (`graham_number`, `ncav_per_share`). Use it when the provenance or the reference poi...
+Profitability, cash-flow and leverage metrics per period for one company (margins, returns, debt to equity, free cash flow), each with its provenance, plus two assumption-free reference points (`graham_number`, `ncav_per_share`). For the full ratio table use `get_financial_rat...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -318,7 +319,7 @@ Profitability, cash-flow and leverage metrics per period for one company (margin
 
 **Financial Ratios** · min plan `sample` · read-only · paging: none
 
-Precomputed ratios for one company by period. A bare call returns the 2 most recent periods without growth and rank; pass `categories` for those and `limit` (up to 20) for more periods. Categories: profitability, liquidity, leverage, efficiency, per-share, owner earnings (owne...
+Precomputed ratios for one company by period. A bare call returns the 2 most recent periods without growth and rank; pass `categories` for those and `limit` (up to 20) for more periods. Categories: profitability, liquidity, leverage, efficiency, per-share, owner earnings, pric...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -463,7 +464,7 @@ Ratios for a company and up to 10 of its closest peers by SIC code, side by side
 
 **Point-in-Time Universe** · min plan `sample` · read-only · paging: offset
 
-Who was in an index on `as_of_date`, survivorship-free (members on that date, including those delisted since). Use it for any past date; for current S&P 500 members use `search_companies`. To check one company pass its CIK, `index` and the date: present means member. Coverage:...
+Who was in an index on `as_of_date`, survivorship-free (members on that date, delisted since or not). For current S&P 500 members use `search_companies`. To check one company pass its CIK, `index` and the date: present means member. Coverage: S&P 500 members on a date, includi...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -571,6 +572,20 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | `as_of_date` | string | no | — | Point-in-time cut (YYYY-MM-DD): a cited fact accepted after this date is not used. |
 
 **Output fields:** `results`, `summary`
+
+### `match_reported`
+
+**Match Printed Numbers To Filing Facts** · min plan `sample` · read-only · paging: none
+
+Find the filing facts that a number printed in a DOCUMENT could come from. Never use it to find a receipt for a number you produced. Key args: `cik`, `as_of_date`, `items` (each `id`, `value`, `precision`, `unit`). Returns per item `state` (`found`, `none`, `too_many`) and up to
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `cik` | string | yes | — | The company's 10-digit CIK. |
+| `as_of_date` | string | yes | — | Point-in-time cut (YYYY-MM-DD): a fact accepted after this date is not read. |
+| `items` | array | yes | — | The printed numbers, 1-50. |
+
+**Output fields:** `results`, `meta`
 
 ### `verify_filing_figures`
 
@@ -729,7 +744,7 @@ Send product feedback to the Valuein team: a bug, a feature request, an experien
 
 **Submit Artifact Feedback** · min plan `sample` · writes · paging: none
 
-Record a structured judgement on one thing you or the model produced (a chat message, a report, a tool call or the schema): `target_type`, `target_id` and a `sentiment` (`positive`, `negative` or `correction`), optionally a `reason` (e.g. `wrong_number`, `bad_citation`), the `...
+Record a structured judgement on one thing you or the model produced (a chat message, a report, a tool call or the schema): `target_type`, `target_id`, a `sentiment` (`positive`, `negative` or `correction`) and optionally a `reason`, `request_id`, a disputed `fact_id` with its...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1084,7 +1099,7 @@ New SEC filings across a set of companies since a date. Name them with exactly o
 
 **Create Signal** · min plan `sp500` · writes · paging: none
 
-Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Create one Signal. Conditions: `filing_event` (a company files a chosen form), `ratio_threshold` (a ratio crosses a level), `watchlist_change` (any company on a watchl...
+Signals alert a person when a data condition holds; for a trigger → action automation use the `*_rule` tools. Conditions: `filing_event`, `ratio_threshold`, `watchlist_change`, `fundamental_change`, `watchlist_restatement` (a company you follow restates a figure, amends a repo...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1454,6 +1469,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`: your own report, or a published one your plan can read. |
+| `since` | string | no | — | A date (YYYY-MM-DD): a figure counts as revised only by a filing made after this day, instead of after the report's sign-off or last save. The whole of this day counts as already known. |
 | `include_cause` | boolean | no | default `false` | Also read why each figure was revised, from the revising filing: adds `cause` (error, merger, reclass or none), `cause_quote` and `cause_state`, one filing read per revised figure. Default false. |
 
 **Output fields:** `report_id`, `basis`, `checked`, `degraded`, `revised`
@@ -1807,11 +1823,12 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 
 **Read an Uploaded Document** · min plan `sp500` · read-only · paging: none
 
-The text of a file the person uploaded through POST /v1/uploads (.txt, .md, .csv, .pdf, .docx or .xlsx), by its upload_id. Use it when a chat or task names an attached file; to find an upload_id use `list_uploaded_documents`. Key args: `upload_id`. Returns: `filename`, `extrac...
+The text of a file the person uploaded through POST /v1/uploads (.txt, .md, .csv, .pdf, .docx or .xlsx), by its upload_id. Use it when a chat or task names an attached file; to find an upload_id use `list_uploaded_documents`. Key args: `upload_id`, `max_chars` (default
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `upload_id` | string | yes | — | The upload_id returned by POST /v1/uploads. |
+| `max_chars` | integer | no | default `40000` | Most characters of text to return, 1 to 100000; default 40000. |
 
 **Output fields:** `upload`
 
@@ -1933,7 +1950,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.60.0); 31 prompts._
+_Generated from the MCP server manifest (v3.61.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1977,14 +1994,14 @@ _Generated from the MCP server manifest (v3.60.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.60.0); 7 resources._
+_Generated from the MCP server manifest (v3.61.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
 | `schema` | Parquet table schema | `sample` | Column-level contract for every R2 Parquet table the server reads (types, primary keys, foreign-key references). Read schema://{table} to learn the exact columns and types before writing a query — e.g. schema://fact (raw observations), schema://ratio (derived ratios), schema:/... |
 | `sp500-universe` | S&P 500 universe | `sample` | Current S&P 500 members as a single JSON roster — ticker, CIK, company name, sector, industry, and primary exchange for every active constituent. Reads as the latest membership snapshot from the references table; for survivorship-free historical universes use the get_pit_unive... |
 | `pricing-current` | Pricing & plan tiers | `sample` | Full tier ladder (Sample → Benchmark (free) → Pro → Institutional → Enterprise) with prices, (a subscription buys data; a separate balance pays for AI compute, with no run limits), Stripe SKUs, breadth/depth coverage, filing types, and feature flags. Plus the MPP price book (c... |
-| `analyst-report-standard` | Analyst report standard | `sample` | What every Valuein Analyst report must contain: thesis first, business model, lifecycle, split risks, valuation assumptions, sources. |
+| `analyst-report-standard` | Analyst report standard | `sample` | What every Valuein Analyst report must contain: thesis first, business model, lifecycle, split risks, valuation assumptions, a filing cited for every figure. |
 | `analyst-figure-rules` | Analyst figure rules | `sample` | The three receipts a number may carry, and the market-price rule (a dated price from get_price_history, or none). |
 | `analyst-cases` | Analyst cases | `sample` | Every case the Analyst routes a form to (periodic review, results release, event, foreign issuer report, proxy statement, insider activity, ownership change, offering, merger or exchange offer, other filing): forms, sections and checklist. |
 | `analyst-lenses` | Analyst sector lenses | `sample` | The sector lenses (banks, insurance, REITs, software, semiconductors, ... general): KPIs, statement quirks, risks, valuation approach, accounting traps. |
