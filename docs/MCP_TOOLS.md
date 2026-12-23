@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.61.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.61.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **111 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -791,7 +791,7 @@ Top institutional (13F) holders of one company at a quarter end, with aggregate 
 | `ticker` | string | yes | — | Stock ticker symbol of the issuer — or a CIK (SEC identifier). |
 | `period_end` | string | no | — | Quarter-end of the 13F reporting period (YYYY-MM-DD). Omit to use the latest period available. This is a REPORTING period, NOT a point-in-time cutoff — use as_of_date for that. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD): only 13F filings ACCEPTED by SEC on or before this date are considered, applied BEFORE the latest period is resolved. A 13F/A amendment or late filing accepted after this date is excluded (zero look-ahead) — use this for survivorship-free backtests. Omit for the latest knowable book. |
-| `top_n` | integer | no | default `25` | Maximum holders to return, ranked by market_value_usd. Default 25, max 200. |
+| `top_n` | integer | no | default `25` | Maximum holders to return, ranked by market_value_usd (withheld last). Default 25, max 200. |
 | `include_superseded` | boolean | no | default `false` | Default false: 13F-HR rows replaced by a later 13F-HR/A are hidden once the amendment is knowable (as of as_of_date when given), so an original and its amendment are never both counted. Set true to include the superseded originals. |
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-row provenance envelope. compact / full / off. |
 
@@ -809,7 +809,7 @@ One 13F filer's full portfolio at a quarter end (latest by default), with the ch
 | `filer_name` | string | no | — | Filer name to fuzzy-match against entity.name.  Case-insensitive substring match.  Multiple matches raise INVALID_ARGUMENT — use filer_cik in that case. |
 | `period_end` | string | no | — | Quarter-end (YYYY-MM-DD).  Omit to use latest available.  This is a REPORTING period, NOT a point-in-time cutoff — use as_of_date for that. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD): only 13F filings ACCEPTED by SEC on or before this date are considered, applied BEFORE the latest + prior periods (and the QoQ basis) are resolved. A 13F/A amendment or late filing accepted after this date is excluded (zero look-ahead). Omit for the latest knowable portfolio. |
-| `top_n` | integer | no | default `25` | Maximum positions to return, ranked by market_value_usd. Default 25. |
+| `top_n` | integer | no | default `25` | Maximum positions to return, ranked by market_value_usd (withheld last). Default 25. |
 | `include_superseded` | boolean | no | default `false` | Default false: 13F-HR rows replaced by a later 13F-HR/A are hidden once the amendment is knowable (as of as_of_date when given), so an original and its amendment are never both counted. Set true to include the superseded originals. |
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-row provenance envelope. |
 
@@ -867,7 +867,7 @@ One company's holders across insider filings (each insider's latest holding), 13
 
 **Smart Money Flow (composite)** · min plan `full` · read-only · paging: none
 
-Net direction of insider trades, 13F holders and 13D/13G blockholders for one company over a lookback window, as a unitless composite on [-100, +100] with each component shown so you can say why. It is a directional signal on a matched top-holder basis, not the full institutio...
+Net direction of insider trades, 13F holders and 13D/13G blockholders for one company: a composite on [-100, +100] with each component. 13F part: shares of only the top 5 holders of either quarter; option and bond lines do not count. New position: not in the manager's prior 13...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1950,7 +1950,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.61.0); 31 prompts._
+_Generated from the MCP server manifest (v3.61.1); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1994,7 +1994,7 @@ _Generated from the MCP server manifest (v3.61.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.61.0); 7 resources._
+_Generated from the MCP server manifest (v3.61.1); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
