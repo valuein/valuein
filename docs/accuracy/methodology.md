@@ -37,14 +37,14 @@ A fact with `standard_concept = 'Other'` is **correctly unstandardized** if and 
 
 Anything else is a **mapping gap** — a tag our standardization rules should have recognized. The current mapping-gap rate vs. correctly-classified rate is reported in [`baseline.json`](baseline.json) under `unstandardized_facts`; closing the gap is ongoing pipeline work.
 
-### 1.3 CPA-verified concept standardization
+### 1.3 Concept standardization checks
 
 Accuracy of the *numbers* (§1.1) is distinct from confidence in the *concept labels* those numbers are mapped to. Each canonical concept in the catalog carries a **`review_confidence`** score, surfaced on the `standard_concept` table and in the data catalog:
 
-* **`1.0` — reviewed.** Intended to mean a person has signed off on the concept's canonical name, statement type, and matching rule; a reviewed concept is **locked** (the automated standardization loop may only *create new* concepts, never mutate one). The sign-off itself is recorded in `reviewed_by` / `reviewed_at`, which are populated for only a few concepts today: treat `review_confidence = 1.0` as proof of an accountant's sign-off only where `reviewed_by` is set.
-* **`0.7` — provisional.** Auto-mapped by the coverage loop (used by ≥ 1,000 distinct issuers) and queued for the next CPA review cycle.
+* **`1.0` — checked.** The concept's mapping passed our automated checks and is **locked** (the automated standardization loop may only *create new* concepts, never change one). It does not mean a person or an accountant reviewed it; `reviewed_by` names a reviewer where one is recorded, which is only a few concepts.
+* **`0.7` — provisional.** Auto-mapped by the coverage loop (used by ≥ 1,000 distinct issuers) and not yet locked.
 
-Filter `review_confidence >= 1.0` for the reviewed concept set, and `reviewed_by IS NOT NULL` for the concepts with a recorded named sign-off.
+Filter `review_confidence >= 1.0` for the concepts that passed the checks, and `reviewed_by IS NOT NULL` for those with a recorded reviewer.
 
 ---
 

@@ -550,8 +550,8 @@ def normalise_concepts(raw: object) -> list[dict]:
                     "bloomberg_equivalent": _clean(entry.get("bloomberg_equivalent")),
                     "factset_equivalent": _clean(entry.get("factset_equivalent")),
                     "gaap_ifrs_comparable": _clean(entry.get("gaap_ifrs_comparable")),
-                    # CPA review state — review_confidence 1.0 = accountant-verified
-                    # (locked), 0.7 = provisional/auto-mapped pending review.
+                    # Review state: 1.0 = the mapping passed our automated checks (locked),
+                    # 0.7 = provisional, mapped automatically.
                     "reviewed": entry.get("reviewed"),
                     "reviewed_by": _clean(entry.get("reviewed_by")),
                     "reviewed_at": _clean(entry.get("reviewed_at")),
