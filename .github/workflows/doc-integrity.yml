@@ -33,7 +33,8 @@ name: Doc integrity
 #
 # Triggers: every push + PR, plus manual workflow_dispatch for testing.
 # (a)-(c) use no external services — pure bash + the Python that ships with the
-# runner (the guard tests add pytest through uv); (d) reads the public manifest.
+# runner (the guard tests add pytest, pandas and duckdb through uv); (d) reads
+# the public manifest.
 
 on:
   push:
@@ -161,7 +162,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
 
       - name: (c) Publish-guard tests
-        run: uv run --with 'pytest>=8,<10' --with pandas pytest tests -q
+        run: uv run --with 'pytest>=8,<10' --with pandas --with 'duckdb>=1.4,<2' pytest tests -q
 
   mcp-docs-in-sync:
     # Pushes to main are the sync's (see (d) above); PRs, branch pushes and
