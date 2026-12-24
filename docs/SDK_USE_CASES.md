@@ -108,8 +108,8 @@ print(annual.head(10))
 ```
 
 A 10-K repeats prior years and later filings revise them, so keep one vintage per `period_end`.
-For quarterly cash flows use `COALESCE(derived_quarterly_value, numeric_value)`: 10-Q cash flows
-are year to date.
+10-Q cash flows are year to date: `derived_quarterly_value` holds the single quarter, and on a
+10-K's year row the fourth ([cookbook recipe 5](QUERY_COOKBOOK.md#5-cash-flow-coalesce-for-ytd--quarterly)).
 
 ## 4. What was known on a date
 

@@ -194,6 +194,7 @@ with ValueinClient() as client:
         WHERE  im.index_name = 'SP500'
           AND  im.removal_date IS NULL
           AND  r.is_active = TRUE
+          AND  r.is_primary_ticker = TRUE    -- one row per company, not per security
         ORDER  BY r.name
         LIMIT  10
     """)
@@ -414,6 +415,7 @@ JOIN   index_membership im ON im.cik = r.cik
 WHERE  im.index_name = 'SP500'
   AND  im.removal_date IS NULL          -- current member
   AND  r.is_active     = TRUE
+  AND  r.is_primary_ticker = TRUE    -- one row per company, not per security
   AND  r.sector ILIKE '%technology%'
 ```
 
@@ -431,20 +433,26 @@ JOIN LATERAL (
 
 ```sql
 SELECT
-    MAX(CASE WHEN standard_concept = 'TotalRevenue'       THEN numeric_value END) AS revenue,
-    MAX(CASE WHEN standard_concept = 'StockholdersEquity' THEN numeric_value END) AS equity
+    accession_id,
+    period_end,
+    MAX(CASE WHEN standard_concept = 'TotalRevenue' THEN numeric_value END) AS revenue,
+    MAX(CASE WHEN standard_concept = 'ParentEquity' THEN numeric_value END) AS equity
 FROM   fact
-WHERE  standard_concept IN ('TotalRevenue', 'StockholdersEquity')
-GROUP  BY accession_id
+WHERE  standard_concept IN ('TotalRevenue', 'ParentEquity')
+  AND  fiscal_period = 'FY'
+  AND  priority      = 1                -- the filing's own row for the line
+GROUP  BY accession_id, period_end      -- a 10-K repeats earlier years
 ```
 
-> Quarterly cash flows: use `COALESCE(derived_quarterly_value, numeric_value)` — Q2/Q3 10-Qs report YTD; this column isolates the single quarter. CAPEX sign varies by filer — always `ABS(capex)`.
+> One filing can tag the same line twice (all revenue, and revenue from contracts only). `priority = 1` is the one row chosen for the line, so a query on `standard_concept` should always filter it.
+
+> Quarterly cash flows: Q2/Q3 10-Qs report YTD; `derived_quarterly_value` isolates the single quarter, and on a 10-K's year row it is the fourth quarter ([cookbook recipe 5](docs/QUERY_COOKBOOK.md#5-cash-flow-coalesce-for-ytd--quarterly)). CAPEX sign varies by filer — always `ABS(capex)`.
 
 The full cookbook — recipes, anti-patterns, an end-to-end factor screen — lives in [`docs/QUERY_COOKBOOK.md`](docs/QUERY_COOKBOOK.md).
 
 ### Canonical concept names
 
-Query `fact.standard_concept` with canonical names like `'TotalRevenue'`, `'NetIncome'`, `'OperatingCashFlow'`, `'CAPEX'`, `'StockholdersEquity'` — **not** raw XBRL tags (`'Revenues'`, `'NetIncomeLoss'`, `'Assets'`). The full list lives in [`docs/data_catalog.md`](docs/data_catalog.md) and the machine-readable form is in [`docs/data_catalog.json`](docs/data_catalog.json).
+Query `fact.standard_concept` with canonical names like `'TotalRevenue'`, `'NetIncome'`, `'OperatingCashFlow'`, `'CAPEX'`, `'ParentEquity'` — **not** raw XBRL tags (`'Revenues'`, `'NetIncomeLoss'`, `'Assets'`). The full list lives in [`docs/data_catalog.md`](docs/data_catalog.md) and the machine-readable form is in [`docs/data_catalog.json`](docs/data_catalog.json).
 
 ---
 

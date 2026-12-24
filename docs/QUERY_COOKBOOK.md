@@ -8,7 +8,7 @@ exposed by the SDK (`references`, `entity`, `security`, `filing`, `fact`, `ratio
 plan reads).
 
 **Running a recipe.** Every recipe is plain SQL for `client.run_query(sql)`. Recipes that
-contain `:cik` or `:trade_date` are parameterised templates: replace the placeholder with a
+contain `:cik`, `:trade_date` or `:trade_timestamp` are parameterised templates: replace the placeholder with a
 literal (a CIK is a 10-digit string, `client.resolve("AAPL")` gives it). Recipes marked
 *excerpt* continue an earlier recipe's CTEs and are not standalone.
 
@@ -26,11 +26,18 @@ sql = """
       AND  f.form_type = '10-K'
       AND  f.filing_date <= DATE '2024-01-31'
       AND  fa.standard_concept IN ('TotalRevenue', 'NetIncome')
-    ORDER  BY f.filing_date DESC
+      AND  fa.fiscal_period = 'FY'
+      AND  fa.priority = 1  -- the filing's own row for the line
+    ORDER  BY f.filing_date DESC, fa.fiscal_year DESC, fa.standard_concept
     LIMIT  10
 """.replace(":cik", f"'{cik}'")  # bind the placeholder
 print(client.run_query(sql))
 ```
+
+**One row per line.** A filing can tag the same line twice: all revenue, and revenue from
+contracts with customers only. Both rows carry the same `standard_concept`; `priority = 1`
+marks the one chosen for the line. Every recipe on `fact` filters it. A 10-K also repeats
+earlier years, so a pivot groups by `period_end`, never by the filing alone.
 
 > All examples here work on the **Sample tier** (no token required) unless
 > noted otherwise. Upgrade to **Benchmark** or **Pro** for full history and the
@@ -124,6 +131,7 @@ JOIN   LATERAL (
 WHERE im.index_name   = 'SP500'
   AND im.removal_date IS NULL          -- current member
   AND r.is_active     = TRUE
+  AND r.is_primary_ticker = TRUE    -- one row per company, not per security
 ```
 
 > Why: `LATERAL` reads one row per outer row. Compared to a window function
@@ -140,19 +148,23 @@ equity, etc.) for the same filing. One scan, not N joins.
 ```sql
 SELECT
     fa.accession_id,
-    MAX(CASE WHEN fa.standard_concept = 'TotalRevenue'       THEN fa.numeric_value END) AS revenue,
-    MAX(CASE WHEN fa.standard_concept = 'NetIncome'          THEN fa.numeric_value END) AS net_income,
-    MAX(CASE WHEN fa.standard_concept = 'StockholdersEquity' THEN fa.numeric_value END) AS equity,
-    MAX(CASE WHEN fa.standard_concept = 'TotalAssets'        THEN fa.numeric_value END) AS total_assets
+    fa.period_end,
+    MAX(CASE WHEN fa.standard_concept = 'TotalRevenue' THEN fa.numeric_value END) AS revenue,
+    MAX(CASE WHEN fa.standard_concept = 'NetIncome'    THEN fa.numeric_value END) AS net_income,
+    MAX(CASE WHEN fa.standard_concept = 'ParentEquity' THEN fa.numeric_value END) AS equity,
+    MAX(CASE WHEN fa.standard_concept = 'TotalAssets'  THEN fa.numeric_value END) AS total_assets
 FROM fact fa
 WHERE fa.standard_concept IN
-      ('TotalRevenue','NetIncome','StockholdersEquity','TotalAssets')
+      ('TotalRevenue','NetIncome','ParentEquity','TotalAssets')
   AND fa.fiscal_period = 'FY'
-GROUP BY fa.accession_id
+  AND fa.priority = 1                  -- the filing's own row for the line
+GROUP BY fa.accession_id, fa.period_end
 ```
 
 > Why: a self-join per concept scales as O(N×concepts). `MAX(CASE WHEN ...)`
-> reads `fact` once and pivots in a single aggregation.
+> reads `fact` once and pivots in a single aggregation. Keep `period_end` in the
+> `GROUP BY`: a 10-K holds two or three years, and `MAX` over the whole filing would
+> return the best year, not the latest.
 
 ---
 
@@ -184,17 +196,22 @@ year-to-date cash flows, not the quarter in isolation.
 
 ```sql
 SELECT
-    accession_id,
-    fiscal_year,
-    fiscal_period,
+    entity_id,
+    period_end,
+    fiscal_period,                     -- on an FY row the value is the fourth quarter
     COALESCE(derived_quarterly_value, numeric_value) AS q_ocf
 FROM   fact
 WHERE  standard_concept = 'OperatingCashFlow'
+  AND  (derived_quarterly_value IS NOT NULL OR period_span_days BETWEEN 80 AND 100)
+QUALIFY row_number() OVER (
+    PARTITION BY entity_id, period_end ORDER BY accepted_at DESC, priority DESC, concept
+) = 1
 ```
 
-> Why: the pipeline pre-computes the isolated quarter in
-> `derived_quarterly_value` when it can. Fall back to `numeric_value` (the
-> raw value from the filing) when the derivation is unavailable.
+> Why: `derived_quarterly_value` holds the isolated quarter: the year to date less the
+> quarters before it. Fall back to `numeric_value` (the raw value from the filing) only
+> where the row itself spans one quarter; on any other row it is six, nine or twelve
+> months. Filter first and rank after, so the newest filing that states the quarter wins.
 
 ---
 
@@ -208,13 +225,15 @@ SELECT *
 FROM   fact
 WHERE  standard_concept = 'TotalRevenue'
   AND  fiscal_period    = 'FY'
+  AND  priority         = 1
 QUALIFY row_number() OVER (
-    PARTITION BY entity_id, fiscal_year ORDER BY period_end DESC
+    PARTITION BY entity_id, fiscal_year ORDER BY period_end DESC, accepted_at DESC
 ) = 1
 ```
 
 > Why: `QUALIFY` is DuckDB's post-window filter. It runs after the window
-> function and before `SELECT`, so there is no subquery nesting.
+> function and before `SELECT`, so there is no subquery nesting. `accepted_at DESC`
+> settles the tie between the filings that repeat a year: the latest one wins.
 
 ---
 
@@ -229,6 +248,7 @@ public*, not by *when the fiscal period ended*.
 SELECT
     fa.standard_concept,
     fa.fiscal_year,
+    fa.period_end,
     f.filing_date,
     fa.numeric_value
 FROM   fact    fa
@@ -237,7 +257,9 @@ WHERE  f.entity_id       = :cik
   AND  f.form_type       = '10-K'
   AND  f.filing_date    <= :trade_date         -- ← the PIT filter
   AND  fa.standard_concept IN ('TotalRevenue', 'NetIncome')
-ORDER  BY f.filing_date DESC
+  AND  fa.fiscal_period  = 'FY'
+  AND  fa.priority       = 1
+ORDER  BY f.filing_date DESC, fa.period_end DESC, fa.standard_concept
 ```
 
 > Why: `filing_date` is when the SEC received the filing — i.e. when the
@@ -251,11 +273,13 @@ ORDER  BY f.filing_date DESC
 The `fact` table carries `accepted_at` as a `TIMESTAMPTZ`.
 
 ```sql
-SELECT fa.*, fa.accepted_at
+SELECT fa.standard_concept, fa.period_start, fa.period_end, fa.numeric_value, fa.accepted_at
 FROM   fact fa
-WHERE  fa.entity_id       = :cik
-  AND  fa.accepted_at    <= :trade_timestamp
-ORDER  BY fa.accepted_at DESC
+WHERE  fa.entity_id        = :cik
+  AND  fa.standard_concept = 'TotalRevenue'
+  AND  fa.priority         = 1
+  AND  fa.accepted_at     <= :trade_timestamp
+ORDER  BY fa.accepted_at DESC, fa.period_end DESC, fa.period_span_days
 LIMIT  1
 ```
 
@@ -308,6 +332,7 @@ JOIN   index_membership im ON im.cik = r.cik
 WHERE  im.index_name   = 'SP500'
   AND  im.removal_date IS NULL        -- current member
   AND  r.is_active     = TRUE
+  AND  r.is_primary_ticker = TRUE    -- one row per company, not per security
 ORDER  BY r.name
 ```
 
@@ -399,6 +424,7 @@ WITH latest AS (
     WHERE im.index_name   = 'SP500'
       AND im.removal_date IS NULL
       AND r.is_active     = TRUE
+      AND r.is_primary_ticker = TRUE    -- one row per company, not per security
 ),
 prior AS (
     SELECT l.cik, f.accession_id AS prior_accession_id
@@ -415,22 +441,30 @@ prior AS (
 ),
 latest_facts AS (
     SELECT fa.accession_id,
-        MAX(CASE WHEN fa.standard_concept = 'TotalRevenue'       THEN fa.numeric_value END) AS revenue,
-        MAX(CASE WHEN fa.standard_concept = 'NetIncome'          THEN fa.numeric_value END) AS net_income,
-        MAX(CASE WHEN fa.standard_concept = 'StockholdersEquity' THEN fa.numeric_value END) AS equity,
-        MAX(CASE WHEN fa.standard_concept = 'TotalAssets'        THEN fa.numeric_value END) AS total_assets
+        MAX(CASE WHEN fa.standard_concept = 'TotalRevenue' THEN fa.numeric_value END) AS revenue,
+        MAX(CASE WHEN fa.standard_concept = 'NetIncome'    THEN fa.numeric_value END) AS net_income,
+        MAX(CASE WHEN fa.standard_concept = 'ParentEquity' THEN fa.numeric_value END) AS equity,
+        MAX(CASE WHEN fa.standard_concept = 'TotalAssets'  THEN fa.numeric_value END) AS total_assets
     FROM fact fa
     WHERE fa.standard_concept IN
-          ('TotalRevenue','NetIncome','StockholdersEquity','TotalAssets')
+          ('TotalRevenue','NetIncome','ParentEquity','TotalAssets')
       AND fa.fiscal_period = 'FY'
-    GROUP BY fa.accession_id
+      AND fa.priority = 1
+    GROUP BY fa.accession_id, fa.period_end
+    QUALIFY row_number() OVER (        -- the filing's own year, not one it repeats
+        PARTITION BY fa.accession_id ORDER BY fa.period_end DESC) = 1
 ),
 prior_facts AS (
     SELECT fa.accession_id,
-        MAX(CASE WHEN fa.standard_concept = 'TotalRevenue' THEN fa.numeric_value END) AS revenue
+        MAX(CASE WHEN fa.standard_concept = 'TotalRevenue' THEN fa.numeric_value END) AS revenue,
+        MAX(CASE WHEN fa.standard_concept = 'NetIncome'    THEN fa.numeric_value END) AS net_income
     FROM fact fa
-    WHERE fa.standard_concept = 'TotalRevenue' AND fa.fiscal_period = 'FY'
-    GROUP BY fa.accession_id
+    WHERE fa.standard_concept IN ('TotalRevenue','NetIncome')
+      AND fa.fiscal_period = 'FY'
+      AND fa.priority = 1
+    GROUP BY fa.accession_id, fa.period_end
+    QUALIFY row_number() OVER (
+        PARTITION BY fa.accession_id ORDER BY fa.period_end DESC) = 1
 )
 SELECT
     l.symbol, l.name, l.sector,
@@ -466,8 +500,10 @@ WITH fy_10k AS (
       AND f.form_type      = '10-K'
       AND fa.fiscal_period = 'FY'
       AND fa.standard_concept IN ('OperatingCashFlow', 'CAPEX')
+      AND fa.priority      = 1
     GROUP BY fa.accession_id, fa.fiscal_year, fa.period_end
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY fa.fiscal_year ORDER BY fa.period_end DESC) = 1
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY fa.fiscal_year ORDER BY fa.period_end DESC, MAX(fa.accepted_at) DESC) = 1
 )
 SELECT fiscal_year, period_end,
        ocf, ABS(capex) AS capex_abs,
@@ -540,8 +576,9 @@ WHERE  r.symbol           = 'NVDA'
   AND  f.form_type        = '10-K'
   AND  fa.standard_concept = 'TotalRevenue'
   AND  fa.fiscal_period    = 'FY'
+  AND  fa.priority         = 1
 QUALIFY row_number() OVER (
-    PARTITION BY fa.fiscal_year ORDER BY fa.period_end DESC
+    PARTITION BY fa.fiscal_year ORDER BY fa.period_end DESC, fa.accepted_at DESC
 ) = 1
 ORDER  BY fa.fiscal_year DESC
 LIMIT  5
@@ -579,8 +616,9 @@ WHERE fa.standard_concept IN (
     'CurrentAssets',
     'TotalAssets',
     'TotalLiabilities',
-    'StockholdersEquity'
+    'ParentEquity'
 )
+  AND fa.priority = 1
 QUALIFY row_number() OVER (
     PARTITION BY fa.standard_concept ORDER BY fa.period_end DESC
 ) = 1
@@ -612,8 +650,10 @@ FROM (
       AND f.form_type      = '10-K'
       AND fa.fiscal_period = 'FY'
       AND fa.standard_concept IN ('TotalRevenue', 'GrossProfit')
-    GROUP BY fa.fiscal_year, fa.accession_id
-    QUALIFY row_number() OVER (PARTITION BY fa.fiscal_year ORDER BY MAX(fa.period_end) DESC) = 1
+      AND fa.priority      = 1
+    GROUP BY fa.fiscal_year, fa.period_end, fa.accession_id
+    QUALIFY row_number() OVER (
+        PARTITION BY fa.fiscal_year ORDER BY fa.period_end DESC, MAX(fa.accepted_at) DESC) = 1
 ) fa
 ORDER BY fiscal_year DESC
 LIMIT 5
@@ -655,7 +695,9 @@ LIMIT  20
 | Joining `entity` + `security` + `index_membership` by hand | Start from `references` |
 | Self-join per concept for multi-concept pivots | One `fact` scan with `MAX(CASE WHEN ...)` |
 | Correlated subquery for latest-per-group | `QUALIFY row_number() OVER (...) = 1` |
-| Raw `numeric_value` for quarterly cash flows | `COALESCE(derived_quarterly_value, numeric_value)` |
+| Reading `fact` by `standard_concept` alone (a filing can tag a line twice) | `priority = 1` |
+| `MAX(CASE WHEN ...)` grouped by the filing alone (a 10-K repeats earlier years) | Group by `accession_id, period_end` |
+| Raw `numeric_value` for quarterly cash flows | Recipe 5: `derived_quarterly_value`, else the value of a row that spans one quarter |
 | Subtracting CAPEX as-is from OCF | Wrap CAPEX in `ABS()` — sign varies by filer |
 
 ---
