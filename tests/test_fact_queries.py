@@ -85,3 +85,20 @@ def test_a_list_of_index_members_has_one_row_per_company() -> None:
                 found += 1
                 assert "is_primary_ticker" in block, f"{rel}: several rows for one company"
     assert found >= 4
+
+
+#: Names the equity concepts had before they were renamed; ``fact`` holds no row under them.
+RETIRED_NAMES = re.compile(
+    r"\b(StockholdersEquity|StockholdersEquityIncludingNCI|MinorityInterest|PreferredStockValue)\b"
+)
+
+
+def test_examples_ask_for_no_retired_concept_name() -> None:
+    """A retired name returns an empty row, not an error, so the example code must not use one."""
+    found = []
+    for path in sorted((ROOT / "examples").rglob("*.ipynb")):
+        cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+        found += [path.name for cell in cells if RETIRED_NAMES.search("".join(cell["source"]))]
+    for path in sorted((ROOT / "examples").rglob("*.py")):
+        found += [path.name] if RETIRED_NAMES.search(path.read_text(encoding="utf-8")) else []
+    assert found == []
