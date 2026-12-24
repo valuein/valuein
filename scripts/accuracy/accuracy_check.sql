@@ -172,6 +172,10 @@ FROM fy_filings WHERE rn = 1;
 -- the fiscal-year revenue, cost and operating-income lines of the same
 -- companies' other filings (sp_11 reads its floor across filings).
 --
+-- It reads the rows chosen for a line.  A row without a standard name whose tag
+-- or data_quality says that it stands for no line is left out: it sets no
+-- rounding unit and closes no gap.
+--
 -- `span` puts a year (300-400 days) in class 0 and a quarter (75-105 days) in
 -- class 1; any other length is its own day count.  Two income-statement lines
 -- are compared only at the same span.
@@ -191,14 +195,17 @@ SELECT
 FROM read_parquet(getvariable('valuein_bucket_base') || '/fact') f
 JOIN sp_members s ON s.entity_id = f.entity_id
 LEFT JOIN universe u ON u.accession_id = f.accession_id AND u.entity_id = f.entity_id
-WHERE u.accession_id IS NOT NULL
-   OR (f.fiscal_period = 'FY'
-       AND (getvariable('valuein_as_of') = 'NULL'
-            OR f.accepted_at::date <= getvariable('valuein_as_of')::date)
-       AND (f.standard_concept IN ('TotalRevenue', 'CostOfRevenue', 'OperatingIncome')
-            OR f.concept IN ('us-gaap:SalesRevenueGoodsNet', 'us-gaap:SalesRevenueServicesNet',
-                             'us-gaap:OperatingLeaseLeaseIncome',
-                             'us-gaap:OperatingLeasesIncomeStatementLeaseRevenue')));
+WHERE (u.accession_id IS NOT NULL
+       OR (f.fiscal_period = 'FY'
+           AND (getvariable('valuein_as_of') = 'NULL'
+                OR f.accepted_at::date <= getvariable('valuein_as_of')::date)
+           AND (f.standard_concept IN ('TotalRevenue', 'CostOfRevenue', 'OperatingIncome')
+                OR f.concept IN ('us-gaap:SalesRevenueGoodsNet', 'us-gaap:SalesRevenueServicesNet',
+                                 'us-gaap:OperatingLeaseLeaseIncome',
+                                 'us-gaap:OperatingLeasesIncomeStatementLeaseRevenue'))))
+  AND (f.standard_concept <> 'Other'
+       OR (f.concept NOT LIKE 'ext:%' AND f.concept NOT LIKE '%:line:%' AND f.concept NOT LIKE '%@%'
+           AND coalesce(f.data_quality, '') NOT IN ('ex27_other_line', 'ex27_wrong', 'filed_other_line', 'filed_wrong')));
 
 -- ============================================================================
 -- Pivot — one row per (filing, period_end, fiscal_period).  A filing reports
@@ -359,7 +366,7 @@ WHERE t.kind IS NOT NULL;
 -- Equity pivot — one row per (filing, balance-sheet date, currency) for the
 -- eq_* identities.  Their only slack is the filing's own rounding: round_unit
 -- is the largest power of ten (up to one million) that divides every amount
--- the filing reports for that date.
+-- the filing reports for that date, over the rows chosen for a line.
 -- ============================================================================
 
 CREATE OR REPLACE TEMP TABLE equity_pivot AS
