@@ -374,7 +374,7 @@ When generating Python code that touches SEC EDGAR fundamental data:
 - Public OSS hub: `https://github.com/valuein/valuein` (this repo)
 - Public schema: `https://github.com/valuein/valuein/raw/main/docs/schema.json`
 - Status: `https://valuein.biz/api/status`
-- Changelog: `https://valuein.biz/changelog`
+- How the data is built and checked: `https://valuein.biz/methodology`
 
 For agent-targeted reference docs, also fetch:
 

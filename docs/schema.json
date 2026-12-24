@@ -736,19 +736,19 @@
         },
         "reviewed": {
           "type": "BOOLEAN",
-          "description": "TRUE = an accountant has verified this concept's name, statement_type and definition.  Catalog rows default TRUE; provisional rows are FALSE."
+          "description": "TRUE = the concept's mapping passed our automated checks. FALSE = provisional, proposed by the automated coverage loop."
         },
         "reviewed_by": {
           "type": "VARCHAR",
-          "description": "Who signed off (e.g. 'J. Smith, CPA'); NULL when not individually attributed."
+          "description": "The reviewer recorded for the concept (a person or an AI model); NULL when none is recorded, as for most concepts."
         },
         "reviewed_at": {
           "type": "DATE",
-          "description": "ISO date of the CPA sign-off; NULL when not individually attributed."
+          "description": "ISO date of that review; NULL when no reviewer is recorded."
         },
         "review_confidence": {
           "type": "DOUBLE",
-          "description": "Concept-level trust score in [0, 1].  1.0 = accountant-verified (reviewed = TRUE); lower = provisional, pending review.  Filter `review_confidence >= 1.0` for the verified concept set.  Distinct from per-fact `confidence_score`."
+          "description": "1.0 = the mapping passed our automated checks (reviewed = TRUE); 0.7 = provisional. It does not say a person read it. Distinct from per-fact `confidence_score`."
         },
         "created_at": {
           "type": "TIMESTAMPTZ"

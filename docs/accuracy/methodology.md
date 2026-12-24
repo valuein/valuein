@@ -33,34 +33,34 @@ A fact with `standard_concept = 'Other'` is **correctly unstandardized** if and 
 
 * in a non-`us-gaap` namespace (`dei:`, `srt:`, `ifrs-full:`, company extensions); or
 * a us-gaap tag that appears < 5,000 times in our corpus (long-tail niche); or
-* a us-gaap tag matching the documented disclosure-niche keywords (footnote details, tax-rate reconciliations, share-based-compensation award schedules, operating-lease maturity tables, etc. — full regex in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) §RESULT 7).
+* a us-gaap tag matching the documented disclosure-niche keywords (footnote details, tax-rate reconciliations, share-based-compensation award schedules, operating-lease maturity tables, etc.).
 
 Anything else is a **mapping gap** — a tag our standardization rules should have recognized. The current mapping-gap rate vs. correctly-classified rate is reported in [`baseline.json`](baseline.json) under `unstandardized_facts`; closing the gap is ongoing pipeline work.
 
-### 1.3 CPA-verified concept standardization
+### 1.3 Concept standardization checks
 
 Accuracy of the *numbers* (§1.1) is distinct from confidence in the *concept labels* those numbers are mapped to. Each canonical concept in the catalog carries a **`review_confidence`** score, surfaced on the `standard_concept` table and in the data catalog:
 
-* **`1.0` — reviewed.** Intended to mean a person has signed off on the concept's canonical name, statement type, and matching rule; a reviewed concept is **locked** (the automated standardization loop may only *create new* concepts, never mutate one). The sign-off itself is recorded in `reviewed_by` / `reviewed_at`, which are populated for only a few concepts today: treat `review_confidence = 1.0` as proof of an accountant's sign-off only where `reviewed_by` is set.
-* **`0.7` — provisional.** Auto-mapped by the coverage loop (used by ≥ 1,000 distinct issuers) and queued for the next CPA review cycle.
+* **`1.0` — checked.** The concept's mapping passed our automated checks and is **locked** (the automated standardization loop may only *create new* concepts, never change one). It does not mean a person or an accountant reviewed it; `reviewed_by` names a reviewer where one is recorded, which is only a few concepts.
+* **`0.7` — provisional.** Auto-mapped by the coverage loop (used by ≥ 1,000 distinct issuers) and not yet locked.
 
-Filter `review_confidence >= 1.0` for the reviewed concept set, and `reviewed_by IS NOT NULL` for the concepts with a recorded named sign-off.
+Filter `review_confidence >= 1.0` for the concepts that passed the checks, and `reviewed_by IS NOT NULL` for those with a recorded reviewer.
 
 ---
 
-## 2. The 35 identities
+## 2. The identities
 
-Five families, every row tied to a citation:
+Seven families, every rule tied to a citation. Only the error-severity rules can count against a filing; the others are reported for analysts and never change the figure:
 
-| Family | Count | Examples | Source |
-|---|---:|---|---|
-| **Balance sheet** | 5 | `TotalAssets = TotalLiabilities + Equity`; `CurrentAssets + NoncurrentAssets = TotalAssets`; `CommonSharesOutstanding = Issued - Treasury` | FASB ASC 210; Penman §8.1 |
-| **Income statement** | 6 | `Revenue - COGS = GrossProfit`; `Pretax - Tax = ContinuingOps`; `NI - NCI = NetIncomeToCommon`; `EffectiveTaxRate = Tax / Pretax` | FASB ASC 220, 740, 810; Penman §9 |
-| **EPS / shares** | 3 | `NI ≈ EPS × WAS` (XBRL-decimals-aware); `Diluted ≤ Basic` (anti-dilution); `WAS_diluted ≥ WAS_basic` | FASB ASC 260; XBRL spec §4.6.6 |
-| **Cash flow** | 5 | `NetChangeInCash = CFO + CFI + CFF + FX` (the Big Five); sign-convention checks on CapEx / dividends / buybacks | FASB ASC 230; IAS 7.45 |
-| **Cross-statement** | 5 | Retained-earnings roll-forward; AOCI clean linkage; clean-surplus relation; quarterly→FY reconciliation | Penman §8.4; Ohlson 1995 |
-| **Period shape** | 3 | Point-in-time invariant; period_span sanity; fiscal-period enum | WRDS Compustat PIT; FactSet PIT |
-| **Sign plausibility** | 8 | `TotalAssets > 0`; `Cash ≥ 0`; `GrossProfit ≤ Revenue`; etc. | Common-sense BS checks |
+| Family | Active | Error severity | Examples | Source |
+|---|---:|---:|---|---|
+| **Balance sheet** | 14 | 9 | `TotalAssets = TotalLiabilities + TotalEquity`; `CurrentAssets + TotalNoncurrentAssets = TotalAssets`; `TotalEquity = ParentEquity + NoncontrollingInterest` | FASB ASC 210, 810; Penman §8.1 |
+| **Income statement** | 11 | 4 | `TotalRevenue - CostOfRevenue = GrossProfit`; `PretaxIncome - IncomeTaxExpense = IncomeContinuingOps`; `NetIncome + OtherComprehensiveIncome = ComprehensiveIncome` | FASB ASC 220, 740, 810; Penman §9 |
+| **EPS / shares** | 3 | 2 | `NetIncomeToCommon ≈ EPSBasic × WeightedAvgSharesBasic` (XBRL-decimals-aware); diluted shares ≥ basic shares | FASB ASC 260; XBRL spec §4.6.6 |
+| **Cash flow** | 6 | 0 | `NetChangeInCash = CFO + CFI + CFF + FX`; sign-convention checks on CapEx / dividends / buybacks | FASB ASC 230; IAS 7.45 |
+| **Cross-statement** | 2 | 0 | Retained-earnings roll-forward; AOCI roll-forward | Penman §8.4; Ohlson 1995 |
+| **Period shape** | 5 | 1 | Point-in-time invariant; period-span sanity; fiscal-period label | WRDS Compustat PIT; FactSet PIT |
+| **Sign plausibility** | 11 | 7 | `TotalAssets > 0`; `CashAndEquivalents ≥ 0`; `GrossProfit ≤ TotalRevenue`; etc. | Common-sense BS checks |
 
 Each identity carries a tolerance. Tolerances are not arbitrary — every one is documented inline with the data pattern it accommodates: REIT operating-partnership units, insurance separate-account assets, mezzanine equity, the FASB ASU 2016-18 cash-flow convention change, bank deposit flows that split the "Other reconciling items" bucket.
 
@@ -74,13 +74,13 @@ Out of the box the engine measures a much lower raw figure; iterative calibratio
 
 Each step applied one of three calibration levers:
 
-1. **Tolerance bump** — when a tolerance was tighter than FactSet PIT methodology, we widened it to the published threshold (e.g. `bs_01` accounting-equation slack increased from 0.5 % to 10 % to absorb redeemable NCI and mezzanine equity on financial filers).
+1. **Named extra term** — when filers print a legitimate extra line inside an equation, the identity accepts that filed line and keeps its tolerance (e.g. `bs_01` stays at 0.5 % and accepts temporary equity, which is printed between liabilities and equity).
 
-2. **Structural-mismatch skip** — when an identity's residual exceeded a threshold (e.g. 20 % on `is_04`), it indicated a sector-specific structure the standard equation isn't designed for (AT&T 2022 WarnerMedia spinoff; REIT OP-unit distributions). We mark those skipped rather than violating.
+2. **Structural-mismatch skip** — when an identity's residual exceeded a threshold (e.g. 20 % on `is_04`), it indicated a sector-specific structure the standard equation isn't designed for (AT&T 2022 WarnerMedia spinoff; REIT OP-unit distributions). A gap above the identity's upper bound is not counted as an error, and the filing stays in the denominator.
 
 3. **Severity demotion** — when an identity measures sector-convention drift rather than math error (e.g. `cf_01` Big-Five on banks where deposit flows split the reconciling-items bucket), we mark it `'warning'` so analysts still see the count but it doesn't pollute the headline.
 
-These are honest engineering decisions, not metric-gaming. Every loosening choice has a named justification in [`identities.json`](identities.json).
+These are honest engineering decisions, not metric-gaming. The tolerances and the accepted extra terms are in [`identities.json`](identities.json); the upper bounds are written next to each identity in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql).
 
 ---
 
@@ -92,25 +92,28 @@ The sample tier needs no token and no signup. (The free Benchmark token at [valu
 
 ```bash
 # 1. Install DuckDB (one binary, zero deps): https://duckdb.org/docs/installation
-# 2. Run the script (no token):
-duckdb -c "LOAD httpfs" -c ".read scripts/accuracy/accuracy_check.sql"
+# 2. Run the script (no token). force_download fetches each table in one request (about 350 MB in all);
+#    without it DuckDB asks for hundreds of small ranges and the no-token limit of 60 requests a
+#    minute answers HTTP 429.
+duckdb -c "INSTALL httpfs" -c "LOAD httpfs" -c "SET force_download = true" \
+       -c ".read scripts/accuracy/accuracy_check.sql"
 ```
 
-You'll see all 7 result sets — headline accuracy, per-identity pass rate, 80/20 Pareto, top violators, sector breakdown, era split, coverage gaps. Same SQL we run internally; the dataset is a 5-year S&P 500 window, so its headline differs from `baseline.json`, which grades the full 1993–present universe.
+You'll see all 7 result sets — headline accuracy, per-identity pass rate, 80/20 Pareto, top violators, sector breakdown, era split, coverage gaps. The rules, tolerances and bounds are those of the published measurement. The sample is a 5-year window of the current data, so its headline differs from `baseline.json`, a dated measurement of the full history since 1993.
 
 ### 4.2 Pro / Institutional path
 
 Same flow as 4.1 but with your paid-tier token and the corresponding bucket URL:
 
 ```bash
-duckdb -c "LOAD httpfs" \
+duckdb -c "INSTALL httpfs" -c "LOAD httpfs" \
   -c "CREATE SECRET (TYPE HTTP, EXTRA_HTTP_HEADERS MAP {'Authorization': 'Bearer ${VALUEIN_TOKEN}'})" \
   -c "SET VARIABLE valuein_bucket_base = 'https://data.valuein.biz/v1/pro'" \
   -c ".read scripts/accuracy/accuracy_check.sql"
 # use .../v1/full for the Institutional tier
 ```
 
-Full 1993–present, full-universe number, same SQL.
+The same SQL over your tier's history. The script always grades S&P 500 members, current and former.
 
 ### 4.3 Offline path (no network, no token)
 
@@ -169,9 +172,9 @@ When the SEC releases new XBRL taxonomy or a filer changes tagging convention, t
 
 ## 6. Limitations & honest caveats
 
-* **Legacy era (pre-2010)** XBRL was optional, so most pre-2010 filings have no facts in our database — they trivially pass every identity check and inflate the all-era figure. **Read the modern-era (≥ 2010) number as the honest one** (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,112<!-- /accuracy --> of <!-- accuracy:standardized_facts.overall.filings:count -->19,864<!-- /accuracy --> filings in the latest [`baseline.json`](baseline.json) snapshot).
+* **Legacy era (pre-2010)** XBRL was optional, so many pre-2010 filings have no standardized facts. They are excluded from the figures, and the ones that remain carry fewer lines to test. **Read the modern-era (≥ 2010) number as the honest one** (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,112<!-- /accuracy --> of <!-- accuracy:standardized_facts.overall.filings:count -->19,864<!-- /accuracy --> filings in the latest [`baseline.json`](baseline.json) snapshot).
 
-* **Sector convention is real**. We don't apply balance-sheet identities to REIT operating-partnership filings the same way we apply them to a tech megacap. The structural-skip thresholds are documented in [`identities.json`](identities.json); analysts who disagree with our skip threshold can filter `qa_violation` directly.
+* **Sector convention is real**. We don't apply balance-sheet identities to REIT operating-partnership filings the same way we apply them to a tech megacap. The upper bounds are written next to each identity in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql); analysts who disagree with one can change it there and re-run the script.
 
 * **Mapping gaps still exist** — but the surface is shrinking as the standardization catalog grows (new canonical concepts and aliases land in the upstream `data-pipeline` catalog, plus disclosure-niche regex patterns folded into the classifier). The current mapping-gap rate is in [`baseline.json`](baseline.json) (`unstandardized_facts`); it is real ongoing work, not a solved problem.
 

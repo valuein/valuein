@@ -94,16 +94,18 @@ class CatalogError(RuntimeError):
 # that table when the pipeline adds/renames a ratio.
 #
 # Each entry is ``(ratio_name, category, unit, ttm_available, description)``.
-# TTM (trailing-twelve-month) rows exist ONLY for the categories flagged
-# ``ttm_available=True`` below: profitability, per_share, liquidity,
-# efficiency, leverage.  forensic, growth (CAGR), and the sector-percentile
-# ranks are annual-only (one snapshot per fiscal year).
+# TTM (trailing-twelve-month) rows exist ONLY where ``ttm_available=True``:
+# profitability, per_share, liquidity, efficiency, leverage, three forensic
+# scores, and the sector-percentile ranks of those ratios.  growth (CAGR) and
+# the rest of forensic are annual-only (one snapshot per fiscal year).
 # ---------------------------------------------------------------------------
 
 # Categories whose ratios are materialized for BOTH FY and TTM periods.
 _TTM_CATEGORIES = frozenset(
     {"profitability", "per_share", "liquidity", "efficiency", "leverage"}
 )
+# Forensic ratios with TTM rows; the Piotroski and Beneish scores compare two fiscal years.
+_TTM_FORENSIC = frozenset({"altman_z_prime", "altman_z_double_prime", "sloan_accruals"})
 
 # Display order for the rendered Markdown / Excel sections.
 _RATIO_CATEGORY_ORDER = [
@@ -263,7 +265,7 @@ _LEVERAGE_RATIOS: list[tuple[str, str, str]] = [
     ("dividend_coverage", "ratio", "Net income divided by dividends paid."),
 ]
 
-# --- forensic (5) — annual only -------------------------------------------
+# --- forensic (5) — TTM for _TTM_FORENSIC ----------------------------------
 _FORENSIC_RATIOS: list[tuple[str, str, str]] = [
     ("piotroski_f_score", "score", "Piotroski F-Score (0–9) — fundamental strength."),
     ("altman_z_prime", "score", "Altman Z'-Score for private/non-listed manufacturers."),
@@ -307,7 +309,7 @@ _GROWTH_METRIC_LABELS: dict[str, str] = {
     "dividends": "dividends",
 }
 
-# --- sector percentile ranks (22, category='rank') — annual only ----------------------------
+# --- sector percentile ranks (22, category='rank') — TTM where the ranked ratio has it --------
 _SECTOR_PCTILE_BASE: list[str] = [
     "roic",
     "return_on_equity",
@@ -352,14 +354,13 @@ def _build_ratios() -> list[dict]:
     rows: list[dict] = []
 
     def _add(category: str, items: list[tuple[str, str, str]]) -> None:
-        ttm = category in _TTM_CATEGORIES
         for ratio_name, unit, description in items:
             rows.append(
                 {
                     "ratio_name": ratio_name,
                     "category": category,
                     "unit": unit,
-                    "ttm_available": ttm,
+                    "ttm_available": category in _TTM_CATEGORIES or ratio_name in _TTM_FORENSIC,
                     "description": description,
                 }
             )
@@ -389,18 +390,20 @@ def _build_ratios() -> list[dict]:
                 }
             )
 
-    # Sector percentile ranks — expanded mechanically (22), annual-only.
+    # Sector percentile ranks — expanded mechanically (22), for the periods the ranked ratio has.
+    ttm_of = {row["ratio_name"]: row["ttm_available"] for row in rows}
     for base in _SECTOR_PCTILE_BASE:
         rows.append(
             {
                 "ratio_name": f"{base}_sector_pctile",
                 "category": "rank",
                 "unit": "percentile",
-                "ttm_available": False,
+                "ttm_available": ttm_of.get(base, False),
                 "description": (
-                    f"Percentile rank of `{base}` versus peers in the sector in force at the "
-                    "filing's SEC acceptance time (point-in-time, from `industry_classification`), "
-                    "in the same fiscal year, in [0, 1] (1 = best in sector)."
+                    f"Share of the sector's other companies with a lower `{base}` on the day this "
+                    "figure was filed, in [0, 1] (1 = the highest value in the sector, which is not "
+                    "always the best one). Point-in-time: the sector in force that day and only "
+                    "figures filed by then, companies that vanished later included."
                 ),
             }
         )
@@ -418,8 +421,9 @@ _RATIO_FY_TTM_NOTE = (
     "company. TTM is the sum/normalization of the latest four reported quarters, "
     "dated at the entity's most recent quarter close, so it is the most-current "
     "read; FY rows are dated at fiscal-year close. TTM rows exist ONLY for the "
-    "profitability, per_share, liquidity, efficiency, and leverage categories — "
-    "forensic, growth (CAGR), and sector-percentile ranks are annual-only. "
+    "profitability, per_share, liquidity, efficiency, and leverage categories, for "
+    "`altman_z_prime`, `altman_z_double_prime` and `sloan_accruals`, and for the "
+    "sector-percentile ranks of those ratios; everything else is annual-only. "
     "Always filter on a single period (e.g. `WHERE is_ttm = FALSE`, or "
     "`WHERE fiscal_period = 'FY'`); a raw `read_table('ratio')` query that does NOT "
     "filter `is_ttm` / `fiscal_period` returns FY + TTM rows for the same metric and "
@@ -550,8 +554,8 @@ def normalise_concepts(raw: object) -> list[dict]:
                     "bloomberg_equivalent": _clean(entry.get("bloomberg_equivalent")),
                     "factset_equivalent": _clean(entry.get("factset_equivalent")),
                     "gaap_ifrs_comparable": _clean(entry.get("gaap_ifrs_comparable")),
-                    # CPA review state — review_confidence 1.0 = accountant-verified
-                    # (locked), 0.7 = provisional/auto-mapped pending review.
+                    # Review state: 1.0 = the mapping passed our automated checks (locked),
+                    # 0.7 = provisional, mapped automatically.
                     "reviewed": entry.get("reviewed"),
                     "reviewed_by": _clean(entry.get("reviewed_by")),
                     "reviewed_at": _clean(entry.get("reviewed_at")),
@@ -765,7 +769,7 @@ def _markdown_ratio_lines() -> list[str]:
         "`ratio` is append-on-restatement: `accepted_at` is the PIT vintage "
         "(max(accepted_at) of the input facts). Filter `accepted_at <= as_of` then "
         "take the latest vintage to avoid look-ahead bias, mirroring `fact.accepted_at`; "
-        "NULL for cross-sectional `*_sector_pctile` rank rows.",
+        "a `*_sector_pctile` rank row carries the time of the ratio it ranks.",
         "",
     ]
 
@@ -774,7 +778,11 @@ def _markdown_ratio_lines() -> list[str]:
         if not rows:
             continue
         label = _RATIO_CATEGORY_LABELS.get(category, category)
-        ttm_flag = "TTM available" if category in _TTM_CATEGORIES else "annual-only (no TTM)"
+        with_ttm = sum(bool(row["ttm_available"]) for row in rows)
+        if with_ttm == len(rows):
+            ttm_flag = "TTM available"
+        else:
+            ttm_flag = f"TTM for {with_ttm} of them" if with_ttm else "annual-only (no TTM)"
         lines += [
             f"### {label}",
             "",

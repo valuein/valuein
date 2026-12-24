@@ -61,7 +61,7 @@ Counts move with every snapshot, so this page does not copy them; read them live
 | 🕒 **Point-in-time** | `filing_date <= trade_date` removes look-ahead bias. `accepted_at` gives intraday resolution for same-day signals. |
 | ⚖️ **Survivorship-bias free** | Delisted, bankrupt, and acquired companies remain in every snapshot — your backtest sees the universe the market saw. |
 | 📊 **Standardized concepts** | Both the raw XBRL tag (`fact.concept`) and the canonical name (`fact.standard_concept`) are on every row. No hidden mapping table. |
-| 🔍 **CPA-verified catalog** | Every `standard_concept` carries a `review_confidence` — `1.0` once an accountant has signed off on its name, statement and rule (then it's locked; the pipeline only ever adds new concepts, never mutates a verified one), `0.7` while provisional. Filter `review_confidence >= 1.0` for the labels analysts, quants and AI models can agree on and train against. |
+| 🔍 **Checked concept catalog** | Every `standard_concept` carries a `review_confidence`: `1.0` when its mapping passed our automated checks (then it is locked; the pipeline only adds new concepts), `0.7` while provisional. It does not mean an accountant reviewed it; `reviewed_by` names a reviewer where one is recorded. |
 | 🚀 **DuckDB-native** | Millisecond analytics over remote Parquet via `httpfs`. Zero database provisioning. |
 | 🔁 **Append-only restatements** | A `10-K/A` adds a new row — the original stays. Reconstruct the as-reported view of any historical date. |
 | 🧾 **Measured, published accuracy** | Mathematical consistency checked against published, cited accounting identities — CI-gated, and re-derivable yourself with one DuckDB command. The current measured figure lives in [`docs/accuracy/baseline.json`](docs/accuracy/baseline.json). |
@@ -194,6 +194,7 @@ with ValueinClient() as client:
         WHERE  im.index_name = 'SP500'
           AND  im.removal_date IS NULL
           AND  r.is_active = TRUE
+          AND  r.is_primary_ticker = TRUE    -- one row per company, not per security
         ORDER  BY r.name
         LIMIT  10
     """)
@@ -414,6 +415,7 @@ JOIN   index_membership im ON im.cik = r.cik
 WHERE  im.index_name = 'SP500'
   AND  im.removal_date IS NULL          -- current member
   AND  r.is_active     = TRUE
+  AND  r.is_primary_ticker = TRUE    -- one row per company, not per security
   AND  r.sector ILIKE '%technology%'
 ```
 
@@ -431,20 +433,26 @@ JOIN LATERAL (
 
 ```sql
 SELECT
-    MAX(CASE WHEN standard_concept = 'TotalRevenue'       THEN numeric_value END) AS revenue,
-    MAX(CASE WHEN standard_concept = 'StockholdersEquity' THEN numeric_value END) AS equity
+    accession_id,
+    period_end,
+    MAX(CASE WHEN standard_concept = 'TotalRevenue' THEN numeric_value END) AS revenue,
+    MAX(CASE WHEN standard_concept = 'ParentEquity' THEN numeric_value END) AS equity
 FROM   fact
-WHERE  standard_concept IN ('TotalRevenue', 'StockholdersEquity')
-GROUP  BY accession_id
+WHERE  standard_concept IN ('TotalRevenue', 'ParentEquity')
+  AND  fiscal_period = 'FY'
+  AND  priority      = 1                -- the filing's own row for the line
+GROUP  BY accession_id, period_end      -- a 10-K repeats earlier years
 ```
 
-> Quarterly cash flows: use `COALESCE(derived_quarterly_value, numeric_value)` — Q2/Q3 10-Qs report YTD; this column isolates the single quarter. CAPEX sign varies by filer — always `ABS(capex)`.
+> One filing can tag the same line twice (all revenue, and revenue from contracts only). `priority = 1` is the one row chosen for the line, so a query on `standard_concept` should always filter it.
+
+> Quarterly cash flows: Q2/Q3 10-Qs report YTD; `derived_quarterly_value` isolates the single quarter, and on a 10-K's year row it is the fourth quarter ([cookbook recipe 5](docs/QUERY_COOKBOOK.md#5-cash-flow-coalesce-for-ytd--quarterly)). CAPEX sign varies by filer — always `ABS(capex)`.
 
 The full cookbook — recipes, anti-patterns, an end-to-end factor screen — lives in [`docs/QUERY_COOKBOOK.md`](docs/QUERY_COOKBOOK.md).
 
 ### Canonical concept names
 
-Query `fact.standard_concept` with canonical names like `'TotalRevenue'`, `'NetIncome'`, `'OperatingCashFlow'`, `'CAPEX'`, `'StockholdersEquity'` — **not** raw XBRL tags (`'Revenues'`, `'NetIncomeLoss'`, `'Assets'`). The full list lives in [`docs/data_catalog.md`](docs/data_catalog.md) and the machine-readable form is in [`docs/data_catalog.json`](docs/data_catalog.json).
+Query `fact.standard_concept` with canonical names like `'TotalRevenue'`, `'NetIncome'`, `'OperatingCashFlow'`, `'CAPEX'`, `'ParentEquity'` — **not** raw XBRL tags (`'Revenues'`, `'NetIncomeLoss'`, `'Assets'`). The full list lives in [`docs/data_catalog.md`](docs/data_catalog.md) and the machine-readable form is in [`docs/data_catalog.json`](docs/data_catalog.json).
 
 ---
 
@@ -701,7 +709,7 @@ Everything in [`docs/`](docs/) is kept in sync with the production data and the 
 |---|---|
 | [`docs/WORKSPACE_GUIDE.md`](docs/WORKSPACE_GUIDE.md) | Workspace welcome guide — 15-minute setup + daily/weekly/monthly playbooks per role (analyst, PM, quant, creator) |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Sourcing, PIT architecture, restatement handling, XBRL normalization, the DCF model |
-| [`docs/accuracy/`](docs/accuracy/) | **Accuracy proof** — measured source of truth is [`docs/accuracy/baseline.json`](docs/accuracy/baseline.json) (current snapshot: see baseline.json for the latest figure on modern-era ≥2010 S&P 500 FY filings), citable to FactSet PIT / FASB ASC / Penman, reproducible via `duckdb -c ".read scripts/accuracy/accuracy_check.sql"` |
+| [`docs/accuracy/`](docs/accuracy/) | **Accuracy proof** — measured source of truth is [`docs/accuracy/baseline.json`](docs/accuracy/baseline.json) (current snapshot: see baseline.json for the latest figure on modern-era ≥2010 S&P 500 FY filings), citable to FactSet PIT / FASB ASC / Penman, reproducible with [one DuckDB command](docs/accuracy/README.md#tldr-for-customers) |
 | [`docs/QUERY_COOKBOOK.md`](docs/QUERY_COOKBOOK.md) | Copy-pasteable DuckDB recipes — `LATERAL`, pivots, PIT, factor screens |
 | [`docs/SDK_USE_CASES.md`](docs/SDK_USE_CASES.md) | The most common SDK use cases, easiest → advanced, each linked to a notebook executed on the free tier |
 | [`docs/BRING_YOUR_OWN_PRICES.md`](docs/BRING_YOUR_OWN_PRICES.md) | Multiples on the prices you hold, joined to point-in-time SEC EDGAR filings data (SDK and MCP) |
