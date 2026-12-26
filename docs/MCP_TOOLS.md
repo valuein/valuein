@@ -138,9 +138,9 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.62.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.63.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
-**111 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
+**113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
 Plan keys: `sample` = Sample · `sp500` = Benchmark (free) · `pro` = Pro · `full` = Institutional.
 
@@ -152,12 +152,14 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`get_company_fundamentals`](#get_company_fundamentals) | Company Fundamentals | `sample` | read-only | none |
 | [`get_valuation_metrics`](#get_valuation_metrics) | Valuation Metrics | `sample` | read-only | none |
 | [`get_financial_ratios`](#get_financial_ratios) | Financial Ratios | `sample` | read-only | none |
+| [`get_segment_figures`](#get_segment_figures) | Segment, Region, Product and Customer Figures | `sample` | read-only | none |
 | [`get_sec_filing_links`](#get_sec_filing_links) | SEC Filing Links | `sample` | read-only | none |
 | [`list_filing_forms`](#list_filing_forms) | Filed Form Types | `sample` | read-only | none |
 | [`latest_filings`](#latest_filings) | Latest Filings | `sample` | read-only | none |
 | [`list_filing_sections`](#list_filing_sections) | List Filing Sections | `sample` | read-only | none |
 | [`read_filing_section`](#read_filing_section) | Read Filing Section | `sample` | read-only | none |
 | [`find_in_filing`](#find_in_filing) | Find in Filing | `sample` | read-only | none |
+| [`search_filing_notes`](#search_filing_notes) | Search Filing Notes | `sample` | read-only | none |
 | [`get_capital_allocation_profile`](#get_capital_allocation_profile) | Capital Allocation Profile | `sample` | read-only | none |
 | [`get_peer_comparables`](#get_peer_comparables) | Peer Comparables | `sample` | read-only | none |
 | [`get_pit_universe`](#get_pit_universe) | Point-in-Time Universe | `sample` | read-only | offset |
@@ -283,19 +285,20 @@ Find a US public company by name, ticker, CIK or SIC code and get its stable `ci
 
 **Company Fundamentals** · min plan `sample` · read-only · paging: none
 
-As-reported financial statement figures for one company by fiscal period, from 10-K and 10-Q filings: revenue, gross profit, operating income, net income, diluted EPS, assets, liabilities, equity, cash, debt, operating cash flow and capex, each with its `fact_id`. Use it for s...
+As-reported statement figures for one company by fiscal period, from 10-K and 10-Q filings: revenue, gross profit, operating income, net income, diluted EPS, assets, liabilities, equity, cash, debt, operating cash flow and capex, each with `fact_id`. For one figure with its fi...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker symbol, e.g. AAPL, MSFT, BRK.B — or a CIK (SEC identifier), e.g. '0000320193'. |
 | `fiscal_year` | integer | no | — | Fiscal year (YYYY). Omit to return the most recent available years. |
-| `period` | enum | no | one of `annual`, `quarterly`; default `annual` | Filing period granularity. Annual uses 10-K; quarterly uses 10-Q. |
+| `period` | enum | no | one of `annual`, `quarterly`, `ttm`; default `annual` | Filing period granularity. Annual uses 10-K; quarterly uses 10-Q. `ttm` is the twelve months to each period end: the last fiscal year, plus this year to date, less the same months a year before, all as filed (four quarters where one is missing). A figure is null when the company restated the year before (`basis_changed`) or a period is missing; `ttm` in each row says which. EPS is never added up; balances are those of the period end. |
 | `as_of_date` | string | no | — | Point-in-time date (YYYY-MM-DD). Only returns facts with accepted_at on or before this date — eliminates look-ahead bias for backtesting. Omit for the full dataset. |
 | `limit` | integer | no | default `5` | Maximum number of periods to return (1–40). Defaults to 5. |
 | `strict` | boolean | no | default `false` | When true, fail with LIMIT_EXCEEDED (subcode DEPTH_LIMIT_EXCEEDED) if the plan cannot satisfy the requested limit. Default false: return what's available and explain the gap in _meta.truncation. |
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-period provenance envelope + per-metric availability/provenance sidecars. 'compact' (default) returns source_filing + source_url (the SEC Inline-XBRL viewer with every tagged fact highlighted when the filing is iXBRL, else the rendered document, else the filing index) + sec_url/document_url/inline_viewer_url + restated flag, plus lean per-metric availability + fact_id + source_filing. 'full' adds first_filed_at + accepted_at + per-metric source_url + computed inputs[]. 'off' omits all provenance. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | Output shape. 'flat' (default) returns the legacy `metrics` object plus the additive `metrics_availability`/`metrics_provenance`/`metrics_display` sidecars — `metrics_display` holds each figure already rendered for prose ("$402.83B"), and you should quote it verbatim rather than reformatting `metrics` yourself. 'envelope' additionally attaches `metric_envelopes` — one canonical {metric,value,unit,scale,period,availability,provenance,display} object per metric. Both shapes carry the same display strings. |
 | `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score is a PENALTY FROM EVIDENCE — every fact starts at 1.0 and is docked only for something checkable: a failed accounting identity (-0.40), a later filing that revised the number (-0.20), an unaudited filing (-0.05). It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
+| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
 
@@ -331,6 +334,25 @@ Precomputed ratios for one company by period. A bare call returns the 2 most rec
 | `limit` | integer | no | default `2` | Number of distinct period_end dates to return (1–20). Defaults to 2. Within each period, all matching ratio_names are included. |
 
 **Output fields:** `ticker`, `plan`, `note`, `periods_returned`, `data`, `lineage`
+
+### `get_segment_figures`
+
+**Segment, Region, Product and Customer Figures** · min plan `sample` · read-only · paging: none
+
+Figures by segment, region, product or large customer, as filed, with `sg1:` ids. State a share of total only when `share_of_total_allowed`. Names are filing text. Plan: every plan.
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `ticker` | string | no | — | Ticker or CIK. Give this or `cik`. |
+| `cik` | string | no | — | The company's CIK. |
+| `split` | enum | yes | one of `segment`, `region`, `product`, `customer` | Which split: segment, region, product or customer. |
+| `concept` | string | no | — | One figure, e.g. TotalRevenue, OperatingIncome, TotalAssets, CAPEX, or an XBRL tag. Default: all. |
+| `fiscal_year` | integer | no | — | One fiscal year. |
+| `period` | enum | no | one of `FY`, `Q1`, `Q2`, `Q3`, `Q4` | Fiscal period. Default: all. |
+| `as_of_date` | string | no | — | Point in time: only filings accepted on or before this day. |
+| `limit` | integer | no | default `8` | Most periods, newest first (1-40, default 8). |
+
+**Output fields:** `cik`, `ticker`, `company_name`, `split`, `state`, `reason`, `periods`, `truncated`, `tagged_splits`, `available`
 
 ### `get_sec_filing_links`
 
@@ -428,6 +450,24 @@ Find a statement, note, heading or exact phrase inside one SEC filing (8-K and 6
 | `context_chars` | integer | no | default `200` | Characters of text either side of each match in its snippet (0-600). Defaults to 200. |
 
 **Output fields:** `ticker`, `accession_id`, `form_type`, `filing_date`, `query`, `searched`, `total_matches`, `complete`, `kind_counts`, `hits`, `note`, `source_url`, `provenance_note`
+
+### `search_filing_notes`
+
+**Search Filing Notes** · min plan `sample` · read-only · paging: none
+
+Which notes to the statements up to 25 companies' filings have, which changed since the year before, and the call that opens each. No note text: quote from `read_filing_section`. Plan: every plan.
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `tickers` | array | yes | — | 1 to 25 companies: tickers or CIKs (a CIK is the stable identifier). |
+| `topic` | enum | no | one of `accounting_policies`, `new_accounting_standards`, `revenue`, `segments`, `concentrations`, `income_taxes`, `debt`, `leases`, `commitments_contingencies`, `going_concern`, `subsequent_events`, `related_parties`, `acquisitions_disposals`, `goodwill_intangibles`, `restructuring`, `fair_value`, `derivatives`, `stock_compensation`, `pensions`, `equity`, `earnings_per_share`, `inventory`, `cybersecurity` | A subject, matched by the standard tag of the note. |
+| `title_words` | string | no | — | Words that must all appear in the note's title. |
+| `changed_only` | boolean | no | default `false` | Only notes with changed sentences or figures, or with no matching note in the earlier filing. |
+| `fiscal_year` | integer | no | — | The company's fiscal year. |
+| `as_of_date` | string | no | — | Point-in-time cutoff: only filings the SEC had accepted by this date. |
+| `offset` | integer | no | default `0` | Rows to skip; use the previous page's next_offset. |
+
+**Output fields:** `status`, `note`, `as_of_date`, `companies`, `notes`, `total_matches`, `next_offset`
 
 ### `get_capital_allocation_profile`
 
@@ -539,13 +579,13 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | no | — | Stock ticker symbol, e.g. AAPL, MSFT, BRK.B — or a CIK (SEC identifier), e.g. '0000320193'. Required with a bare 64-hex `fact_id` or with `concept`: a fact_id is unique within its company's filings, so pass the company it came from (every result that gives you a fact_id also names the company's CIK). Not needed with a fact reference (`<CIK>-<fact_id>`) or with `derived_id`. |
-| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
-| `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures` | Standard concept to look up the most recently known fact for (see the enum for the full fundamentals + capital-allocation set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
+| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`; a segment figure id `sg1:<CIK>-<64 hex>` (from get_segment_figures) works the same way. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
+| `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures`, `DebtMaturityY1`, `DebtMaturityY2`, `DebtMaturityY3`, `DebtMaturityY4`, `DebtMaturityY5`, `DebtMaturityThereafter`, `OperatingLeasePaymentsDue`, `OperatingLeasePaymentsY1`, `OperatingLeasePaymentsY2`, `OperatingLeasePaymentsY3`, `OperatingLeasePaymentsY4`, `OperatingLeasePaymentsY5`, `OperatingLeasePaymentsThereafter`, `OperatingLeaseImputedInterest`, `OperatingLeaseWADiscountRate`, `OperatingLeaseCashPayments`, `TotalLeaseCost`, `EffectiveTaxRate`, `StatutoryTaxRate`, `CurrentTaxFederal`, `CurrentTaxState`, `CurrentTaxForeign`, `DeferredTaxValuationAllowance`, `DeferredTaxAssetsNOL`, `UnrecognizedTaxBenefits`, `PretaxIncomeDomestic`, `PretaxIncomeForeign`, `IntangibleAmortizationY1`, `IntangibleAmortizationY2`, `IntangibleAmortizationY3`, `IntangibleAmortizationY4`, `IntangibleAmortizationY5`, `IntangibleAmortizationThereafter`, `SBCUnrecognizedCost`, `SBCOptionsOutstanding`, `InventoryRawMaterials`, `InventoryWIP`, `InventoryFinishedGoods`, `PensionPlanAssets`, `PensionPlanFundedStatus`, `DefinedContributionCost`, `RemainingPerformanceObligation`, `WarrantyAccrual`, `RestructuringReserve`, `AllowanceForDoubtfulAccounts`, `ShareRepurchaseAuthorized`, `LineOfCreditMax`, `LitigationSettlementExpense` | Standard concept to look up the most recently known fact for (see the enum for the fundamentals, capital-allocation and note-figure set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
 | `period_end` | string | no | — | [DEPRECATED — pass `as_of_date` instead.] Filing-acceptance cutoff (YYYY-MM-DD) used with `concept`; despite the name it filters on filing accepted_at, not the returned fact's period_end. Kept one release for back-compat. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) used with `concept` — returns the latest fact whose 10-K/10-Q was accepted by SEC on or before this date (true PIT, no lookahead; any calendar date works). Canonical name across the suite; supersedes the legacy `period_end`. |
 | `derived_id` | string | no | — | Citation id of a computed figure (`drv1:...`), exactly as a tool result gave it to you. Re-derived from its input facts; `as_of_date` applies the point-in-time cut to every input. |
 
-**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `error`, `verdict`, `see_instead`
+**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `segment`, `error`, `verdict`, `see_instead`
 
 ### `verify_facts`
 
@@ -651,7 +691,7 @@ Reported EPS and revenue by fiscal period with year-over-year revenue growth, pl
 
 **Filing Review Pack** · min plan `sample` · read-only · paging: none
 
-Everything for a 10-K or 10-Q case in one call, already cited: the filing, this period against the prior comparable one, key ratios, earnings signals, forensic flags, restatements, and the filing's reading order (each stop with its exact `read_filing_section` arguments and a `...
+Start here for a 10-K or 10-Q case, one cited call: the filing, the period against the prior one, ratios, earnings signals, forensic flags, restatements, and the reading order (`read_filing_section` and `find_in_filing` arguments). Tool sections are unchanged output: quote `me...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -660,20 +700,20 @@ Everything for a 10-K or 10-Q case in one call, already cited: the filing, this 
 | `period` | string | no | default `latest` | 'latest', 'FY2024' or 'Q3-2024'. Ignored when `accession` is given. |
 | `as_of_date` | string | no | — | Point-in-time cutoff: every section reads only what the SEC had accepted by this date. A section that cannot honour it is not run and says so. |
 
-**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`, `reading_guide`
+**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`, `reading_guide`, `filing_flags`
 
 ### `get_company_brief_pack`
 
 **Company Brief Pack** · min plan `sample` · read-only · paging: none
 
-The starting bundle for a company case in one call, already cited: latest annual and quarterly fundamentals, SIC peers with their ratios, and valuation metrics. Each section is the underlying tool's output unchanged: quote `metrics_display` exactly. A section above the plan or...
+A company case in one cited call: annual and quarterly fundamentals, SIC peers, valuation metrics. Tool sections are unchanged output: quote `metrics_display` exactly. A refused or failed section says so in `status` and sets `degraded: true`, never empty. `as_of_date` applies ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Company ticker or CIK (SEC identifier), e.g. 'AAPL' or '0000320193'. A CIK is the stable identifier. |
 | `as_of_date` | string | no | — | Point-in-time cutoff: every section reads only what the SEC had accepted by this date. A section that cannot honour it is not run and says so. |
 
-**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `sections`
+**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `sections`, `filing_flags`
 
 ### `list_restatements`
 
@@ -713,7 +753,7 @@ Why a restating filing changed a number: reads that filing and returns the compa
 | `accession` | string | yes | — | The RESTATING filing's accession (the event's `current_accession`). |
 | `disclosure_class` | enum | yes | one of `non_reliance`, `amended`, `undisclosed` | The event's `disclosure_class`. `non_reliance` makes the cause `error` by definition. |
 
-**Output fields:** `state`, `cause`, `cause_quote`, `section`, `filing_url`
+**Output fields:** `state`, `cause`, `cause_quote`, `section`, `filing_url`, `company_notes`, `company_notes_state`
 
 ### `submit_feedback`
 
@@ -985,7 +1025,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Identifier of the report to verify, as returned by create_report / list_my_reports / save_freeform_report. Must be authored by the calling customer. |
 
-**Output fields:** `report_id`, `version`, `figures`, `coverage`, `summary`, `lineage`, `fixes`, `statements`
+**Output fields:** `report_id`, `version`, `figures`, `coverage`, `summary`, `lineage`, `fixes`, `statements`, `quotes`
 
 ### `save_watchlist`
 
@@ -1950,7 +1990,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.62.1); 31 prompts._
+_Generated from the MCP server manifest (v3.63.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -1994,7 +2034,7 @@ _Generated from the MCP server manifest (v3.62.1); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.62.1); 7 resources._
+_Generated from the MCP server manifest (v3.63.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
