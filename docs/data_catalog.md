@@ -1,7 +1,7 @@
 # Valuein Data Catalog
 
-> **Last updated**: 2026-11-21  
-> **Standardized concepts**: 358  
+> **Last updated**: 2026-12-26  
+> **Standardized concepts**: 412  
 > **Historical coverage**: fundamentals from 1993 (EDGAR floor) – present
 
 ---
@@ -33,7 +33,7 @@ The Valuein pipeline normalizes 11,900+ raw SEC EDGAR XBRL tags into a set of ca
 
 **Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
 
-IFRS trade & other current payables.
+Trade payables due within a year (IFRS filers - trade and other current payables).
 
 ### `AccountsPayableAndAccrued`
 
@@ -45,7 +45,7 @@ Combined accounts payable and accrued liabilities.
 
 **Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
 
-IFRS trade & other current receivables.
+Current receivables from customers and others, net of the allowance for credit losses.
 
 ### `AccountsReceivableGross`
 
@@ -53,11 +53,23 @@ IFRS trade & other current receivables.
 
 Trade accounts receivable before the allowance for doubtful accounts.
 
+### `AccruedCompensation`
+
+**Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
+
+Pay, bonuses and benefits owed to employees within a year.
+
 ### `AccruedExpenses`
 
 **Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
 
-Accrued liabilities (salaries, interest, utilities).
+Accrued liabilities due within a year; accrued pay stands in AccruedCompensation where the filer states it apart.
+
+### `AccruedTaxes`
+
+**Unit:** USD  ·  **Category:** tax  ·  **Flow:** no
+
+Taxes owed within a year on one line, of every kind the filer puts there (income, payroll, sales, property).  Income taxes alone are TaxPayable.
 
 ### `AccumulatedAmortization`
 
@@ -101,6 +113,18 @@ Accumulated other comprehensive income/loss balance.
 
 Asset retirement obligation liability (ASC 410) — present value of legally-required asset decommissioning, restoration, or environmental remediation costs.
 
+### `AssetsHeldForSaleCurrent`
+
+**Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
+
+Assets held for sale within a year, single assets or a business to be sold or discontinued.
+
+### `AssetsHeldForSaleNoncurrent`
+
+**Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
+
+Assets of a business held for sale or discontinued that will be sold after a year.
+
 ### `AvailableForSaleSecurities`
 
 **Unit:** USD  ·  **Category:** investments  ·  **Flow:** no
@@ -108,6 +132,12 @@ Asset retirement obligation liability (ASC 410) — present value of legally-req
 Securities classified as available-for-sale (AFS) under ASC 320
 — neither held-to-maturity nor trading.  Carried at fair value
 with unrealized gains/losses in OCI.
+
+### `Buildings`
+
+**Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
+
+Buildings and improvements at cost (gross PP&E class); Compustat FATB.
 
 ### `CapitalizedSoftwareCosts`
 
@@ -162,7 +192,13 @@ Par or stated value per common share.
 
 **Unit:** USD  ·  **Category:** equity  ·  **Flow:** no
 
-IFRS issued share capital — analogous to GAAP CommonStockValue.
+Common stock at par or stated value, as carried in equity (IFRS filers - issued capital).
+
+### `ConstructionInProgress`
+
+**Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
+
+Construction in progress at cost (gross PP&E class, not yet depreciated); Compustat FATC.
 
 ### `ContractAssets`
 
@@ -181,13 +217,13 @@ Notes payable convertible into equity.
 
 **Unit:** USD  ·  **Category:** expenses  ·  **Flow:** no
 
-IFRS current assets.
+Total assets expected to be turned into cash or used within a year or one operating cycle.
 
 ### `CurrentLiabilities`
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-IFRS current liabilities.
+Total obligations due within a year or one operating cycle.
 
 ### `CurrentPortionLTD`
 
@@ -234,12 +270,24 @@ Long-term deferred revenue / contract liabilities.
 
 Total contract liability / deferred revenue (current + noncurrent, ASC 606). Articulates: DeferredRevenueCurrent + DeferredRevenueNoncurrent.
 
+### `DeferredTaxAssetsAfterAllowance`
+
+**Unit:** USD  ·  **Category:** deferred  ·  **Flow:** no
+
+Total deferred tax assets of the tax note after the valuation allowance and before the deferred tax liabilities are set off.  The balance-sheet line is DeferredTaxAssetsNet.
+
+### `DeferredTaxAssetsCurrent`
+
+**Unit:** USD  ·  **Category:** tax  ·  **Flow:** no
+
+Deferred tax assets shown under current assets (before ASU 2015-17).
+
 ### `DeferredTaxAssetsGross`
 
 **Unit:** USD  ·  **Category:** deferred  ·  **Flow:** no
 
-Total deferred tax assets before valuation allowance.  Pair with
-DeferredTaxValuationAllowance to get DeferredTaxAssetsNet.
+Total deferred tax assets before valuation allowance.  Less
+DeferredTaxValuationAllowance it is DeferredTaxAssetsAfterAllowance.
 
 ### `DeferredTaxAssetsLiabNet`
 
@@ -253,7 +301,7 @@ current vs. noncurrent split aliases are folded in here.
 
 **Unit:** USD  ·  **Category:** tax  ·  **Flow:** no
 
-Net deferred tax assets.
+Net deferred tax assets (the long-term line of a classified balance sheet; the current one is DeferredTaxAssetsCurrent).
 
 ### `DeferredTaxAssetsNOL`
 
@@ -272,13 +320,20 @@ Deferred tax assets from sources not separately disclosed.
 **Unit:** USD  ·  **Category:** deferred  ·  **Flow:** no
 
 Total deferred tax liabilities (gross), before netting against
-deferred tax assets.  Net version is DeferredTaxLiabNoncurrent.
+deferred tax assets.  After netting: DeferredTaxLiabilitiesNet, and
+on the balance sheet DeferredTaxLiabNoncurrent.
 
 ### `DeferredTaxLiabilitiesCurrent`
 
 **Category:** curated  ·  **Flow:** no
 
 Deferred tax liabilities due within one year.
+
+### `DeferredTaxLiabilitiesNet`
+
+**Unit:** USD  ·  **Category:** deferred  ·  **Flow:** no
+
+Deferred tax liabilities after the deferred tax assets are set off, as a filing states them under the element of its total.  DeferredTaxLiabNoncurrent is the balance sheet's own line, DeferredTaxAssetsLiabNet the same position with the assets positive.
 
 ### `DeferredTaxLiabilitiesOther`
 
@@ -322,13 +377,13 @@ Noninterest-bearing customer deposits — component of Deposits.
 
 **Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
 
-Fair value of derivative instruments held as assets.
+Derivative assets as presented on the balance sheet, after netting (the gross fair value where the filing states no net amount).
 
 ### `DerivativeLiabilities`
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-Fair value of derivative instruments held as liabilities.
+Derivative liabilities as presented on the balance sheet, after netting (the gross fair value where the filing states no net amount).
 
 ### `DueToRelatedParties`
 
@@ -360,6 +415,24 @@ Overnight loans of excess reserves to other banks.
 
 Wholesale funding from FHLB system.
 
+### `FinanceLeaseLiabCurrent`
+
+**Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
+
+Finance (capital) lease liability due within one year; Compustat DCLO family. Twin of OperatingLeaseLiabCurrent.
+
+### `FinanceLeaseLiabNoncurrent`
+
+**Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
+
+Finance (capital) lease liability due after one year; Compustat DCLO family. Twin of OperatingLeaseLiabNoncurrent.
+
+### `FinanceLeaseLiabTotal`
+
+**Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
+
+Total finance (capital) lease liability; Compustat DCLO (capitalized lease obligations). Twin of OperatingLeaseLiabTotal.
+
 ### `FiniteLivedIntangibles`
 
 **Unit:** USD  ·  **Category:** intangibles  ·  **Flow:** no
@@ -370,13 +443,25 @@ Net finite-lived (amortizing) intangible assets — ASC 350 component of Intangi
 
 **Unit:** USD  ·  **Category:** intangibles  ·  **Flow:** no
 
-IFRS goodwill.
+Goodwill from acquisitions, net of impairment.
+
+### `GoodwillAndIntangibles`
+
+**Unit:** USD  ·  **Category:** intangibles  ·  **Flow:** no
+
+Total intangible assets including goodwill, as filed on one line; Compustat INTAN.
 
 ### `GoodwillGross`
 
 **Category:** curated  ·  **Flow:** no
 
 Goodwill before accumulated impairment.
+
+### `HeldToMaturitySecurities`
+
+**Unit:** USD  ·  **Category:** investments  ·  **Flow:** no
+
+Held-to-maturity debt securities at amortized cost (banks, insurers); sibling of AvailableForSaleSecurities.
 
 ### `IndefiniteLivedIntangibles`
 
@@ -412,7 +497,7 @@ Accrued interest receivable.
 
 **Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
 
-IFRS inventories.
+Inventories held for sale or production, net of write-downs and reserves.
 
 ### `InventoryFinishedGoods`
 
@@ -438,11 +523,35 @@ Contra-asset reserve reducing inventory to net realisable value.
 
 Work-in-process inventory (partially completed).
 
+### `Investments`
+
+**Unit:** USD  ·  **Category:** investments  ·  **Flow:** no
+
+The investments line of the balance sheet; for an insurer or an asset manager the total of its portfolio.
+
 ### `Land`
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
 Land carried at cost (non-depreciating PP&E component).
+
+### `LeaseholdImprovements`
+
+**Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
+
+Leasehold improvements at cost (gross PP&E class); Compustat FATL.
+
+### `LiabilitiesHeldForSaleCurrent`
+
+**Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
+
+Liabilities of a business held for sale or discontinued, due within a year.
+
+### `LiabilitiesHeldForSaleNoncurrent`
+
+**Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
+
+Liabilities of a business held for sale or discontinued, due after a year.
 
 ### `LoanLossAllowance`
 
@@ -461,8 +570,20 @@ Loans payable due within one year.
 
 **Unit:** USD  ·  **Category:** banking  ·  **Flow:** no
 
-Gross loans and leases held for investment, before allowance for
-credit losses. Largest asset on most bank balance sheets.
+Loans and leases held for investment, net of the allowance for credit
+losses. Largest asset on most bank balance sheets.
+
+### `LoansReceivableCurrent`
+
+**Unit:** USD  ·  **Category:** receivables  ·  **Flow:** no
+
+Loans, notes and finance receivables due within a year, net of allowance.
+
+### `LoansReceivableNoncurrent`
+
+**Unit:** USD  ·  **Category:** receivables  ·  **Flow:** no
+
+Loans, notes and finance receivables due after a year, net of allowance.
 
 ### `LongTermDebt`
 
@@ -484,6 +605,12 @@ Long-term debt INCLUDING current maturities (the us-gaap:LongTermDebt total). Ar
 **Unit:** USD  ·  **Category:** investments  ·  **Flow:** no
 
 Non-current investment securities.
+
+### `MachineryAndEquipment`
+
+**Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
+
+Machinery and equipment at cost (gross PP&E class); Compustat FATE.
 
 ### `NoncontrollingInterest`
 
@@ -521,19 +648,25 @@ Notes receivable, net of allowance.
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
-IFRS current lease liability (IFRS 16).
+Operating lease liability due within a year (IFRS filers - the current lease liability, which IFRS does not split by lease type).
 
 ### `OperatingLeaseLiabNoncurrent`
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
-IFRS non-current lease liability (IFRS 16).
+Operating lease liability due after a year (IFRS filers - the noncurrent lease liability, which IFRS does not split by lease type).
 
 ### `OperatingLeaseLiabTotal`
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
 Total operating lease liability.
+
+### `OtherAccruedExpenses`
+
+**Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
+
+Accrued liabilities due within a year that the filer states as "other", beside its named ones; a part of AccruedExpenses, never the whole.
 
 ### `OtherAssets`
 
@@ -630,7 +763,7 @@ PP&E at historical cost before accumulated depreciation.
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
-IFRS net PP&E.
+Property, plant and equipment, net of accumulated depreciation and impairment.
 
 ### `PreferredEquity`
 
@@ -680,6 +813,12 @@ Advance payments for future expenses.
 
 Pension / OPEB projected benefit obligation.
 
+### `RealEstateAccumulatedDepreciation`
+
+**Unit:** USD  ·  **Category:** reit  ·  **Flow:** no
+
+Accumulated depreciation of real estate investment property.
+
 ### `RealEstateInvestments`
 
 **Unit:** USD  ·  **Category:** reit  ·  **Flow:** no
@@ -691,6 +830,18 @@ Net real estate investment property (the REIT PP&E analog).
 **Unit:** USD  ·  **Category:** reit  ·  **Flow:** no
 
 Real estate investment property at cost, before accumulated depreciation.
+
+### `RegulatoryAssetsNoncurrent`
+
+**Unit:** USD  ·  **Category:** utility  ·  **Flow:** no
+
+Costs a regulated utility will recover from customers after a year.
+
+### `RegulatoryLiabilitiesNoncurrent`
+
+**Unit:** USD  ·  **Category:** utility  ·  **Flow:** no
+
+Amounts a regulated utility will return to customers after a year.
 
 ### `ReinsuranceRecoverable`
 
@@ -717,7 +868,7 @@ feeds the income statement RestructuringCharges line.
 
 **Unit:** USD  ·  **Category:** equity  ·  **Flow:** no
 
-IFRS retained earnings.
+Retained earnings, or the accumulated deficit when negative.
 
 ### `RightOfUseAssetFinance`
 
@@ -743,7 +894,7 @@ but on-balance-sheet under GAAP/IFRS.
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-IFRS short-term borrowings.
+Short-term borrowings, such as commercial paper and bank loans due within a year. Leaves out the current portion of long-term debt.
 
 ### `ShortTermInvestments`
 
@@ -755,7 +906,13 @@ Marketable securities and short-term investment holdings.
 
 **Unit:** USD  ·  **Category:** tax  ·  **Flow:** no
 
-Current income taxes owed to tax authorities.
+Current income taxes owed to tax authorities.  Taxes of every kind on one line are AccruedTaxes.
+
+### `TaxReceivable`
+
+**Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
+
+Income taxes receivable (refunds due from tax authorities); Compustat TXR. Twin of TaxPayable.
 
 ### `TemporaryEquity`
 
@@ -785,7 +942,7 @@ Redeemable (mandatory) preferred stock presented as temporary equity.
 
 **Unit:** USD  ·  **Category:** balance_sheet_other  ·  **Flow:** no
 
-IFRS total assets.
+Total assets.
 
 ### `TotalCurrentLiabilities`
 
@@ -797,7 +954,7 @@ Total current liabilities.
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-The filer's own debt total including current maturities (DebtAndCapitalLeaseObligations may exclude short-term borrowings, e.g. ABBV FY2025).
+All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. The filer's own total where it is not below its printed debt lines, else their sum (bridge:TotalDebt names them).
 
 ### `TotalEquity`
 
@@ -809,7 +966,7 @@ Permanent equity including non-controlling interest (whole-company book value). 
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-IFRS total liabilities.  IFRS 16 may inflate vs GAAP ASC 842.
+Total liabilities, current and noncurrent, without temporary equity and noncontrolling interests.
 
 ### `TotalLiabilitiesAndEquity`
 
@@ -915,6 +1072,12 @@ Cash proceeds from issuing common stock — IPO, follow-on offering,
 private placement.  Distinct from EquityIssuance (broader,
 includes non-cash issuances).
 
+### `ContributionsFromNCI`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Cash received from noncontrolling owners of subsidiaries.
+
 ### `ConvertibleDebtRepayment`
 
 **Category:** curated  ·  **Flow:** yes
@@ -925,7 +1088,7 @@ Cash used to repay convertible debt.
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** yes
 
-IFRS debt issuance cash inflow.
+Cash received from borrowing (financing activities).
 
 ### `DebtIssuanceCosts`
 
@@ -937,7 +1100,7 @@ Fees and costs paid for issuing debt.
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** yes
 
-IFRS debt repayment cash outflow.
+Cash paid to repay borrowings (financing activities).
 
 ### `DeferredRevenueChange`
 
@@ -989,17 +1152,29 @@ Cash from issuing common shares (IPO, secondary, option exercises).
 
 Tax benefit realised on SBC in excess of grant-date expense.
 
+### `FinanceLeaseRepayment`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Principal repaid on finance (capital) lease obligations, a financing outflow (positive = paid). The ASC 842 tag ranks before the ASC 840 one.
+
 ### `FinancingCashFlow`
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-IFRS financing cash flows.
+Net cash provided by or used in financing activities.
 
 ### `FinancingCashFlowContinuing`
 
 **Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
 
 Financing cash flow from CONTINUING operations only.
+
+### `FinancingCashFlowDiscontinued`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Financing cash flow of discontinued operations; with FinancingCashFlowContinuing it sums to FinancingCashFlow.
 
 ### `FXEffectOnCash`
 
@@ -1043,13 +1218,19 @@ Working capital: inventory change.
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-IFRS investing cash flows.
+Net cash provided by or used in investing activities.
 
 ### `InvestingCashFlowContinuing`
 
 **Unit:** USD  ·  **Category:** cash_flow_investing  ·  **Flow:** yes
 
 Investing cash flow from CONTINUING operations only.
+
+### `InvestingCashFlowDiscontinued`
+
+**Unit:** USD  ·  **Category:** cash_flow_investing  ·  **Flow:** yes
+
+Investing cash flow of discontinued operations; with InvestingCashFlowContinuing it sums to InvestingCashFlow.
 
 ### `InvestmentsPurchase`
 
@@ -1069,23 +1250,51 @@ Proceeds from selling/maturing investment securities.
 
 Dividends/distributions paid to non-controlling interest holders.
 
+### `NetCashFlowDiscontinued`
+
+**Unit:** USD  ·  **Category:** cash_flow_other  ·  **Flow:** yes
+
+The single cash-flow line for discontinued operations, or for cash moved to held-for-sale businesses, that a filer
+prints OUTSIDE its operating, investing and financing sections.  It is a term of NetChangeInCash beside the three
+section totals and FXEffectOnCash.  Discontinued lines INSIDE a section are OperatingCashFlowDiscontinued and its
+siblings.  Read only from the printed statement, where it closes the equation; no raw tag maps here, because
+us-gaap:NetCashProvidedByUsedInDiscontinuedOperations is also used for a memo total of in-section lines.
+
+### `NetCashFlowOther`
+
+**Unit:** USD  ·  **Category:** cash_flow_other  ·  **Flow:** yes
+
+The cash-flow line a filer prints OUTSIDE its operating, investing and financing sections that says the change in cash
+came from consolidating or deconsolidating funds, variable interest entities or subsidiaries, from cash acquired or
+divested with a business, from a reclassification to or from restricted or segregated cash, from restating cash for
+inflation (IAS 29, hyperinflationary economies), from the adjustment that conforms a pooled company's fiscal year to
+the filer's, or from a predecessor's net cash for a stub month the combined statement adds.  A term of
+NetChangeInCash beside the three section totals, FXEffectOnCash and NetCashFlowDiscontinued.  Read only from the
+printed statement, where the line closes the equation; no raw tag maps here.
+
 ### `NetChangeInCash`
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-IFRS net change in cash for the period.
+Net change in cash over the period, on the cash basis the filer's cash flow statement uses.
 
 ### `OperatingCashFlow`
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-IFRS operating cash flows.
+Net cash provided by or used in operating activities.
 
 ### `OperatingCashFlowContinuing`
 
 **Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
 
 Operating cash flow from CONTINUING operations only — differs from OperatingCashFlow for filers with discontinued operations.
+
+### `OperatingCashFlowDiscontinued`
+
+**Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
+
+Operating cash flow of discontinued operations; with OperatingCashFlowContinuing it sums to OperatingCashFlow.
 
 ### `OtherCurrentAssetsChange`
 
@@ -1099,11 +1308,23 @@ Working-capital change in other current assets.
 
 Working-capital change in other current liabilities.
 
+### `OtherFinancingCashFlow`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Residual financing cash-flow line the filer labels other (positive = inflow); Compustat FIAO.
+
+### `OtherInvestingPayments`
+
+**Unit:** USD  ·  **Category:** cash_flow_investing  ·  **Flow:** yes
+
+Residual investing cash-flow line the filer labels other, as filed (positive = net cash PAID); Compustat IVACO with the opposite sign.
+
 ### `OtherNonCashCharges`
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-Other non-cash adjustments to net income.
+Other non-cash items in net income. The tag is an income (credit), so a charge added back is negative.
 
 ### `OtherNoncurrentAssetsChange`
 
@@ -1122,6 +1343,12 @@ Change in other noncurrent liabilities (cash-flow adjustment line).
 **Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
 
 Working-capital change in other operating assets (cash-flow adjustment line).
+
+### `OtherOperatingCashFlow`
+
+**Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
+
+Residual operating cash-flow line the filer labels other (positive = inflow); Compustat FOPO.
 
 ### `OtherOperatingLiabilitiesChange`
 
@@ -1165,6 +1392,12 @@ Tax withholding payments related to equity award settlement.
 
 Cash spent repurchasing company shares.
 
+### `ShortTermDebtChange`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Net change in short-term borrowings (maturities of three months or less, positive = net borrowing); Compustat DLCCH.
+
 ### `ShortTermDebtIssuance`
 
 **Category:** curated  ·  **Flow:** yes
@@ -1175,7 +1408,7 @@ Cash proceeds from issuing short-term debt.
 
 **Unit:** USD  ·  **Category:** stock_compensation  ·  **Flow:** yes
 
-IFRS share-based payment adjustment in the operating cash-flow reconciliation.
+Stock-based compensation added back in the cash flow statement, or the expense stated in the notes where the statement has no such line.
 
 ### `StockOptionExercise`
 
@@ -1183,6 +1416,12 @@ IFRS share-based payment adjustment in the operating cash-flow reconciliation.
 
 Cash received from employees exercising stock options.  Separate
 from non-cash equity issuance disclosures.
+
+### `StockPlanProceeds`
+
+**Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
+
+Cash received for shares issued under employee stock plans, option exercises included.
 
 ### `TaxesPaidCash`
 
@@ -1194,7 +1433,13 @@ Cash income taxes paid (supplemental disclosure).
 
 **Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
 
-Working-capital change in accrued income taxes payable.
+Working-capital change in income taxes payable (net of taxes receivable where the filer nets them).
+
+### `UndistributedEquityIncome`
+
+**Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
+
+Income of affiliates net of the dividends received from them (the cash-flow adjustment); positive when income exceeds dividends.
 
 ## supplemental
 
@@ -1204,6 +1449,12 @@ Working-capital change in accrued income taxes payable.
 
 AFFO = FFO − recurring CapEx − straight-line rent adjustments.
 Closer to free-cash-flow-per-share than FFO.
+
+### `CapitalizedInterest`
+
+**Unit:** USD  ·  **Category:** interest  ·  **Flow:** yes
+
+Interest capitalized into the cost of assets during the period (not in interest expense); Compustat INTC.
 
 ### `CombinedRatio`
 
@@ -1264,7 +1515,7 @@ Long-term debt principal repayments due in year 5.
 
 **Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
 
-Cash dividends DECLARED in the period (the retained-earnings charge). Differs from Dividends (cash PAID, financing cash flow) by dividends-payable timing.
+Cash dividends DECLARED in the period on the common shares, or on all shares where the filer states one amount (the retained-earnings charge); preferred dividends stated apart are PreferredDividendsDeclared. Differs from Dividends (cash PAID, financing cash flow) by dividends-payable timing.
 
 ### `FundsFromOperations`
 
@@ -1359,11 +1610,17 @@ operational metric.
 
 Total full-time equivalent employees.
 
+### `NumberOfOperatingSegments`
+
+**Category:** segment  ·  **Flow:** no
+
+Number of operating segments, before similar ones are combined into reportable segments.
+
 ### `NumberOfSegments`
 
 **Category:** segment  ·  **Flow:** no
 
-Number of reportable operating segments.
+Number of reportable segments, the segments the company discloses separately.
 
 ### `OccupancyRate`
 
@@ -1437,6 +1694,18 @@ Operating lease payments due in year 5.
 
 Weighted average discount rate for operating leases.
 
+### `PensionPlanAssets`
+
+**Unit:** USD  ·  **Category:** pension  ·  **Flow:** no
+
+Fair value of defined-benefit plan assets; with ProjectedBenefitObligation it gives the funded status.
+
+### `PreferredDividendsDeclared`
+
+**Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
+
+Preferred dividends DECLARED in the period (the equity-statement charge), cash or in kind.
+
 ### `ProvedGasReserves`
 
 **Unit:** mcf  ·  **Category:** energy  ·  **Flow:** no
@@ -1450,6 +1719,12 @@ Estimated economically recoverable natural gas reserves.
 Estimated quantities of oil that can be economically recovered
 under current conditions. Reserve life (reserves / annual
 production) is a core upstream operator metric.
+
+### `PublicFloat`
+
+**Unit:** USD  ·  **Category:** equity  ·  **Flow:** no
+
+Aggregate market value of common equity held by non-affiliates as the filer states it on the cover page (dei:EntityPublicFloat), at the last business day of its second fiscal quarter. Filed by the company, not derived from a price.
 
 ### `RemainingPerformanceObligation`
 
@@ -1677,7 +1952,7 @@ reveals development-stage focus.
 
 **Unit:** USD  ·  **Category:** revenue  ·  **Flow:** yes
 
-IFRS cost of sales — equivalent to GAAP CostOfRevenue.
+Cost of the goods and services sold in the period.
 
 ### `CurrentIncomeTaxExpense`
 
@@ -1730,7 +2005,7 @@ extracted. Energy/mining specific cousin of depreciation.
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** yes
 
-IFRS D&A expense.
+Depreciation, depletion and amortization expense of the period (the total, never one part).
 
 ### `DiscontinuedOpsIncome`
 
@@ -1748,7 +2023,7 @@ Income from discontinued operations, net of tax, including the NCI portion (the 
 
 **Unit:** USD/share  ·  **Category:** per_share  ·  **Flow:** yes
 
-IFRS dividends per ordinary share.
+Dividend per common share, declared or paid as the filer states it.
 
 ### `EffectiveTaxRate`
 
@@ -1760,7 +2035,7 @@ Effective income tax rate.
 
 **Unit:** USD/share  ·  **Category:** per_share  ·  **Flow:** yes
 
-Basic earnings per share (US-GAAP + IFRS).
+Basic earnings per share.
 
 ### `EPSBasicAndDiluted`
 
@@ -1784,13 +2059,19 @@ Diluted EPS from continuing operations.
 
 **Unit:** USD/share  ·  **Category:** per_share  ·  **Flow:** yes
 
-Diluted earnings per share — most conservative, standard for valuation (US-GAAP + IFRS).
+Diluted earnings per share, counting options, awards and convertibles that would lower it.
 
-### `EPSDiscontinuedOps`
+### `EPSDiscontinuedOpsBasic`
 
 **Unit:** USD/share  ·  **Category:** per_share  ·  **Flow:** yes
 
-EPS from discontinued operations.
+Basic EPS from discontinued operations.
+
+### `EPSDiscontinuedOpsDiluted`
+
+**Unit:** USD/share  ·  **Category:** per_share  ·  **Flow:** yes
+
+Diluted EPS from discontinued operations.
 
 ### `EquityMethodIncome`
 
@@ -1846,7 +2127,7 @@ G&A — corporate overhead, management, office costs.
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-IFRS gross profit — revenue minus cost of sales.
+Revenue less the cost of revenue.
 
 ### `ImpairmentCharges`
 
@@ -1870,7 +2151,7 @@ Income from continuing operations including the portion attributable to noncontr
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-IFRS income tax expense.
+Income tax expense or benefit on continuing operations, current plus deferred.
 
 ### `InProcessRD`
 
@@ -1892,6 +2173,12 @@ Commission income for insurance agencies and brokerages.
 Premiums earned during the period. The core revenue line for any
 insurance carrier; net of premiums ceded to reinsurers.
 
+### `IntangibleAmortization`
+
+**Unit:** USD  ·  **Category:** expenses  ·  **Flow:** yes
+
+Amortization of intangible assets for the period.
+
 ### `InterestExpense`
 
 **Unit:** USD  ·  **Category:** non_operating  ·  **Flow:** yes
@@ -1908,7 +2195,7 @@ Interest paid on deposits, borrowings, FHLB advances. Bank-specific.
 
 **Unit:** USD  ·  **Category:** non_operating  ·  **Flow:** yes
 
-Net interest expense (interest expense minus interest income).
+Interest income and expense in one net line. The tag is an income (credit), so a net expense is negative.
 
 ### `InterestIncome`
 
@@ -1922,11 +2209,23 @@ Interest and dividend income from investments.
 
 Interest earned on loans and investment securities. Bank-specific.
 
+### `InterestIncomeLoans`
+
+**Unit:** USD  ·  **Category:** banking  ·  **Flow:** yes
+
+Interest and fees earned on loans and leases, the largest part of a bank's interest income (InterestIncomeBank is the whole).
+
 ### `LaborExpense`
 
 **Unit:** USD  ·  **Category:** expenses  ·  **Flow:** yes
 
-IFRS wages & salaries — maps to LaborExpense bucket.
+Wages, salaries and related employee costs stated as one line.
+
+### `LegalFees`
+
+**Unit:** USD  ·  **Category:** expenses  ·  **Flow:** yes
+
+Costs of lawyers, litigation, arbitration and settlements the filer states apart; a part of ProfessionalFees where it states both.
 
 ### `LitigationSettlementExpense`
 
@@ -1957,13 +2256,13 @@ Consolidated net income including non-controlling interest — institutional tot
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-IFRS profit/loss attributable to non-controlling interests.
+Net income or loss attributable to noncontrolling interests.
 
 ### `NetIncomeToCommon`
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-IFRS profit/loss attributable to parent-company owners.
+Net income available to common shareholders, after preferred dividends (IFRS filers - profit attributable to the owners of the parent).
 
 ### `NetIncomeToCommonDiluted`
 
@@ -1984,6 +2283,12 @@ profit — the core of bank profitability.
 **Unit:** USD  ·  **Category:** banking  ·  **Flow:** yes
 
 Net interest income AFTER provision for credit losses — the post-provision bank P&L subtotal. Pre-provision NII lives in NetInterestIncome.
+
+### `NetInvestmentIncome`
+
+**Unit:** USD  ·  **Category:** insurance  ·  **Flow:** yes
+
+Income from investments after investment expense, before realized gains; a revenue line of insurers.
 
 ### `NetPeriodicBenefitCost`
 
@@ -2016,7 +2321,7 @@ Total operating expenses (SGA + R&D + D&A + other operating).
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-IFRS operating profit.  Not mandated; not all IFRS filers report this.
+Income from operations, before interest, other nonoperating items and income taxes.
 
 ### `OtherIncome`
 
@@ -2025,6 +2330,12 @@ IFRS operating profit.  Not mandated; not all IFRS filers report this.
 Single ``Other Income'' line — issuer-disclosed bucket for
 non-operating income items not otherwise classified.  Use
 OtherNonOperating for the netted version.
+
+### `OtherInterestIncome`
+
+**Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
+
+Interest a filer states as "other", beside its main interest lines (a bank's other earning assets, sundry interest); a part of the interest income, never the whole.
 
 ### `OtherNonOperating`
 
@@ -2050,6 +2361,18 @@ Revenue not classified in primary categories.
 
 Cost of writing new policies (commissions, underwriting). May be
 capitalized as Deferred Acquisition Costs and amortized.
+
+### `PreferredDividends`
+
+**Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
+
+Preferred dividends deducted from net income to reach income available to common shareholders; Compustat DVP.
+
+### `PreferredDividendsAndAdjustments`
+
+**Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
+
+The whole bridge from net income to income available to common shareholders - preferred dividends plus deemed dividends, redemption premiums and accretion.
 
 ### `PretaxIncome`
 
@@ -2079,7 +2402,7 @@ Revenue from sale of goods/products (pre-ASC-606 SalesRevenueGoodsNet line). Com
 
 **Unit:** USD  ·  **Category:** expenses  ·  **Flow:** yes
 
-Legal, audit, consulting, and professional service costs.
+Legal, audit, consulting, and professional service costs.  Legal costs alone are LegalFees.
 
 ### `ProvisionForLoanLosses`
 
@@ -2169,7 +2492,7 @@ reachable through the cost-of-revenue product/service split.
 
 **Unit:** USD  ·  **Category:** expenses  ·  **Flow:** yes
 
-Total costs and expenses before non-operating items.
+Total costs and expenses as the income statement prints them, before non-operating items. An insurer's total of benefits, losses and expenses holds all of its costs, interest included.
 
 ### `TotalLeaseCost`
 
@@ -2181,7 +2504,7 @@ Total ASC 842 lease cost: operating lease cost + finance-lease amortization and 
 
 **Unit:** USD  ·  **Category:** revenue  ·  **Flow:** yes
 
-IFRS top-line revenue.  IFRS 15 / ASC 606 converged.
+Total revenue as the filing's income statement prints it, the last total above the first cost line, or the only revenue line of a statement that prints no total. Where the statement deducts excise tax, allowances or a provision for bad debts and prints a net revenue line above the costs, that net line is the revenue. Never a segment, a product line or a figure of a note.
 
 ### `TradingRevenue`
 
@@ -2209,6 +2532,12 @@ Weighted average diluted shares outstanding.
 
 ## comprehensive_income
 
+### `AociOtherChange`
+
+**Unit:** USD  ·  **Category:** comprehensive_income  ·  **Flow:** yes
+
+A change of the accumulated-OCI balance in the year that is not other comprehensive income, read from the row the equity statement prints in the accumulated-OCI column (the cumulative effect of a new accounting standard, the purchase of a noncontrolling interest). A term of the AOCI roll-forward and of the comprehensive-income walk, stored at its filed value; never a difference computed to close a check.
+
 ### `ComprehensiveIncome`
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
@@ -2227,11 +2556,17 @@ CONSOLIDATED comprehensive income including non-controlling interest. Pairs with
 
 Comprehensive income attributable to non-controlling interests.
 
+### `InvesteeComprehensiveIncome`
+
+**Unit:** USD  ·  **Category:** comprehensive_income  ·  **Flow:** yes
+
+The company's share of an equity-method investee's comprehensive income, a line some filers print between the total OCI and their comprehensive income. A term of the parent's comprehensive-income walk at its printed value; written only where the statement prints it.
+
 ### `OCICashFlowHedges`
 
 **Unit:** USD  ·  **Category:** liquidity  ·  **Flow:** yes
 
-OCI — effective portion of cash flow hedge gains/losses.
+OCI — cash flow hedge gains/losses of the period after reclassification and tax.
 
 ### `OCIForeignCurrency`
 
@@ -2243,7 +2578,7 @@ OCI — foreign currency translation adjustments.
 
 **Unit:** USD  ·  **Category:** pension  ·  **Flow:** yes
 
-OCI — pension and postretirement benefit plan adjustments.
+OCI — pension and postretirement benefit plan adjustments. The tags are debits, so a loss is positive.
 
 ### `OCISecurities`
 
@@ -2279,17 +2614,17 @@ Amounts reclassified out of AOCI into net income this period.
 
 ## Financial Ratios
 
-The pipeline also derives **165 financial ratios** per company into the `ratio` table (exported as `ratio.parquet`), spanning profitability, per-share, liquidity, efficiency, leverage, forensic, growth/CAGR, and sector-percentile ranks.
+The pipeline also derives **169 financial ratios** per company into the `ratio` table (exported as `ratio.parquet`), spanning profitability, per-share, liquidity, efficiency, leverage, forensic, growth/CAGR, and sector-percentile ranks.
 
 ### Annual (FY) vs Trailing-Twelve-Month (TTM)
 
-The `ratio` table holds BOTH annual (`fiscal_period = 'FY'`, `is_ttm = false`) and trailing-twelve-month (`fiscal_period = 'TTM'`, `is_ttm = true`) rows per company. TTM is the sum/normalization of the latest four reported quarters, dated at the entity's most recent quarter close, so it is the most-current read; FY rows are dated at fiscal-year close. TTM rows exist ONLY for the profitability, per_share, liquidity, efficiency, and leverage categories — forensic, growth (CAGR), and sector-percentile ranks are annual-only. Always filter on a single period (e.g. `WHERE is_ttm = FALSE`, or `WHERE fiscal_period = 'FY'`); a raw `read_table('ratio')` query that does NOT filter `is_ttm` / `fiscal_period` returns FY + TTM rows for the same metric and DOUBLE-COUNTS companies in a screen. The SDK SQL templates already filter by a single fiscal_period, so they are safe — this warning is for raw DuckDB queries.
+The `ratio` table holds BOTH annual (`fiscal_period = 'FY'`, `is_ttm = false`) and trailing-twelve-month (`fiscal_period = 'TTM'`, `is_ttm = true`) rows per company. TTM is the sum/normalization of the latest four reported quarters, dated at the entity's most recent quarter close, so it is the most-current read; FY rows are dated at fiscal-year close. TTM rows exist ONLY for the profitability, per_share, liquidity, efficiency, leverage, and valuation categories, for `altman_z_prime`, `altman_z_double_prime` and `sloan_accruals`, and for the sector-percentile ranks of those ratios; everything else is annual-only. A ratio over an average balance uses the average of the opening and closing balance on annual rows, and the closing balance on trailing rows and in a company's first year. Money and per-share ratios are in the currency the company reports in (`ratio.currency`). Always filter on a single period (e.g. `WHERE is_ttm = FALSE`, or `WHERE fiscal_period = 'FY'`); a raw `read_table('ratio')` query that does NOT filter `is_ttm` / `fiscal_period` returns FY + TTM rows for the same metric and DOUBLE-COUNTS companies in a screen. The SDK SQL templates already filter by a single fiscal_period, so they are safe — this warning is for raw DuckDB queries.
 
-Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`, `period_end`, `fiscal_year`, `fiscal_period` (`'FY'` | `'TTM'`), `is_ttm` (bool), `confidence_score`, `accepted_at`, `computed_at`, `ingested_at`. Of the 165 ratios, 78 are materialized for both FY and TTM; the remaining 87 are annual-only. `ratio` is append-on-restatement: `accepted_at` is the PIT vintage (max(accepted_at) of the input facts). Filter `accepted_at <= as_of` then take the latest vintage to avoid look-ahead bias, mirroring `fact.accepted_at`; NULL for cross-sectional `*_sector_pctile` rank rows.
+Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`, `period_end`, `fiscal_year`, `fiscal_period` (`'FY'` | `'TTM'`), `is_ttm` (bool), `confidence_score`, `accepted_at`, `computed_at`, `ingested_at`. Of the 169 ratios, 103 are materialized for both FY and TTM; the remaining 66 are annual-only. `ratio` is append-on-restatement: `accepted_at` is the PIT vintage (max(accepted_at) of the input facts). Filter `accepted_at <= as_of` then take the latest vintage to avoid look-ahead bias, mirroring `fact.accepted_at`; a `*_sector_pctile` rank row carries the time of the ratio it ranks.
 
 ### Profitability
 
-*33 ratios · TTM available*
+*35 ratios · TTM available*
 
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
@@ -2298,26 +2633,28 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 | `net_margin` | ratio | yes | Net income divided by revenue. |
 | `pretax_income_margin` | ratio | yes | Pre-tax income divided by revenue. |
 | `cost_of_revenue_margin` | ratio | yes | Cost of revenue divided by revenue. |
-| `opex_margin` | ratio | yes | Operating expenses divided by revenue. |
+| `opex_margin` | ratio | yes | Operating expenses as the income statement totals them, divided by revenue. A company that states no cost of sales, such as a utility or an online travel agency, has all its operating costs in that total. |
 | `da_margin` | ratio | yes | Depreciation & amortization divided by revenue. |
 | `interest_expense_margin` | ratio | yes | Interest expense divided by revenue. |
 | `net_interest_income_to_revenue` | ratio | yes | Net interest income divided by revenue. |
 | `net_interest_margin` | ratio | yes | Bank years only: net interest income divided by average total assets (the spread). |
 | `sga_margin` | ratio | yes | Selling, general & administrative expense divided by revenue. |
-| `total_expense_margin` | ratio | yes | Total expenses divided by revenue. |
+| `total_expense_margin` | ratio | yes | All costs and expenses as the income statement totals them, cost of sales included, divided by revenue; revenue less operating income where no total is filed. |
 | `rd_margin` | ratio | yes | Research & development expense divided by revenue. |
 | `ocf_margin` | ratio | yes | Operating cash flow divided by revenue. |
 | `fcf_margin` | ratio | yes | Free cash flow divided by revenue. |
 | `roic` | ratio | yes | Return on invested capital — NOPAT divided by invested capital. |
-| `invested_capital` | USD | yes | Total invested capital (debt + equity, net of cash). |
+| `invested_capital` | USD | yes | Total assets less cash, short-term investments and non-interest-bearing current liabilities. |
 | `nopat` | USD | yes | Net operating profit after tax. |
 | `return_on_assets` | ratio | yes | Net income divided by average total assets. |
-| `return_on_equity` | ratio | yes | Net income divided by average shareholders' equity. |
+| `return_on_equity` | ratio | yes | Net income to common shareholders divided by average common shareholders' equity. |
+| `return_on_parent_equity` | ratio | yes | Net income divided by average shareholders' equity, preferred stock included. |
+| `return_on_total_equity` | ratio | yes | Net income including noncontrolling interests divided by average total equity. |
 | `ebitda` | USD | yes | Earnings before interest, taxes, depreciation & amortization. |
 | `ebitda_margin` | ratio | yes | EBITDA divided by revenue. |
 | `roce` | ratio | yes | Return on capital employed — EBIT divided by capital employed. |
 | `roce_nopat` | ratio | yes | Return on capital employed computed on NOPAT instead of EBIT. |
-| `return_on_tangible_equity` | ratio | yes | Net income divided by tangible shareholders' equity. |
+| `return_on_tangible_equity` | ratio | yes | Net income to common shareholders divided by year-end common equity less goodwill and intangible assets. |
 | `effective_tax_rate` | ratio | yes | Income-tax expense divided by pre-tax income. |
 | `tax_burden` | ratio | yes | DuPont tax burden — net income divided by pre-tax income. |
 | `interest_burden` | ratio | yes | DuPont interest burden — pre-tax income divided by EBIT. |
@@ -2333,15 +2670,15 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
-| `book_value_per_share` | USD/share | yes | Shareholders' equity divided by diluted shares. |
+| `book_value_per_share` | USD/share | yes | Common shareholders' equity divided by common shares outstanding at the balance date. |
 | `retained_earnings_per_share` | USD/share | yes | Retained earnings divided by diluted shares. |
 | `owner_earnings_per_share` | USD/share | yes | Owner earnings (Buffett definition) divided by diluted shares. |
 | `fcf_per_share` | USD/share | yes | Free cash flow divided by diluted shares. |
-| `dividends_per_share` | USD/share | yes | Cash dividends declared divided by diluted shares. |
+| `dividends_per_share` | USD/share | yes | Cash dividends paid to common shareholders divided by diluted shares. |
 | `sales_per_share` | USD/share | yes | Revenue divided by diluted shares. |
-| `cash_per_share` | USD/share | yes | Cash & equivalents divided by diluted shares. |
+| `cash_per_share` | USD/share | yes | Cash, cash equivalents and short-term investments divided by diluted shares. |
 | `ebitda_per_share` | USD/share | yes | EBITDA divided by diluted shares. |
-| `tangible_book_value_per_share` | USD/share | yes | Tangible shareholders' equity divided by diluted shares. |
+| `tangible_book_value_per_share` | USD/share | yes | Common equity less goodwill and intangible assets, divided by common shares outstanding at the balance date. |
 | `eps_basic` | USD/share | yes | Basic earnings per share. |
 | `eps_diluted` | USD/share | yes | Diluted earnings per share. |
 
@@ -2355,7 +2692,7 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 | `quick_ratio` | ratio | yes | Current assets excluding inventory divided by current liabilities. |
 | `cash_ratio` | ratio | yes | Cash & equivalents divided by current liabilities. |
 | `working_capital` | USD | yes | Current assets minus current liabilities. |
-| `net_working_capital` | USD | yes | Operating working capital, net of cash and debt. |
+| `net_working_capital` | USD | yes | Current assets less cash, minus current liabilities less all debt due within a year. |
 
 ### Efficiency
 
@@ -2363,16 +2700,16 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
-| `days_sales_outstanding` | days | yes | Average collection period on receivables. |
-| `days_inventory_outstanding` | days | yes | Average days inventory is held before sale. |
-| `days_payable_outstanding` | days | yes | Average days taken to pay suppliers. |
+| `days_sales_outstanding` | days | yes | Average collection period on receivables, on the closing balance. |
+| `days_inventory_outstanding` | days | yes | Average days inventory is held before sale, on the closing balance. |
+| `days_payable_outstanding` | days | yes | Average days taken to pay suppliers, on the closing balance. |
 | `cash_conversion_cycle` | days | yes | DSO + DIO − DPO — days to convert investments into cash. |
 | `cash_to_earnings` | ratio | yes | Operating cash flow divided by net income. |
-| `capex_to_depreciation` | ratio | yes | Capital expenditure divided by depreciation. |
+| `capex_to_depreciation` | ratio | yes | Capital expenditure divided by depreciation and amortization. |
 | `capex_to_revenue` | ratio | yes | Capital expenditure divided by revenue. |
 | `asset_turnover` | ratio | yes | Revenue divided by average total assets. |
 | `equity_multiplier` | ratio | yes | DuPont leverage — average assets divided by average equity. |
-| `defensive_interval_ratio` | days | yes | Days of operating expenses covered by liquid assets. |
+| `defensive_interval_ratio` | days | yes | Days of cost of revenue, SG&A and R&D covered by cash, short-term investments and receivables. |
 | `fixed_asset_turnover` | ratio | yes | Revenue divided by average net fixed assets. |
 | `inventory_turnover` | ratio | yes | Cost of revenue divided by average inventory. |
 | `receivables_turnover` | ratio | yes | Revenue divided by average receivables. |
@@ -2386,31 +2723,40 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
 | `gross_debt` | USD | yes | Total interest-bearing debt (short + long term). |
-| `net_debt` | USD | yes | Gross debt minus cash & equivalents. |
-| `net_debt_to_ebitda` | ratio | yes | Net debt divided by EBITDA. |
+| `net_debt` | USD | yes | Gross debt minus cash, cash equivalents and short-term investments. |
+| `net_debt_to_ebitda` | ratio | yes | Net debt (gross debt minus cash, cash equivalents and short-term investments) divided by EBITDA. |
 | `liabilities_to_assets` | ratio | yes | Total liabilities divided by total assets. |
 | `debt_to_assets` | ratio | yes | Gross debt divided by total assets. |
-| `debt_to_equity` | ratio | yes | Gross debt divided by shareholders' equity. |
-| `liabilities_to_equity` | ratio | yes | Total liabilities divided by shareholders' equity. |
-| `long_term_debt_to_equity` | ratio | yes | Long-term debt divided by shareholders' equity. |
+| `debt_to_equity` | ratio | yes | Gross debt divided by total equity, noncontrolling interests included. |
+| `liabilities_to_equity` | ratio | yes | Total liabilities divided by total equity, noncontrolling interests included. |
+| `long_term_debt_to_equity` | ratio | yes | Long-term debt divided by total equity, noncontrolling interests included. |
 | `interest_coverage` | ratio | yes | EBIT divided by interest expense. |
 | `debt_to_capital` | ratio | yes | Gross debt divided by total capital (debt + equity). |
-| `long_term_debt_to_capital` | ratio | yes | Long-term debt divided by total capital. |
+| `long_term_debt_to_capital` | ratio | yes | Long-term debt divided by total capital (all debt + equity). |
 | `ebitda_interest_coverage` | ratio | yes | EBITDA divided by interest expense. |
 | `cash_flow_to_debt` | ratio | yes | Operating cash flow divided by gross debt. |
 | `dividend_coverage` | ratio | yes | Net income divided by dividends paid. |
 
+### Reference values without a share price
+
+*2 ratios · TTM available*
+
+| Ratio | Unit | TTM | Description |
+|-------|------|-----|-------------|
+| `graham_number` | USD/share | yes | Graham number: square root of 22.5 x diluted EPS x book value per share. |
+| `ncav_per_share` | USD/share | yes | Net current asset value per share: current assets less all liabilities and preferred stock, divided by diluted shares. |
+
 ### Forensic
 
-*5 ratios · annual-only (no TTM)*
+*5 ratios · TTM for 3 of them*
 
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
 | `piotroski_f_score` | score | no | Piotroski F-Score (0–9) — fundamental strength. |
-| `altman_z_prime` | score | no | Altman Z'-Score for private/non-listed manufacturers. |
-| `altman_z_double_prime` | score | no | Altman Z''-Score for non-manufacturers / emerging markets. |
-| `beneish_m_score` | score | no | Beneish M-Score — earnings-manipulation probability. |
-| `sloan_accruals` | ratio | no | Sloan accrual ratio — accrual vs cash earnings quality. |
+| `altman_z_prime` | score | yes | Altman Z'-Score for private/non-listed manufacturers. |
+| `altman_z_double_prime` | score | yes | Altman Z''-Score for non-manufacturers / emerging markets. |
+| `beneish_m_score` | score | no | Beneish M-Score: above -1.78 the accounts resemble those of known manipulators; a score, not a probability. |
+| `sloan_accruals` | ratio | yes | Sloan accrual ratio — accrual vs cash earnings quality. |
 
 ### Growth / CAGR
 
@@ -2453,11 +2799,11 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 | `total_assets_cagr_5y` | ratio | no | 5-year compound annual growth rate of total assets. |
 | `total_assets_cagr_7y` | ratio | no | 7-year compound annual growth rate of total assets. |
 | `total_assets_cagr_10y` | ratio | no | 10-year compound annual growth rate of total assets. |
-| `equity_cagr_1y` | ratio | no | Year-over-year growth in shareholders' equity (the 1-year CAGR variant). |
-| `equity_cagr_3y` | ratio | no | 3-year compound annual growth rate of shareholders' equity. |
-| `equity_cagr_5y` | ratio | no | 5-year compound annual growth rate of shareholders' equity. |
-| `equity_cagr_7y` | ratio | no | 7-year compound annual growth rate of shareholders' equity. |
-| `equity_cagr_10y` | ratio | no | 10-year compound annual growth rate of shareholders' equity. |
+| `common_equity_cagr_1y` | ratio | no | Year-over-year growth in common shareholders' equity (the 1-year CAGR variant). |
+| `common_equity_cagr_3y` | ratio | no | 3-year compound annual growth rate of common shareholders' equity. |
+| `common_equity_cagr_5y` | ratio | no | 5-year compound annual growth rate of common shareholders' equity. |
+| `common_equity_cagr_7y` | ratio | no | 7-year compound annual growth rate of common shareholders' equity. |
+| `common_equity_cagr_10y` | ratio | no | 10-year compound annual growth rate of common shareholders' equity. |
 | `bvps_cagr_1y` | ratio | no | Year-over-year growth in book value per share (the 1-year CAGR variant). |
 | `bvps_cagr_3y` | ratio | no | 3-year compound annual growth rate of book value per share. |
 | `bvps_cagr_5y` | ratio | no | 5-year compound annual growth rate of book value per share. |
@@ -2481,32 +2827,32 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 
 ### Sector Percentile Ranks
 
-*22 ratios · annual-only (no TTM)*
+*22 ratios · TTM for 18 of them*
 
 | Ratio | Unit | TTM | Description |
 |-------|------|-----|-------------|
-| `roic_sector_pctile` | percentile | no | Percentile rank of `roic` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `return_on_equity_sector_pctile` | percentile | no | Percentile rank of `return_on_equity` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `return_on_assets_sector_pctile` | percentile | no | Percentile rank of `return_on_assets` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `roce_sector_pctile` | percentile | no | Percentile rank of `roce` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `net_margin_sector_pctile` | percentile | no | Percentile rank of `net_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `operating_margin_sector_pctile` | percentile | no | Percentile rank of `operating_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `gross_profit_margin_sector_pctile` | percentile | no | Percentile rank of `gross_profit_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `ebitda_margin_sector_pctile` | percentile | no | Percentile rank of `ebitda_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `fcf_margin_sector_pctile` | percentile | no | Percentile rank of `fcf_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `ocf_margin_sector_pctile` | percentile | no | Percentile rank of `ocf_margin` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `fcf_conversion_sector_pctile` | percentile | no | Percentile rank of `fcf_conversion` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `debt_to_equity_sector_pctile` | percentile | no | Percentile rank of `debt_to_equity` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `net_debt_to_ebitda_sector_pctile` | percentile | no | Percentile rank of `net_debt_to_ebitda` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `current_ratio_sector_pctile` | percentile | no | Percentile rank of `current_ratio` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `interest_coverage_sector_pctile` | percentile | no | Percentile rank of `interest_coverage` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `asset_turnover_sector_pctile` | percentile | no | Percentile rank of `asset_turnover` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `inventory_turnover_sector_pctile` | percentile | no | Percentile rank of `inventory_turnover` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `revenue_cagr_5y_sector_pctile` | percentile | no | Percentile rank of `revenue_cagr_5y` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `net_income_cagr_5y_sector_pctile` | percentile | no | Percentile rank of `net_income_cagr_5y` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `eps_cagr_5y_sector_pctile` | percentile | no | Percentile rank of `eps_cagr_5y` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `piotroski_f_score_sector_pctile` | percentile | no | Percentile rank of `piotroski_f_score` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
-| `altman_z_double_prime_sector_pctile` | percentile | no | Percentile rank of `altman_z_double_prime` versus peers in the sector in force at the filing's SEC acceptance time (point-in-time, from `industry_classification`), in the same fiscal year, in [0, 1] (1 = best in sector). |
+| `roic_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `roic` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `return_on_equity_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `return_on_equity` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `return_on_assets_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `return_on_assets` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `roce_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `roce` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `net_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `net_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `operating_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `operating_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `gross_profit_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `gross_profit_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `ebitda_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `ebitda_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `fcf_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `fcf_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `ocf_margin_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `ocf_margin` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `fcf_conversion_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `fcf_conversion` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `debt_to_equity_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `debt_to_equity` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `net_debt_to_ebitda_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `net_debt_to_ebitda` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `current_ratio_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `current_ratio` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `interest_coverage_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `interest_coverage` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `asset_turnover_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `asset_turnover` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `inventory_turnover_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `inventory_turnover` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `revenue_cagr_5y_sector_pctile` | percentile | no | Share of the sector's other companies with a lower `revenue_cagr_5y` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `net_income_cagr_5y_sector_pctile` | percentile | no | Share of the sector's other companies with a lower `net_income_cagr_5y` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `eps_cagr_5y_sector_pctile` | percentile | no | Share of the sector's other companies with a lower `eps_cagr_5y` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `piotroski_f_score_sector_pctile` | percentile | no | Share of the sector's other companies with a lower `piotroski_f_score` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
+| `altman_z_double_prime_sector_pctile` | percentile | yes | Share of the sector's other companies with a lower `altman_z_double_prime` on the day this figure was filed, in [0, 1] (1 = the highest value in the sector, which is not always the best one). Point-in-time: the sector in force that day and only figures filed by then, companies that vanished later included. |
 
 ---
 
