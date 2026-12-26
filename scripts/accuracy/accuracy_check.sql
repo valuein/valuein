@@ -57,7 +57,14 @@
 --
 -- Differences from baseline.json you should expect: the baseline is a dated
 -- snapshot of the full history since 1993, the free sample is a five-year
--- window of the current data, and this script reads the published rows.
+-- window of the current data, and this script reads the published rows.  The
+-- rows do not show where a line stands on the printed page, so:
+--   • a small gap (see "Small gaps" below) is never counted here, though
+--     baseline.json counts one that another figure of the filing settles;
+--   • a filed line clears a sum by its amount, its element name and its
+--     statement, not by its place on that statement;
+--   • a numerator or a line that only the EPS note or the page shows counts
+--     only where the filing publishes it as a row of its own (`bridge:...`).
 --
 -- ----------------------------------------------------------------------------
 -- Identity sources (full citation list in docs/accuracy/identities.json)
@@ -106,34 +113,39 @@ SET VARIABLE valuein_as_of =
 -- ============================================================================
 -- Identities — the error-severity rules of docs/accuracy/identities.json.
 -- tolerance_mode 'percent': allowed gap as a share of the total being checked;
--- 'absolute': no slack beyond the rounding of the filing itself.
+-- 'absolute': no slack beyond the printed rounding of the figures.
 -- ============================================================================
 
 CREATE OR REPLACE TEMP TABLE identities AS
 SELECT * FROM (VALUES
-    ('bs_01_accounting_equation',               'percent',  0.005, 'error'),
-    ('bs_02_assets_partition',                  'percent',  0.01,  'error'),
-    ('bs_03_liabilities_partition',             'percent',  0.01,  'error'),
-    ('bs_04_liab_and_equity_eq_assets',         'percent',  0.005, 'error'),
-    ('bs_07_ppe_net',                           'percent',  0.01,  'error'),
-    ('eq_01_total_parent_nci',                  'absolute', 0.0,   'error'),
-    ('eq_02_parent_common_preferred',           'absolute', 0.0,   'error'),
-    ('eq_03_temporary_split',                   'absolute', 0.0,   'error'),
-    ('eq_04_liab_temp_equity',                  'absolute', 0.0,   'error'),
-    ('is_01_gross_profit',                      'percent',  0.01,  'error'),
-    ('is_04_continuing_ops',                    'percent',  0.02,  'error'),
-    ('is_10_comprehensive_income',              'percent',  0.01,  'error'),
-    ('is_11_comprehensive_income_consolidated', 'percent',  0.01,  'error'),
-    ('eps_01_basic_eps_consistency',            'percent',  0.005, 'error'),
-    ('eps_03_diluted_shares_ge_basic',          'absolute', 0.0,   'error'),
-    ('ps_03_fiscal_period_valid',               'absolute', 0.0,   'error'),
-    ('sp_01_total_assets_positive',             'absolute', 0.0,   'error'),
-    ('sp_03_cash_nonnegative',                  'absolute', 0.0,   'error'),
-    ('sp_06_total_debt_nonnegative',            'absolute', 0.0,   'error'),
-    ('sp_07_inventory_nonnegative',             'absolute', 0.0,   'error'),
-    ('sp_08_gross_profit_le_revenue',           'absolute', 0.0,   'error'),
-    ('sp_09_cogs_nonnegative',                  'absolute', 0.0,   'error'),
-    ('sp_11_revenue_floor',                     'percent',  0.01,  'error')
+    ('bs_01_accounting_equation',                 'absolute', 0.0, 'error'),
+    ('bs_02_assets_partition',                    'absolute', 0.0, 'error'),
+    ('bs_03_liabilities_partition',               'absolute', 0.0, 'error'),
+    ('bs_04_liab_and_equity_eq_assets',           'absolute', 0.0, 'error'),
+    ('bs_07_ppe_net',                             'absolute', 0.0, 'error'),
+    ('bs_10_part_within_total',                   'absolute', 0.0, 'error'),
+    ('eq_01_total_parent_nci',                    'absolute', 0.0, 'error'),
+    ('eq_02_parent_common_preferred',             'absolute', 0.0, 'error'),
+    ('eq_03_temporary_split',                     'absolute', 0.0, 'error'),
+    ('eq_04_liab_temp_equity',                    'absolute', 0.0, 'error'),
+    ('is_01_gross_profit',                        'absolute', 0.0, 'error'),
+    ('is_04_continuing_ops',                      'absolute', 0.0, 'error'),
+    ('is_10_comprehensive_income',                'absolute', 0.0, 'error'),
+    ('is_11_comprehensive_income_consolidated',   'absolute', 0.0, 'error'),
+    ('is_12_minority_share_sign',                 'absolute', 0.0, 'error'),
+    ('is_13_minority_comprehensive_sign',         'absolute', 0.0, 'error'),
+    ('eps_01_basic_eps_consistency',              'absolute', 0.0, 'error'),
+    ('eps_03_diluted_shares_ge_basic',            'absolute', 0.0, 'error'),
+    ('eps_04_share_count_scale',                  'absolute', 0.0, 'error'),
+    ('cf_01_big_five',                            'absolute', 0.0, 'error'),
+    ('ps_03_fiscal_period_valid',                 'absolute', 0.0, 'error'),
+    ('sp_01_total_assets_positive',               'absolute', 0.0, 'error'),
+    ('sp_03_cash_nonnegative',                    'absolute', 0.0, 'error'),
+    ('sp_06_total_debt_nonnegative',              'absolute', 0.0, 'error'),
+    ('sp_07_inventory_nonnegative',               'absolute', 0.0, 'error'),
+    ('sp_08_gross_profit_le_revenue',             'absolute', 0.0, 'error'),
+    ('sp_09_cogs_nonnegative',                    'absolute', 0.0, 'error'),
+    ('sp_11_revenue_floor',                       'percent', 0.01, 'error')
 ) AS t(identity_key, tolerance_mode, tol, severity);
 
 -- ============================================================================
@@ -156,7 +168,7 @@ WITH fy_filings AS (
         f.accession_id, f.entity_id, f.report_date, f.accepted_at, f.is_audited, f.superseded_by,
         ROW_NUMBER() OVER (
             PARTITION BY f.entity_id, EXTRACT(YEAR FROM f.report_date)
-            ORDER BY f.accepted_at DESC
+            ORDER BY f.accepted_at DESC, f.accession_id DESC
         ) AS rn
     FROM read_parquet(getvariable('valuein_bucket_base') || '/filing') f
     JOIN sp_members s ON s.entity_id = f.entity_id
@@ -172,9 +184,11 @@ FROM fy_filings WHERE rn = 1;
 -- the fiscal-year revenue, cost and operating-income lines of the same
 -- companies' other filings (sp_11 reads its floor across filings).
 --
--- It reads the rows chosen for a line.  A row without a standard name whose tag
--- or data_quality says that it stands for no line is left out: it sets no
--- rounding unit and closes no gap.
+-- `stands_for_line` is FALSE for a row without a standard name whose tag or
+-- data_quality says that it stands for no line of the statements' main sums: it
+-- sets no rounding unit and fills no column.  `own_line` marks a line the
+-- company shows that no concept carries (its own element, `ext:`, or a line read
+-- from the page, `...:line:...`): it can explain a sum that fails.
 --
 -- `span` puts a year (300-400 days) in class 0 and a quarter (75-105 days) in
 -- class 1; any other length is its own day count.  Two income-statement lines
@@ -185,8 +199,28 @@ CREATE OR REPLACE TEMP TABLE facts AS
 SELECT
     f.entity_id, f.accession_id, f.period_end,
     coalesce(f.fiscal_period, '')  AS fp,
-    f.concept, f.standard_concept, f.priority, f.unit, f.numeric_value AS v,
+    f.concept, f.standard_concept, f.unit, f.numeric_value AS v,
+    -- Where one line has several durations in a period, the year is read, then the quarter.
+    CASE WHEN f.priority = 1 AND row_number() OVER (
+             PARTITION BY f.entity_id, f.accession_id, f.period_end, coalesce(f.fiscal_period, ''), f.standard_concept, f.priority
+             ORDER BY CASE WHEN f.period_span_days BETWEEN 300 AND 400 THEN 0
+                           WHEN f.period_span_days BETWEEN 75 AND 105  THEN 1
+                           ELSE f.period_span_days END NULLS LAST, f.unit DESC, f.numeric_value DESC) = 1
+         THEN 1 ELSE 0 END         AS priority,
     f.period_start IS NULL         AS is_instant,
+    f.data_quality,
+    f.standard_concept IS DISTINCT FROM 'Other'
+        OR (f.concept NOT LIKE 'ext:%' AND f.concept NOT LIKE '%:line:%' AND f.concept NOT LIKE '%@%'
+            AND coalesce(f.data_quality, '') NOT IN
+                ('ex27_other_line', 'ex27_wrong', 'filed_other_line', 'filed_wrong'))         AS stands_for_line,
+    (f.concept LIKE 'ext:%' OR f.concept LIKE '%:line:%') AND f.concept NOT LIKE '%@%'
+        AND coalesce(f.data_quality, '') NOT IN
+            ('ex27_other_line', 'ex27_wrong', 'filed_other_line', 'filed_wrong', 'withdrawn') AS own_line,
+    CASE WHEN f.concept LIKE 'ext:%' THEN f.statement_type
+         WHEN f.concept LIKE '%:line:%' THEN CASE split_part(f.concept, ':', 3)
+              WHEN 'bs' THEN 'balance_sheet' WHEN 'is' THEN 'income' WHEN 'cf' THEN 'cash_flow'
+              WHEN 'ci' THEN 'comprehensive_income' ELSE split_part(f.concept, ':', 3) END
+    END                            AS statement,
     f.is_cumulative, f.derivation_type, f.period_span_days,
     CASE WHEN f.period_span_days BETWEEN 300 AND 400 THEN 0
          WHEN f.period_span_days BETWEEN 75 AND 105  THEN 1
@@ -202,10 +236,7 @@ WHERE (u.accession_id IS NOT NULL
            AND (f.standard_concept IN ('TotalRevenue', 'CostOfRevenue', 'OperatingIncome')
                 OR f.concept IN ('us-gaap:SalesRevenueGoodsNet', 'us-gaap:SalesRevenueServicesNet',
                                  'us-gaap:OperatingLeaseLeaseIncome',
-                                 'us-gaap:OperatingLeasesIncomeStatementLeaseRevenue'))))
-  AND (f.standard_concept <> 'Other'
-       OR (f.concept NOT LIKE 'ext:%' AND f.concept NOT LIKE '%:line:%' AND f.concept NOT LIKE '%@%'
-           AND coalesce(f.data_quality, '') NOT IN ('ex27_other_line', 'ex27_wrong', 'filed_other_line', 'filed_wrong')));
+                                 'us-gaap:OperatingLeasesIncomeStatementLeaseRevenue'))));
 
 -- ============================================================================
 -- Pivot — one row per (filing, period_end, fiscal_period).  A filing reports
@@ -258,6 +289,38 @@ SELECT
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'EPSBasic'                   THEN f.v END) AS eps_basic,
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'WeightedAvgSharesBasic'     THEN f.v END) AS was_basic,
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'WeightedAvgSharesDiluted'   THEN f.v END) AS was_diluted,
+    -- Cash flow, share counts and minority shares
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'CommonSharesOutstanding'                THEN f.v END) AS shares_outstanding,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'ComprehensiveIncomeNCI'                 THEN f.v END) AS comp_income_nci,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetChangeInCash'                        THEN f.v END) AS net_change_cash,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'OperatingCashFlow'                      THEN f.v END) AS cfo,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'InvestingCashFlow'                      THEN f.v END) AS cfi,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'FinancingCashFlow'                      THEN f.v END) AS cff,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'FXEffectOnCash'                         THEN f.v END) AS fx_effect,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetCashFlowDiscontinued'                THEN f.v END) AS cf_discontinued,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetCashFlowOther'                       THEN f.v END) AS cf_other,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'IncomeTaxExpense'                       THEN f.span END) AS tax_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'IncomeContinuingOps'                    THEN f.span END) AS cont_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'ComprehensiveIncome'                    THEN f.span END) AS comp_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'OtherComprehensiveIncome'               THEN f.span END) AS oci_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'ComprehensiveIncomeIncludingNCI'        THEN f.span END) AS comp_incl_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetIncomeIncludingNCI'                  THEN f.span END) AS net_incl_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'OtherComprehensiveIncomeIncludingNCI'   THEN f.span END) AS oci_incl_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetIncomeNCI'                           THEN f.span END) AS nci_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'ComprehensiveIncomeNCI'                 THEN f.span END) AS comp_nci_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetIncomeToCommon'                      THEN f.span END) AS to_common_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'WeightedAvgSharesBasic'                 THEN f.span END) AS was_basic_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'WeightedAvgSharesDiluted'               THEN f.span END) AS was_diluted_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetChangeInCash'                        THEN f.span END) AS cash_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'OperatingCashFlow'                      THEN f.span END) AS cfo_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'InvestingCashFlow'                      THEN f.span END) AS cfi_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'FinancingCashFlow'                      THEN f.span END) AS cff_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'FXEffectOnCash'                         THEN f.span END) AS fx_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetCashFlowDiscontinued'                THEN f.span END) AS cfd_span,
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'NetCashFlowOther'                       THEN f.span END) AS cfx_span,
+    -- The three terms of the tax bridge all come from a financial data schedule (exhibit 27)
+    bool_and(f.concept LIKE 'fds%') FILTER (WHERE f.priority = 1 AND f.standard_concept IN
+             ('PretaxIncome', 'IncomeTaxExpense', 'IncomeContinuingOps')) AS tax_bridge_from_schedule,
     -- Span class of the lines that are compared with another flow line
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TotalRevenue'               THEN f.span END) AS revenue_span,
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'CostOfRevenue'              THEN f.span END) AS cogs_span,
@@ -279,7 +342,7 @@ SELECT
     MAX(CASE WHEN f.concept = 'us-gaap:OperatingLeaseLeaseIncome'                      THEN f.v END) AS lease_line,
     MAX(CASE WHEN f.concept = 'us-gaap:OperatingLeasesIncomeStatementLeaseRevenue'     THEN f.v END) AS lease_line_old
 FROM facts f
-WHERE f.in_universe
+WHERE f.in_universe AND f.stands_for_line
 GROUP BY f.entity_id, f.accession_id, f.period_end, f.fp;
 
 -- ============================================================================
@@ -291,7 +354,7 @@ GROUP BY f.entity_id, f.accession_id, f.period_end, f.fp;
 
 CREATE OR REPLACE TEMP TABLE bridge AS
 WITH tagged AS (
-    SELECT f.accession_id, f.period_end, f.fp, f.v, f.span,
+    SELECT f.entity_id, f.accession_id, f.period_end, f.fp, f.v, f.span,
            f.concept = 'us-gaap:ExciseAndSalesTaxes' AS is_excise,
            unnest([
                CASE WHEN f.standard_concept = 'TotalRevenue' THEN 'revenue_tag' END,
@@ -327,8 +390,22 @@ WITH tagged AS (
                          'us-gaap:ParticipatingSecuritiesDistributedAndUndistributedEarningsLossBasic',
                          'us-gaap:ParticipatingSecuritiesDistributedAndUndistributedEarnings',
                          'us-gaap:UndistributedEarningsAllocatedToParticipatingSecurities',
-                         'us-gaap:UndistributedContinuingOperationEarningsLossAllocationToParticipatingSecuritiesBasic')
+                         'us-gaap:UndistributedContinuingOperationEarningsLossAllocationToParticipatingSecuritiesBasic',
+                         'bridge:EarningsAllocatedToParticipatingSecurities')
                     THEN 'participating' END,
+               CASE WHEN f.unit = 'USD' AND f.concept = 'bridge:NetIncomeAllocatedToCommon' THEN 'note_numerator' END,
+               CASE WHEN f.concept = 'bridge:EPSReductionParticipatingSecurities' THEN 'eps_reduction' END,
+               CASE WHEN f.concept = 'bridge:EPSShareCountUnit' THEN 'note_share_unit' END,
+               CASE WHEN f.concept = 'bridge:EPSIncomeUnit' THEN 'note_income_unit' END,
+               CASE WHEN f.concept = 'us-gaap:IncomeLossFromContinuingOperationsPerBasicShare' THEN 'eps_continuing' END,
+               CASE WHEN f.concept IN ('us-gaap:IncomeLossFromDiscontinuedOperationsNetOfTaxPerBasicShare',
+                                       'us-gaap:DiscontinuedOperationIncomeLossFromDiscontinuedOperationNetOfTaxPerBasicShare')
+                    THEN 'eps_discontinued' END,
+               CASE WHEN f.unit = 'shares' AND regexp_matches(f.concept, 'ParticipatingSecurit')
+                         AND NOT regexp_matches(f.concept, 'Incremental|Diluted') THEN 'participating_shares' END,
+               CASE WHEN f.unit = 'USD' AND regexp_matches(f.concept, '^ifrs-full:.*(Preference|PreferredShare).*Dividend|^ifrs-full:.*Dividends?.*Preference')
+                    THEN 'preference_dividends' END,
+               CASE WHEN f.unit = 'USD' AND f.concept = 'bridge:PropertyStatedNet' THEN 'ppe_printed_lines' END,
                CASE WHEN f.unit = 'USD' AND f.concept = 'us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted'
                     THEN 'net_income_diluted' END,
                CASE WHEN f.unit = 'USD' AND f.concept IN (
@@ -359,7 +436,8 @@ WITH tagged AS (
 )
 SELECT DISTINCT p.pid, t.kind, t.v, t.span, t.is_excise
 FROM tagged t
-JOIN fact_pivot p ON p.accession_id = t.accession_id AND p.period_end = t.period_end AND p.fp = t.fp
+JOIN fact_pivot p ON p.entity_id = t.entity_id AND p.accession_id = t.accession_id
+                 AND p.period_end = t.period_end AND p.fp = t.fp
 WHERE t.kind IS NOT NULL;
 
 -- ============================================================================
@@ -390,9 +468,13 @@ SELECT
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TemporaryParentEquity'           THEN f.v END) AS temporary_parent_equity,
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TemporaryNoncontrollingInterest' THEN f.v END) AS temporary_nci,
     MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TotalLiabilities'                THEN f.v END) AS total_liabilities,
-    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TotalLiabilitiesAndEquity'       THEN f.v END) AS total_liab_and_equity
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'TotalLiabilitiesAndEquity'       THEN f.v END) AS total_liab_and_equity,
+    -- eq_02: the tag of the common equity, and a total equity that was computed and so proves nothing
+    MAX(CASE WHEN f.priority = 1 AND f.standard_concept = 'CommonEquity'                    THEN f.concept END) AS common_concept,
+    coalesce(bool_or(f.priority = 1 AND f.standard_concept = 'TotalEquity'
+                     AND f.data_quality IN ('equity_bridge', 'equity_corrected')), FALSE)   AS total_equity_computed
 FROM facts f
-WHERE f.in_universe AND f.is_instant AND f.v IS NOT NULL AND regexp_matches(f.unit, '^[A-Z]{3}$')
+WHERE f.in_universe AND f.stands_for_line AND f.is_instant AND f.v IS NOT NULL AND regexp_matches(f.unit, '^[A-Z]{3}$')
 GROUP BY f.entity_id, f.accession_id, f.period_end, f.unit;
 
 -- ============================================================================
@@ -431,74 +513,109 @@ WHERE period_span_days IS NULL OR period_span_days BETWEEN 300 AND 400
 GROUP BY entity_id, period_end;
 
 -- ============================================================================
+-- Rounding — a printed figure is known to half of its unit.  The unit is the
+-- largest power of ten that divides it, but never coarser than one million or
+-- than leaves five digits (5,000,000,000 is read as known to the million).  A sum
+-- is allowed half a unit of each figure in it.
+-- ============================================================================
+
+CREATE OR REPLACE TEMP MACRO printed_unit(v) AS
+    CASE WHEN v IS NULL OR round(abs(v)) = 0 THEN 0::DOUBLE
+         ELSE power(10, least(length(round(abs(v))::HUGEINT::VARCHAR)
+                              - length(rtrim(round(abs(v))::HUGEINT::VARCHAR, '0')),
+                              greatest(6, length(round(abs(v))::HUGEINT::VARCHAR) - 4)))::DOUBLE END;
+
+CREATE OR REPLACE TEMP MACRO rounding(figures) AS
+    0.01 + 0.5 * coalesce(list_sum(list_transform(figures, lambda x: printed_unit(x))), 0);
+
+-- ============================================================================
 -- Checks — one row per (identity, filing, period) that has every input the
 -- identity needs, with failed = TRUE / FALSE.  A filing without the inputs is
 -- not tested on that identity; RESULT 2 shows how many filings were.
 --
--- Three rules apply to the percent identities, exactly as in the published
--- measurement:
---   • the gap must exceed the tolerance;
---   • a gap above an UPPER BOUND is not counted as an error.  A gap that large
---     means the filer presents the statement in a way the simple equation does
---     not describe (a separate-account asset, a divested segment, several share
---     classes).  The bound is written next to each identity: 10% for bs_01 and
---     bs_04, 5% for bs_02, bs_03 and eps_01, 20% for bs_07, is_04, is_10 and
---     is_11.  is_01 has none;
---   • a gap of 10,000 or less in currency units is rounding (not eps_01).
+-- What every rule follows:
+--   • the gap must exceed the tolerance, which for most rules is the printed
+--     rounding of the figures;
+--   • a gap of 10,000 or less in currency units is no failure (the floor cf_01's
+--     description names for every rule; not the EPS, share-count or eq_ rules);
+--   • terms that are compared cover the same span (a year, a quarter), else the
+--     period is not tested.
+--
+-- Small gaps: six descriptions list a gap up to a stated size as a warning, not a
+-- failure, when no line of the filing explains it.  Those sizes are written where
+-- the rule is, in `candidates.small`.
+--
+-- The sums that a filed line may explain are checked in two steps: each rule
+-- writes the ways its sum can be read (`candidates`) and the lines that may be a
+-- term of it (`terms`); one statement after the rules decides.
 -- ============================================================================
 
 CREATE OR REPLACE TEMP TABLE checks (
     identity_key VARCHAR, severity VARCHAR, entity_id VARCHAR, accession_id VARCHAR, period_end DATE, failed BOOLEAN
 );
 
--- bs_01 — Assets = Liabilities + Equity (+ temporary equity)   (FASB ASC 210-10; Penman §8.1)
-INSERT INTO checks
-WITH m AS (
-    SELECT pid, v FROM bridge WHERE kind = 'mezzanine'
-    UNION ALL
-    SELECT pid, sum(v) FROM (SELECT DISTINCT pid, v FROM bridge WHERE kind = 'mezzanine') GROUP BY pid
-),
-closed AS (
-    SELECT DISTINCT p.pid
-    FROM fact_pivot p JOIN m ON m.pid = p.pid JOIN identities i ON i.identity_key = 'bs_01_accounting_equation'
-    WHERE abs(p.total_assets - (p.total_liabilities + p.total_equity + m.v)) / nullif(abs(p.total_assets), 0) <= i.tol
-)
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.total_assets - (p.total_liabilities + p.total_equity)) / nullif(abs(p.total_assets), 0) > i.tol
-           AND abs(p.total_assets - (p.total_liabilities + p.total_equity + coalesce(p.temp_equity, 0)))
-                   / nullif(abs(p.total_assets), 0) > i.tol
-           AND abs(p.total_assets - (p.total_liabilities + p.total_equity)) / nullif(abs(p.total_assets), 0) <= 0.10
-           AND abs(p.total_assets - (p.total_liabilities + p.total_equity + coalesce(p.temp_equity, 0))) > 10000
-           AND c.pid IS NULL, FALSE)
+-- gap = the published total less the sum of the figures in `figures`; small = the largest gap that is only a warning;
+-- span = the span class a term must have (NULL: a balance, or unknown).
+CREATE OR REPLACE TEMP TABLE candidates (
+    identity_key VARCHAR, pid BIGINT, gap DOUBLE, figures DOUBLE[], small DOUBLE, span BIGINT
+);
+
+-- A filed amount that may be a term of a failed sum.  pairs: two such lines together may explain it.
+CREATE OR REPLACE TEMP TABLE terms (identity_key VARCHAR, pid BIGINT, v DOUBLE, span BIGINT, pairs BOOLEAN);
+
+-- The lines a company shows that no concept carries, per period.
+CREATE OR REPLACE TEMP TABLE own_lines AS
+SELECT DISTINCT p.pid, f.statement, f.concept, f.v, f.span
+FROM facts f
+JOIN fact_pivot p ON p.entity_id = f.entity_id AND p.accession_id = f.accession_id
+                 AND p.period_end = f.period_end AND p.fp = f.fp
+WHERE f.in_universe AND f.own_line AND f.v IS NOT NULL AND f.v <> 0;
+
+-- Filed tags without a standard name, for the rules that name what such a line may be.
+CREATE OR REPLACE TEMP TABLE other_tags AS
+SELECT DISTINCT p.pid, f.concept, f.unit, f.v, f.span
+FROM facts f
+JOIN fact_pivot p ON p.entity_id = f.entity_id AND p.accession_id = f.accession_id
+                 AND p.period_end = f.period_end AND p.fp = f.fp
+WHERE f.in_universe AND f.standard_concept = 'Other' AND f.stands_for_line AND f.v IS NOT NULL AND f.v <> 0
+  AND f.concept NOT LIKE '%:line:%';
+
+-- bs_01 — Assets = Liabilities + TemporaryEquity + Equity   (FASB ASC 210-10; Penman §8.1)
+-- TemporaryEquity is a term wherever it is published.  A filed line between liabilities and equity that no concept carries
+-- is a term too where it closes the sum.  Small gap: 0.5 % of total assets.
+INSERT INTO candidates
+SELECT i.identity_key, p.pid,
+       p.total_assets - (p.total_liabilities + p.total_equity + coalesce(p.temp_equity, 0)),
+       [p.total_assets, p.total_liabilities, p.total_equity, p.temp_equity],
+       0.005 * abs(p.total_assets), NULL
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'bs_01_accounting_equation'
-LEFT JOIN closed c ON c.pid = p.pid
 WHERE p.total_assets IS NOT NULL AND p.total_liabilities IS NOT NULL AND p.total_equity IS NOT NULL;
 
+INSERT INTO terms
+WITH mezzanine AS (
+    SELECT DISTINCT b.pid, b.v FROM bridge b JOIN other_tags o ON o.pid = b.pid AND o.v = b.v WHERE b.kind = 'mezzanine'
+)
+SELECT 'bs_01_accounting_equation', pid, v, NULL, FALSE FROM mezzanine
+UNION ALL
+SELECT 'bs_01_accounting_equation', pid, sum(v), NULL, FALSE FROM mezzanine GROUP BY pid
+UNION ALL
+SELECT 'bs_01_accounting_equation', pid, v, NULL, FALSE FROM own_lines WHERE statement = 'balance_sheet';
+
 -- bs_02 — CurrentAssets + NoncurrentAssets = TotalAssets   (FASB ASC 210-10-45)
--- Not failed when the noncurrent line is under 10% of the total: the filer tagged one sub-line as the subtotal.
 INSERT INTO checks
 SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               p.noncurrent_assets >= 0.10 * abs(p.total_assets)
-           AND abs(p.total_assets - (p.current_assets + p.noncurrent_assets)) / nullif(abs(p.total_assets), 0) > i.tol
-           AND abs(p.total_assets - (p.current_assets + p.noncurrent_assets)) / nullif(abs(p.total_assets), 0) <= 0.05
-           AND abs(p.total_assets - (p.current_assets + p.noncurrent_assets)) > 10000, FALSE)
+       abs(p.total_assets - (p.current_assets + p.noncurrent_assets))
+           > greatest(10000, rounding([p.total_assets, p.current_assets, p.noncurrent_assets]))
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'bs_02_assets_partition'
 WHERE p.total_assets IS NOT NULL AND p.current_assets IS NOT NULL AND p.noncurrent_assets IS NOT NULL;
 
--- bs_03 — CurrentLiabilities + NoncurrentLiabilities = TotalLiabilities   (same 10% rule as bs_02)
+-- bs_03 — CurrentLiabilities + NoncurrentLiabilities = TotalLiabilities
 INSERT INTO checks
 SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               p.noncurrent_liabilities >= 0.10 * abs(p.total_liabilities)
-           AND abs(p.total_liabilities - (p.current_liabilities + p.noncurrent_liabilities))
-                   / nullif(abs(p.total_liabilities), 0) > i.tol
-           AND abs(p.total_liabilities - (p.current_liabilities + p.noncurrent_liabilities))
-                   / nullif(abs(p.total_liabilities), 0) <= 0.05
-           AND abs(p.total_liabilities - (p.current_liabilities + p.noncurrent_liabilities)) > 10000, FALSE)
+       abs(p.total_liabilities - (p.current_liabilities + p.noncurrent_liabilities))
+           > greatest(10000, rounding([p.total_liabilities, p.current_liabilities, p.noncurrent_liabilities]))
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'bs_03_liabilities_partition'
 WHERE p.total_liabilities IS NOT NULL AND p.current_liabilities IS NOT NULL AND p.noncurrent_liabilities IS NOT NULL;
@@ -506,64 +623,118 @@ WHERE p.total_liabilities IS NOT NULL AND p.current_liabilities IS NOT NULL AND 
 -- bs_04 — the filed "Total liabilities and equity" line = TotalAssets
 INSERT INTO checks
 SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.total_liab_and_equity - p.total_assets) / nullif(abs(p.total_assets), 0) > i.tol
-           AND abs(p.total_liab_and_equity - p.total_assets) / nullif(abs(p.total_assets), 0) <= 0.10
-           AND abs(p.total_liab_and_equity - p.total_assets) > 10000, FALSE)
+       abs(p.total_liab_and_equity - p.total_assets)
+           > greatest(10000, rounding([p.total_liab_and_equity, p.total_assets]))
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'bs_04_liab_and_equity_eq_assets'
 WHERE p.total_assets IS NOT NULL AND p.total_liab_and_equity IS NOT NULL;
 
 -- bs_07 — PPENet = PPEGross - AccumulatedDepreciation
 -- Also holds when filed land, construction in progress, other net property or finance-lease assets (any combination),
--- a second accumulated-depreciation line, or a held-for-sale property line closes the gap within 0.1% of gross.
-INSERT INTO checks
+-- a second accumulated-depreciation line, a held-for-sale property line, the printed lines between gross and net
+-- (`bridge:PropertyStatedNet`), or one or two lines no concept carries close the gap.  Small gap: 1 % of gross.
+INSERT INTO candidates
 WITH pick AS (
     SELECT a.x AS land, b.x AS cip, c.x AS other_net, d.x AS fin_lease
     FROM (VALUES (0), (1)) a(x), (VALUES (0), (1)) b(x), (VALUES (0), (1)) c(x), (VALUES (0), (1)) d(x)
-),
-closed AS (
-    SELECT p.pid
-    FROM fact_pivot p CROSS JOIN pick k
-    WHERE abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep) + k.land * coalesce(p.ppe_land, 0)
-                           + k.cip * coalesce(p.ppe_cip, 0) + k.other_net * coalesce(p.ppe_other_net, 0)
-                           + k.fin_lease * coalesce(p.ppe_fin_lease, 0))) <= 0.001 * abs(p.ppe_gross)
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN bridge b ON b.pid = p.pid AND b.kind = 'ppe_contra'
-    WHERE abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep) - abs(b.v))) <= 0.001 * abs(p.ppe_gross)
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN bridge b ON b.pid = p.pid AND b.kind = 'ppe_held_for_sale'
-    WHERE abs(abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep))) - abs(b.v)) <= 0.001 * abs(p.ppe_gross)
 )
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep))) / nullif(abs(p.ppe_gross), 0) > i.tol
-           AND abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep) + coalesce(p.ppe_land, 0) + coalesce(p.ppe_cip, 0)))
-                   / nullif(abs(p.ppe_gross), 0) > i.tol
-           AND abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep))) / nullif(abs(p.ppe_gross), 0) <= 0.20
-           AND abs(p.ppe_net - (p.ppe_gross - abs(p.accum_dep))) > 10000
-           AND c.pid IS NULL, FALSE)
-FROM fact_pivot p
+SELECT DISTINCT i.identity_key, p.pid,
+       p.ppe_net - (p.ppe_gross - abs(p.accum_dep) + k.land * coalesce(p.ppe_land, 0) + k.cip * coalesce(p.ppe_cip, 0)
+                    + k.other_net * coalesce(p.ppe_other_net, 0) + k.fin_lease * coalesce(p.ppe_fin_lease, 0)),
+       [p.ppe_net, p.ppe_gross, p.accum_dep, k.land * p.ppe_land, k.cip * p.ppe_cip,
+        k.other_net * p.ppe_other_net, k.fin_lease * p.ppe_fin_lease],
+       0.01 * abs(p.ppe_gross), NULL
+FROM fact_pivot p CROSS JOIN pick k
 JOIN identities i ON i.identity_key = 'bs_07_ppe_net'
-LEFT JOIN closed c ON c.pid = p.pid
 WHERE p.ppe_net IS NOT NULL AND p.ppe_gross IS NOT NULL AND p.accum_dep IS NOT NULL;
 
--- eq_01 — TotalEquity = ParentEquity + NoncontrollingInterest   (slack: 2 rounding units of the filing)
+INSERT INTO terms
+SELECT 'bs_07_ppe_net', pid, v, NULL, TRUE FROM own_lines WHERE statement = 'balance_sheet'
+UNION ALL
+SELECT 'bs_07_ppe_net', pid, v, NULL, TRUE FROM bridge WHERE kind IN ('ppe_contra', 'ppe_held_for_sale', 'ppe_printed_lines')
+UNION ALL
+SELECT 'bs_07_ppe_net', pid, v, NULL, TRUE FROM other_tags
+WHERE unit = 'USD' AND regexp_matches(concept, '^us-gaap:(NuclearFuel|PropertyPlantAndEquipment.*(HeldForSale|HeldForUse)|RealEstateHeldforsale|PropertyHeldForSale)');
+
+-- bs_10 — no part of a balance sheet is larger than its total
 INSERT INTO checks
+WITH parts AS (
+    SELECT pid, total_assets AS total, unnest([current_assets, noncurrent_assets, cash, inventory, ppe_net]) AS part
+    FROM fact_pivot WHERE total_assets IS NOT NULL
+    UNION ALL
+    SELECT pid, total_liabilities, unnest([current_liabilities, noncurrent_liabilities])
+    FROM fact_pivot WHERE total_liabilities IS NOT NULL
+),
+tested AS (
+    SELECT pid, bool_or(part - total > greatest(10000, rounding([part, total]))) AS failed
+    FROM parts WHERE part IS NOT NULL GROUP BY pid
+)
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end, t.failed
+FROM fact_pivot p
+JOIN identities i ON i.identity_key = 'bs_10_part_within_total'
+JOIN tested t ON t.pid = p.pid;
+
+-- eq_01 — TotalEquity = ParentEquity + NoncontrollingInterest   (slack: 2 rounding units of the filing)
+-- Also holds when a third class of permanent equity (the published PreferredEquity of a subsidiary, the IFRS other equity
+-- interest, the appropriated earnings of a consolidated fund, or a printed line no concept carries) closes it.
+INSERT INTO checks
+WITH third AS (
+    SELECT q.entity_id, q.accession_id, q.period_end, q.unit, q.preferred_equity AS v, FALSE AS either_sign
+    FROM equity_pivot q WHERE q.preferred_equity > 0
+    UNION ALL
+    -- a filed line may be shown as a deduction and filed positive, so either sign may close the sum
+    SELECT f.entity_id, f.accession_id, f.period_end, f.unit, f.v, TRUE
+    FROM facts f
+    WHERE f.in_universe AND f.is_instant
+      AND (f.own_line AND f.statement = 'balance_sheet'
+           OR f.stands_for_line AND (f.concept = 'ifrs-full:OtherEquityInterest'
+                                     OR f.concept LIKE 'us-gaap:RetainedEarningsAppropriated%'
+                                     OR f.standard_concept = 'Other'
+                                        AND regexp_matches(f.concept, '^us-gaap:[A-Za-z]*Equity$')))
+),
+closed AS (
+    SELECT DISTINCT q.entity_id, q.accession_id, q.period_end, q.unit
+    FROM equity_pivot q
+    JOIN third t ON t.entity_id = q.entity_id AND t.accession_id = q.accession_id AND t.period_end = q.period_end AND t.unit = q.unit
+    WHERE abs(q.total_equity - (q.parent_equity + q.noncontrolling_interest + t.v)) <= 2 * q.round_unit
+       OR t.either_sign
+          AND abs(abs(q.total_equity - (q.parent_equity + q.noncontrolling_interest)) - abs(t.v)) <= 2 * q.round_unit
+)
 SELECT i.identity_key, i.severity, q.entity_id, q.accession_id, q.period_end,
        abs(q.total_equity - (q.parent_equity + q.noncontrolling_interest)) > i.tol + 2 * q.round_unit
+       AND c.accession_id IS NULL
 FROM equity_pivot q
 JOIN identities i ON i.identity_key = 'eq_01_total_parent_nci'
+LEFT JOIN closed c ON c.entity_id = q.entity_id AND c.accession_id = q.accession_id AND c.period_end = q.period_end AND c.unit = q.unit
 WHERE q.total_equity IS NOT NULL AND q.parent_equity IS NOT NULL AND q.noncontrolling_interest IS NOT NULL;
 
 -- eq_02 — ParentEquity = CommonEquity + PreferredEquity   (not tested when only the par value of the preferred is known)
+-- Not failed when the parent's equity is the common equity and the filing shows the preferred outside it: the filed
+-- TotalEquity leaves it out (and the liabilities side does not contradict that), the common line is that of the exhibit 27
+-- utility schedule, or the balance sheet prints a redeemable preferred stock of the same amount on a line of its own.
 INSERT INTO checks
+WITH redeemable AS (
+    SELECT DISTINCT f.entity_id, f.accession_id, f.period_end, f.unit, f.v
+    FROM facts f
+    WHERE f.in_universe AND f.is_instant
+      AND (f.own_line AND regexp_matches(lower(f.concept), 'redeemable.*preferred|preferred.*redeemable|redeemablepreferred')
+           OR regexp_matches(f.concept, '^us-gaap:(TemporaryEquity[A-Za-z]*|Redeemable(Convertible)?PreferredStock[A-Za-z]*)$'))
+)
 SELECT i.identity_key, i.severity, q.entity_id, q.accession_id, q.period_end,
        abs(q.parent_equity - (q.common_equity + q.preferred_equity)) > i.tol + 2 * q.round_unit
+       AND NOT coalesce(
+               abs(q.parent_equity - q.common_equity) <= 2 * q.round_unit
+           AND (q.common_concept = 'fdsut:TOTAL-COMMON-STOCKHOLDERS-EQ'
+                OR r.accession_id IS NOT NULL
+                OR (q.total_equity IS NOT NULL AND NOT q.total_equity_computed
+                    AND abs(q.total_equity - (q.parent_equity + coalesce(q.noncontrolling_interest, 0))) <= 2 * q.round_unit
+                    AND (q.total_liab_and_equity IS NULL OR q.total_liabilities IS NULL
+                         OR abs(q.total_liab_and_equity - (q.total_liabilities + q.parent_equity
+                                + coalesce(q.noncontrolling_interest, 0) + q.preferred_equity)) <= 2 * q.round_unit))), FALSE)
 FROM equity_pivot q
 JOIN identities i ON i.identity_key = 'eq_02_parent_common_preferred'
+LEFT JOIN redeemable r ON r.entity_id = q.entity_id AND r.accession_id = q.accession_id AND r.period_end = q.period_end
+     AND r.unit = q.unit AND r.v = q.preferred_equity
 WHERE q.parent_equity IS NOT NULL AND q.common_equity IS NOT NULL AND q.preferred_equity IS NOT NULL
   AND NOT q.preferred_par_only;
 
@@ -584,164 +755,378 @@ JOIN identities i ON i.identity_key = 'eq_04_liab_temp_equity'
 WHERE q.total_liab_and_equity IS NOT NULL AND q.total_liabilities IS NOT NULL
   AND q.temporary_equity IS NOT NULL AND q.total_equity IS NOT NULL;
 
--- is_01 — Revenue - CostOfRevenue = GrossProfit   (FASB ASC 220-10-45-1A)
--- Also holds when another filed revenue line, or a filed line shown between cost of revenue and gross profit, closes the
--- gap within 0.1%.  A revenue line that differs from the elected one by a filed excise tax does not count.
-INSERT INTO checks
+-- is_01 — Revenue - CostOfRevenue = GrossProfit   (FASB ASC 220-10-45-1A), all three at one span
+-- Also holds when a filed revenue line SMALLER than the total closes the gap (unless that line is the total less a filed
+-- excise tax), when a filed line between cost of revenue and gross profit does (two of them: a charge and the depreciation
+-- the cost of sales leaves out), or the company's own line.  Small gap: 1 % of revenue.
+INSERT INTO candidates
 WITH closed AS (
     SELECT p.pid
     FROM fact_pivot p JOIN bridge r ON r.pid = p.pid AND r.kind IN ('revenue_tag', 'sales_line')
-    WHERE r.v <> p.revenue
-      AND abs(p.gross_profit - (r.v - p.cogs)) <= 0.001 * abs(r.v)
+    WHERE r.v < p.revenue
+      AND abs(p.gross_profit - (r.v - p.cogs)) <= rounding([p.gross_profit, r.v, p.cogs])
       AND NOT EXISTS (SELECT 1 FROM bridge x
                       WHERE x.pid = p.pid AND x.kind = 'excise_line'
-                        AND abs((p.revenue - r.v) - abs(x.v)) <= 0.001 * abs(p.revenue))
+                        AND abs((p.revenue - r.v) - abs(x.v)) <= rounding([p.revenue, r.v, x.v]))
     UNION
     SELECT p.pid
     FROM fact_pivot p JOIN bridge l ON l.pid = p.pid AND l.kind = 'cost_line'
-    WHERE l.span = p.revenue_span
-      AND abs(p.gross_profit - (p.revenue - p.cogs - abs(l.v))) <= 0.001 * abs(p.revenue)
+    WHERE coalesce(l.span = p.revenue_span, TRUE)
+      AND abs(p.gross_profit - (p.revenue - p.cogs - abs(l.v))) <= rounding([p.gross_profit, p.revenue, p.cogs, l.v])
       AND NOT (l.is_excise AND EXISTS (
                 SELECT 1 FROM bridge r
                 WHERE r.pid = p.pid AND r.kind = 'revenue_tag'
-                  AND abs((p.revenue - r.v) - abs(l.v)) <= 0.001 * abs(p.revenue)))
+                  AND abs((p.revenue - r.v) - abs(l.v)) <= rounding([p.revenue, r.v, l.v])))
+    UNION
+    SELECT p.pid
+    FROM fact_pivot p
+    JOIN bridge a ON a.pid = p.pid AND a.kind = 'cost_line' AND NOT a.is_excise
+    JOIN bridge b ON b.pid = p.pid AND b.kind = 'cost_line' AND NOT b.is_excise AND abs(b.v) > abs(a.v)
+    WHERE coalesce(a.span = p.revenue_span, TRUE) AND coalesce(b.span = p.revenue_span, TRUE)
+      AND abs(p.gross_profit - (p.revenue - p.cogs - abs(a.v) - abs(b.v)))
+              <= rounding([p.gross_profit, p.revenue, p.cogs, a.v, b.v])
 )
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.gross_profit - (p.revenue - p.cogs)) / nullif(abs(p.revenue), 0) > i.tol
-           AND abs(p.gross_profit - (p.revenue - p.cogs)) > 10000
-           AND NOT coalesce(p.revenue_span <> p.cogs_span OR p.revenue_span <> p.gross_profit_span, FALSE)
-           AND c.pid IS NULL, FALSE)
+SELECT i.identity_key, p.pid,
+       CASE WHEN c.pid IS NULL THEN p.gross_profit - (p.revenue - p.cogs) ELSE 0 END,
+       [p.gross_profit, p.revenue, p.cogs], 0.01 * abs(p.revenue), p.revenue_span
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'is_01_gross_profit'
 LEFT JOIN closed c ON c.pid = p.pid
-WHERE p.revenue IS NOT NULL AND p.cogs IS NOT NULL AND p.gross_profit IS NOT NULL;
+WHERE p.revenue IS NOT NULL AND p.cogs IS NOT NULL AND p.gross_profit IS NOT NULL
+  AND NOT coalesce(p.revenue_span <> p.cogs_span OR p.revenue_span <> p.gross_profit_span, FALSE);
 
--- is_04 — PretaxIncome - IncomeTaxExpense = IncomeContinuingOps   (FASB ASC 740)
+INSERT INTO terms
+SELECT 'is_01_gross_profit', pid, v, span, FALSE FROM own_lines WHERE statement = 'income';
+
+-- is_04 — PretaxIncome - IncomeTaxExpense = IncomeContinuingOps   (FASB ASC 740), every term at one span
 -- PretaxIncome less tax is consolidated, IncomeContinuingOps is the parent's share.  The bridge also holds against the
--- consolidated figure, or net income including NCI less discontinued operations, with or without equity-method income;
--- with the filed noncontrolling share added back (within 0.1%); and, for a REIT (SIC 6798), with a filed gain on the
--- sale of real estate shown after tax (within 0.1%).
-INSERT INTO checks
+-- consolidated figure, net income including NCI less discontinued operations, or the parent figure plus the filed
+-- NetIncomeNCI; each with or without equity-method income; for a REIT (SIC 6798) with a filed gain on real estate shown
+-- after tax; with the other lines read from the statement (`bridge:OtherLinesBelowPretax`); and with one or two filed or
+-- company lines, or all the printed ones together.  A period known only from the exhibit 27 schedule is not tested where
+-- the filing shows a minority or affiliates' line large enough to explain the gap.  Small gap: 2 % of the income from
+-- continuing operations, or two printed units.
+INSERT INTO candidates
 WITH reported AS (
     SELECT pid, income_cont_ops AS v FROM fact_pivot
     UNION ALL
     SELECT pid, income_cont_ops_incl_nci FROM fact_pivot
     UNION ALL
     SELECT pid, net_income_incl_nci - coalesce(discontinued_ops_incl_nci, discontinued_ops, 0) FROM fact_pivot
+    UNION ALL
+    SELECT pid, income_cont_ops + net_income_nci FROM fact_pivot
 ),
 add_back AS (
     SELECT pid, 0.0::DOUBLE AS v FROM fact_pivot
     UNION ALL
     SELECT pid, v FROM bridge WHERE kind = 'equity_method'
-),
-closed AS (
-    SELECT p.pid
-    FROM fact_pivot p JOIN reported r ON r.pid = p.pid JOIN add_back a ON a.pid = p.pid
-    JOIN identities i ON i.identity_key = 'is_04_continuing_ops'
-    WHERE abs(r.v - (p.pretax_income - p.tax_expense + a.v)) / nullif(abs(r.v), 0) <= i.tol
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN add_back a ON a.pid = p.pid
-    WHERE abs((p.income_cont_ops + p.net_income_nci) - (p.pretax_income - p.tax_expense + a.v))
-              <= 0.001 * abs(p.income_cont_ops + p.net_income_nci)
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN companies e ON e.cik = p.entity_id AND e.sic_code = '6798'
-    JOIN reported r ON r.pid = p.pid JOIN add_back a ON a.pid = p.pid
-    JOIN bridge g ON g.pid = p.pid AND g.kind = 'property_gain' AND g.span = p.pretax_span
-    WHERE abs(r.v - (p.pretax_income - p.tax_expense + a.v + g.v)) <= 0.001 * abs(r.v)
+    UNION ALL
+    SELECT b.pid, b.v FROM bridge b JOIN companies e ON TRUE
+    JOIN fact_pivot p ON p.pid = b.pid AND p.entity_id = e.cik
+    WHERE b.kind = 'property_gain' AND e.sic_code = '6798' AND coalesce(b.span = p.pretax_span, TRUE)
 )
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.income_cont_ops - (p.pretax_income - p.tax_expense)) / nullif(abs(p.income_cont_ops), 0) > i.tol
-           AND abs(p.income_cont_ops - (p.pretax_income - p.tax_expense)) / nullif(abs(p.income_cont_ops), 0) <= 0.20
-           AND abs(p.income_cont_ops - (p.pretax_income - p.tax_expense)) > 10000
-           AND c.pid IS NULL, FALSE)
+SELECT DISTINCT i.identity_key, p.pid,
+       r.v - (p.pretax_income - p.tax_expense + a.v),
+       [r.v, p.pretax_income, p.tax_expense, a.v],
+       greatest(0.02 * abs(p.income_cont_ops),
+                2 * list_min(list_filter([printed_unit(p.income_cont_ops), printed_unit(p.pretax_income),
+                                          printed_unit(p.tax_expense)], lambda x: x > 0))),
+       p.pretax_span
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'is_04_continuing_ops'
-LEFT JOIN closed c ON c.pid = p.pid
-WHERE p.pretax_income IS NOT NULL AND p.tax_expense IS NOT NULL AND p.income_cont_ops IS NOT NULL;
+JOIN reported r ON r.pid = p.pid
+JOIN add_back a ON a.pid = p.pid
+WHERE p.pretax_income IS NOT NULL AND p.tax_expense IS NOT NULL AND p.income_cont_ops IS NOT NULL AND r.v IS NOT NULL
+  AND NOT coalesce(p.pretax_span <> p.tax_span OR p.pretax_span <> p.cont_span, FALSE)
+  AND NOT (coalesce(p.tax_bridge_from_schedule, FALSE) AND EXISTS (
+        SELECT 1 FROM own_lines o JOIN fact_pivot x ON x.pid = o.pid
+        WHERE x.entity_id = p.entity_id AND x.accession_id = p.accession_id AND x.pid <> p.pid AND o.statement = 'income'
+          AND regexp_matches(lower(o.concept), 'minority|noncontrolling|affiliate')
+          AND abs(o.v) >= abs(p.income_cont_ops - (p.pretax_income - p.tax_expense))));
 
--- is_10 — ComprehensiveIncome = NetIncome + OtherComprehensiveIncome, all three the parent's share
-INSERT INTO checks
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.comp_income - (p.net_income + p.oci)) / nullif(abs(p.comp_income), 0) > i.tol
-           AND abs(p.comp_income - (p.net_income + p.oci)) / nullif(abs(p.comp_income), 0) <= 0.20
-           AND abs(p.comp_income - (p.net_income + p.oci)) > 10000, FALSE)
-FROM fact_pivot p
-JOIN identities i ON i.identity_key = 'is_10_comprehensive_income'
-WHERE p.comp_income IS NOT NULL AND p.net_income IS NOT NULL AND p.oci IS NOT NULL;
+INSERT INTO terms
+SELECT 'is_04_continuing_ops', pid, v, span, TRUE FROM own_lines WHERE statement = 'income'
+UNION ALL
+SELECT 'is_04_continuing_ops', pid, sum(v), span, FALSE FROM own_lines
+WHERE concept LIKE '%:line:is:%' GROUP BY pid, span HAVING count(*) >= 3
+UNION ALL
+SELECT 'is_04_continuing_ops', pid, v, span, TRUE FROM other_tags
+WHERE unit = 'USD' AND (concept = 'bridge:OtherLinesBelowPretax'
+   OR regexp_matches(concept, '^us-gaap:(MinorityInterestIn|IncomeLossFromEquityMethodInvestments|NetIncomeLossAttributableTo[A-Za-z]*Noncontrolling|PreferredStockDividendsIncomeStatementImpact|EquityMethodInvestment(OtherThanTemporaryImpairment|RealizedGainLossOnDisposal)|GainLoss[A-Za-z]*(RealEstate|Propert|EquityMethod))'));
 
--- is_11 — the same equation, all three consolidated (including noncontrolling interests)
+-- is_10 — ComprehensiveIncome = NetIncome + OtherComprehensiveIncome, all three the parent's share and at one span
+-- Also holds against NetIncomeToCommon (comprehensive income printed after the preferred dividends).  Where a parent figure
+-- is the whole company's exact figure rounded, the exact one is read.
 INSERT INTO checks
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.comp_income_incl_nci - (p.net_income_incl_nci + p.oci_incl_nci)) / nullif(abs(p.comp_income_incl_nci), 0) > i.tol
-           AND abs(p.comp_income_incl_nci - (p.net_income_incl_nci + p.oci_incl_nci)) / nullif(abs(p.comp_income_incl_nci), 0) <= 0.20
-           AND abs(p.comp_income_incl_nci - (p.net_income_incl_nci + p.oci_incl_nci)) > 10000, FALSE)
-FROM fact_pivot p
-JOIN identities i ON i.identity_key = 'is_11_comprehensive_income_consolidated'
-WHERE p.comp_income_incl_nci IS NOT NULL AND p.net_income_incl_nci IS NOT NULL AND p.oci_incl_nci IS NOT NULL;
-
--- eps_01 — NetIncomeToCommon ≈ EPSBasic × WeightedAvgSharesBasic   (FASB ASC 260)
--- EPS is printed to the cent, so a gap within one cent per share always passes (XBRL 2.1 §4.6.6).  Also holds when a filed
--- allocation to participating securities, the filed parent net income, or the filed to-common net income of the diluted
--- computation brings the numerator to EPS × shares within half a cent per share.
-INSERT INTO checks
-WITH income AS (
-    SELECT pid, net_income_to_common AS v FROM fact_pivot
-    UNION ALL
-    SELECT pid, net_income FROM fact_pivot WHERE net_income_span = eps_basic_span
+WITH exact AS (
+    SELECT pid,
+           unnest([comp_income, CASE WHEN abs(comp_income_incl_nci - comp_income) <= rounding([comp_income])
+                                     THEN comp_income_incl_nci END]) AS comp
+    FROM fact_pivot
 ),
-allocation AS (
-    SELECT pid, 0.0::DOUBLE AS v FROM fact_pivot
-    UNION ALL
-    SELECT b.pid, b.v FROM bridge b JOIN fact_pivot p ON p.pid = b.pid
-    WHERE b.kind = 'participating' AND b.span = p.eps_basic_span
-    UNION ALL
-    SELECT b.pid, -b.v FROM bridge b JOIN fact_pivot p ON p.pid = b.pid
-    WHERE b.kind = 'participating' AND b.span = p.eps_basic_span
+income AS (
+    SELECT pid, unnest([net_income, net_income_to_common,
+                        CASE WHEN abs(net_income_incl_nci - net_income) <= rounding([net_income])
+                             THEN net_income_incl_nci END]) AS v
+    FROM fact_pivot
+),
+other AS (
+    SELECT pid, unnest([oci, CASE WHEN abs(oci_incl_nci - oci) <= rounding([oci]) THEN oci_incl_nci END]) AS v
+    FROM fact_pivot
 ),
 closed AS (
-    SELECT p.pid
-    FROM fact_pivot p JOIN income n ON n.pid = p.pid JOIN allocation a ON a.pid = p.pid
-    WHERE abs((n.v - a.v) - p.eps_basic * p.was_basic) <= 0.005 * p.was_basic
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN bridge b ON b.pid = p.pid AND b.kind = 'participating'
-    WHERE abs((p.net_income_to_common - b.v) - p.eps_basic * p.was_basic) <= 0.005 * p.was_basic
-    UNION
-    SELECT p.pid
-    FROM fact_pivot p JOIN bridge b ON b.pid = p.pid AND b.kind = 'net_income_diluted' AND b.span = p.eps_basic_span
-    WHERE abs(b.v - p.eps_basic * p.was_basic) <= 0.005 * p.was_basic
+    SELECT DISTINCT c.pid
+    FROM exact c JOIN income n ON n.pid = c.pid JOIN other o ON o.pid = c.pid
+    WHERE abs(c.comp - (n.v + o.v)) <= greatest(10000, rounding([c.comp, n.v, o.v]))
 )
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       coalesce(
-               abs(p.net_income_to_common - p.eps_basic * p.was_basic) > 0.01 * p.was_basic
-           AND abs(p.net_income_to_common - p.eps_basic * p.was_basic) / nullif(abs(p.net_income_to_common), 0) > i.tol
-           AND abs(p.net_income_to_common - p.eps_basic * p.was_basic) / nullif(abs(p.net_income_to_common), 0) <= 0.05
-           AND c.pid IS NULL, FALSE)
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end, c.pid IS NULL
 FROM fact_pivot p
-JOIN identities i ON i.identity_key = 'eps_01_basic_eps_consistency'
+JOIN identities i ON i.identity_key = 'is_10_comprehensive_income'
 LEFT JOIN closed c ON c.pid = p.pid
-WHERE p.eps_basic IS NOT NULL AND p.was_basic > 0 AND abs(p.net_income_to_common) > 1.0;
+WHERE p.comp_income IS NOT NULL AND p.net_income IS NOT NULL AND p.oci IS NOT NULL
+  AND NOT coalesce(p.comp_span <> p.net_income_span OR p.comp_span <> p.oci_span, FALSE);
 
--- eps_03 — WeightedAvgSharesDiluted >= WeightedAvgSharesBasic   (FASB ASC 260-10-45)
+-- is_11 — the same equation, all three consolidated (including noncontrolling interests)
+-- The filed income of redeemable noncontrolling holders printed outside the total is a term.  Also holds where the statement
+-- starts from the parent's net income and the filing shows it, and with the company's own line.
+INSERT INTO candidates
+SELECT i.identity_key, p.pid,
+       CASE WHEN coalesce(
+                     abs(p.comp_income_incl_nci - (p.net_income + p.oci_incl_nci))
+                         <= rounding([p.comp_income_incl_nci, p.net_income, p.oci_incl_nci])
+                 AND abs(p.comp_income_incl_nci - p.comp_income_nci - p.comp_income)
+                         <= rounding([p.comp_income_incl_nci, p.comp_income_nci, p.comp_income])
+                 AND abs(p.net_income_incl_nci - p.net_income - p.net_income_nci)
+                         <= rounding([p.net_income_incl_nci, p.net_income, p.net_income_nci]), FALSE)
+            THEN 0 ELSE p.comp_income_incl_nci - (p.net_income_incl_nci + p.oci_incl_nci) END,
+       [p.comp_income_incl_nci, p.net_income_incl_nci, p.oci_incl_nci], 0, p.comp_incl_span
+FROM fact_pivot p
+JOIN identities i ON i.identity_key = 'is_11_comprehensive_income_consolidated'
+WHERE p.comp_income_incl_nci IS NOT NULL AND p.net_income_incl_nci IS NOT NULL AND p.oci_incl_nci IS NOT NULL
+  AND NOT coalesce(p.comp_incl_span <> p.net_incl_span OR p.comp_incl_span <> p.oci_incl_span, FALSE);
+
+INSERT INTO terms
+SELECT 'is_11_comprehensive_income_consolidated', pid, v, span, FALSE FROM own_lines
+WHERE statement IN ('comprehensive_income', 'income')
+UNION ALL
+SELECT 'is_11_comprehensive_income_consolidated', pid, v, span, FALSE FROM other_tags
+WHERE unit = 'USD' AND regexp_matches(concept, '(Income|Loss)[A-Za-z]*AttributableToRedeemableNoncontrollingInterest');
+
+-- is_12 — NetIncomeNCI carries the sign that makes the parent's and the whole company's income agree
+-- Fails only when the three figures do not close as filed and do close with the opposite sign.
 INSERT INTO checks
-SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end, p.was_basic > p.was_diluted
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
+       p.net_income_nci <> 0
+       AND abs(p.net_income_incl_nci - (p.net_income + p.net_income_nci))
+               > greatest(10000, rounding([p.net_income_incl_nci, p.net_income, p.net_income_nci]))
+       AND abs(p.net_income_incl_nci - (p.net_income - p.net_income_nci))
+               <= rounding([p.net_income_incl_nci, p.net_income, p.net_income_nci])
+FROM fact_pivot p
+JOIN identities i ON i.identity_key = 'is_12_minority_share_sign'
+WHERE p.net_income_incl_nci IS NOT NULL AND p.net_income IS NOT NULL AND p.net_income_nci IS NOT NULL
+  AND NOT coalesce(p.net_incl_span <> p.net_income_span OR p.net_incl_span <> p.nci_span, FALSE);
+
+-- is_13 — the same for comprehensive income
+INSERT INTO checks
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
+       p.comp_income_nci <> 0
+       AND abs(p.comp_income_incl_nci - (p.comp_income + p.comp_income_nci))
+               > greatest(10000, rounding([p.comp_income_incl_nci, p.comp_income, p.comp_income_nci]))
+       AND abs(p.comp_income_incl_nci - (p.comp_income - p.comp_income_nci))
+               <= rounding([p.comp_income_incl_nci, p.comp_income, p.comp_income_nci])
+FROM fact_pivot p
+JOIN identities i ON i.identity_key = 'is_13_minority_comprehensive_sign'
+WHERE p.comp_income_incl_nci IS NOT NULL AND p.comp_income IS NOT NULL AND p.comp_income_nci IS NOT NULL
+  AND NOT coalesce(p.comp_incl_span <> p.comp_span OR p.comp_incl_span <> p.comp_nci_span, FALSE);
+
+-- eps_01 — NetIncomeToCommon = EPSBasic × WeightedAvgSharesBasic   (FASB ASC 260), every term at one span
+-- Allowed: half a unit of the EPS per share (a cent, or a tenth of a cent where it shows one), half the count's unit times
+-- the EPS, and half the dollar unit (the units of the EPS note where published).  The numerator may be the income to common;
+-- that or the parent's net income less a filed allocation to participating securities; the net income itself where a filed
+-- allocation separates it from the income to common to the dollar; the diluted computation's or the EPS note's numerator.
+-- Participating shares filed apart come off the count; IFRS preference dividends off the profit; a reduction per share off
+-- the income; the company's own allocation line may explain it.  A basic EPS printed as a continuing and a discontinued part
+-- that add up to it carries one more half unit.  Small gap: 0.5 % of the income to common or one cent a share.
+INSERT INTO candidates
+WITH base AS (
+    SELECT p.*, i.identity_key
+    FROM fact_pivot p
+    JOIN identities i ON i.identity_key = 'eps_01_basic_eps_consistency'
+    WHERE p.eps_basic IS NOT NULL AND p.was_basic > 0 AND abs(p.net_income_to_common) > 1.0
+      AND NOT coalesce(p.eps_basic_span <> p.was_basic_span OR p.eps_basic_span <> p.to_common_span, FALSE)
+),
+allocation AS (
+    SELECT b.pid, abs(b.v) AS a FROM bridge b JOIN base p ON p.pid = b.pid
+    WHERE b.kind = 'participating' AND b.v <> 0 AND coalesce(b.span = p.eps_basic_span, TRUE)
+),
+-- An allocation that is already out of the income to common, to the dollar, is not taken off twice.
+deducted AS (
+    SELECT DISTINCT p.pid FROM base p JOIN allocation a ON a.pid = p.pid
+    WHERE p.net_income_span IS NOT DISTINCT FROM p.eps_basic_span
+      AND abs(p.net_income - p.net_income_to_common) > 1
+      AND abs(p.net_income - a.a - p.net_income_to_common) <= 1
+),
+numerators AS (
+    SELECT pid, net_income_to_common AS v FROM base
+    UNION ALL
+    SELECT p.pid, p.net_income_to_common - s.s * a.a
+    FROM base p JOIN allocation a ON a.pid = p.pid CROSS JOIN (VALUES (1), (-1)) s(s)
+    WHERE (p.net_income_to_common < 0 OR s.s = 1) AND p.pid NOT IN (SELECT pid FROM deducted)
+    UNION ALL
+    SELECT p.pid, p.net_income - s.s * a.a
+    FROM base p JOIN allocation a ON a.pid = p.pid CROSS JOIN (VALUES (1), (-1)) s(s)
+    WHERE (p.net_income < 0 OR s.s = 1) AND p.net_income_span IS NOT DISTINCT FROM p.eps_basic_span
+    UNION ALL
+    SELECT pid, net_income FROM base WHERE pid IN (SELECT pid FROM deducted)
+    UNION ALL
+    SELECT b.pid, b.v FROM bridge b JOIN base p ON p.pid = b.pid
+    WHERE b.kind IN ('net_income_diluted', 'note_numerator') AND coalesce(b.span = p.eps_basic_span, TRUE)
+    UNION ALL
+    SELECT p.pid, p.net_income_to_common - abs(b.v) FROM bridge b JOIN base p ON p.pid = b.pid
+    WHERE b.kind = 'preference_dividends' AND coalesce(b.span = p.eps_basic_span, TRUE)
+    UNION ALL
+    SELECT p.pid, p.net_income_to_common - abs(b.v) * p.was_basic FROM bridge b JOIN base p ON p.pid = b.pid
+    WHERE b.kind = 'eps_reduction' AND coalesce(b.span = p.eps_basic_span, TRUE)
+    UNION ALL
+    -- the basic count without the participating shares, with or without the income allocated to them
+    SELECT p.pid, p.net_income_to_common - x.a + p.eps_basic * b.v
+    FROM bridge b JOIN base p ON p.pid = b.pid
+    JOIN (SELECT pid, a FROM allocation UNION ALL SELECT pid, 0 FROM base) x ON x.pid = p.pid
+    WHERE b.kind = 'participating_shares' AND b.v > 0 AND b.v < p.was_basic AND coalesce(b.span = p.eps_basic_span, TRUE)
+)
+SELECT p.identity_key, p.pid, n.v - p.eps_basic * p.was_basic,
+       NULL,      -- the allowance of this sum is in eps_allowed, below
+       greatest(0.005 * abs(p.net_income_to_common), 0.01 * p.was_basic), p.eps_basic_span
+FROM base p JOIN numerators n ON n.pid = p.pid
+WHERE n.v IS NOT NULL;
+
+-- The allowance of the EPS sum is not the half-units of a list of figures, so it is kept apart.
+CREATE OR REPLACE TEMP TABLE eps_allowed AS
+SELECT p.pid,
+       (0.5 * power(10, -greatest(2, least(4, CASE
+             WHEN round(abs(p.eps_basic), 2) = round(abs(p.eps_basic), 4) THEN 2
+             WHEN round(abs(p.eps_basic), 3) = round(abs(p.eps_basic), 4) THEN 3 ELSE 4 END))))
+       * p.was_basic AS half_eps_times_shares,
+       abs(p.eps_basic) * coalesce((SELECT max(0.5 * b.v) FROM bridge b WHERE b.pid = p.pid AND b.kind = 'note_share_unit'),
+                                   0.5 * printed_unit(p.was_basic))
+       + coalesce((SELECT max(0.5 * b.v) FROM bridge b WHERE b.pid = p.pid AND b.kind = 'note_income_unit'),
+                  0.5 * printed_unit(p.net_income_to_common)) + 0.01 AS rest,
+       EXISTS (SELECT 1 FROM bridge c JOIN bridge d ON d.pid = c.pid AND d.kind = 'eps_discontinued'
+               WHERE c.pid = p.pid AND c.kind = 'eps_continuing' AND abs(c.v + d.v - p.eps_basic) < 1e-9) AS two_parts
+FROM fact_pivot p
+WHERE p.eps_basic IS NOT NULL AND p.was_basic > 0;
+
+INSERT INTO terms
+SELECT 'eps_01_basic_eps_consistency', pid, v, span, FALSE FROM own_lines
+WHERE statement = 'income' AND regexp_matches(lower(concept), 'participat|unvested|two-?class|allocat');
+
+-- eps_03 — WeightedAvgSharesDiluted >= WeightedAvgSharesBasic   (FASB ASC 260-10-45), both of the same span
+-- A basic count to the share beside a diluted one in thousands is compared in thousands.
+INSERT INTO checks
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
+       p.was_basic > p.was_diluted
+       AND NOT (p.was_diluted % 1000 = 0 AND p.was_basic % 1000 <> 0
+                AND p.was_basic - p.was_diluted <= rounding([p.was_diluted]))
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'eps_03_diluted_shares_ge_basic'
-WHERE p.was_basic IS NOT NULL AND p.was_diluted IS NOT NULL;
+WHERE p.was_basic IS NOT NULL AND p.was_diluted IS NOT NULL
+  AND NOT coalesce(p.was_basic_span <> p.was_diluted_span, FALSE);
 
--- ps_03 — the fiscal-period label is one of Q1, Q2, Q3, Q4, FY, TTM
+-- eps_04 — the average and the outstanding share count are on one scale: their ratio is not a thousand or a million
 INSERT INTO checks
 SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
-       p.fp NOT IN ('Q1', 'Q2', 'Q3', 'Q4', 'FY', 'TTM')
+       greatest(p.shares_outstanding / p.was_basic, p.was_basic / p.shares_outstanding) BETWEEN 900 AND 1100
+       OR greatest(p.shares_outstanding / p.was_basic, p.was_basic / p.shares_outstanding) BETWEEN 900000 AND 1100000
+FROM fact_pivot p
+JOIN identities i ON i.identity_key = 'eps_04_share_count_scale'
+WHERE p.was_basic > 0 AND p.shares_outstanding > 0;
+
+-- cf_01 — NetChangeInCash = operating + investing + financing + exchange rates + discontinued + other, at one span
+-- A missing exchange-rate, discontinued or other line counts as 0.  A filed or company line of the discontinued operations'
+-- cash or the exchange effect may close the sum.  Small gap: 1 % of the change in cash, or three printed units.
+INSERT INTO candidates
+WITH x AS (
+    SELECT p.*,
+           CASE WHEN coalesce(p.fx_span = p.cash_span, TRUE) THEN p.fx_effect END           AS fx,
+           CASE WHEN coalesce(p.cfd_span = p.cash_span, TRUE) THEN p.cf_discontinued END    AS disc,
+           CASE WHEN coalesce(p.cfx_span = p.cash_span, TRUE) THEN p.cf_other END           AS other
+    FROM fact_pivot p
+)
+SELECT i.identity_key, x.pid,
+       x.net_change_cash - (x.cfo + x.cfi + x.cff + coalesce(x.fx, 0) + coalesce(x.disc, 0) + coalesce(x.other, 0)),
+       [x.net_change_cash, x.cfo, x.cfi, x.cff, x.fx, x.disc, x.other],
+       greatest(0.01 * abs(x.net_change_cash),
+                3 * list_min(list_filter(list_transform([x.net_change_cash, x.cfo, x.cfi, x.cff],
+                                                        lambda v: printed_unit(v)), lambda u: u > 0))),
+       x.cash_span
+FROM x
+JOIN identities i ON i.identity_key = 'cf_01_big_five'
+WHERE x.net_change_cash IS NOT NULL AND x.cfo IS NOT NULL AND x.cfi IS NOT NULL AND x.cff IS NOT NULL
+  AND NOT coalesce(x.cash_span <> x.cfo_span OR x.cash_span <> x.cfi_span OR x.cash_span <> x.cff_span, FALSE);
+
+INSERT INTO terms
+SELECT 'cf_01_big_five', pid, v, span, FALSE FROM own_lines WHERE statement = 'cash_flow'
+UNION ALL
+SELECT 'cf_01_big_five', pid, v, span, FALSE FROM other_tags
+WHERE unit = 'USD' AND regexp_matches(concept, '^us-gaap:(EffectOfExchangeRateOnCash|NetCashProvidedByUsedInDiscontinuedOperations|CashProvidedByUsedIn[A-Za-z]*DiscontinuedOperations|EffectOfExchangeRate[A-Za-z]*DiscontinuedOperations)');
+
+-- ps_03 — the fiscal-period label is one of Q1-Q4, FY, TTM, H1, H2, M9, or T1 / T3 on a transition report (10-QT, 10-KT).
+-- The universe holds annual reports only, so T1 and T3 fail here.
+INSERT INTO checks
+SELECT i.identity_key, i.severity, p.entity_id, p.accession_id, p.period_end,
+       p.fp NOT IN ('Q1', 'Q2', 'Q3', 'Q4', 'FY', 'TTM', 'H1', 'H2', 'M9')
 FROM fact_pivot p
 JOIN identities i ON i.identity_key = 'ps_03_fiscal_period_valid'
 WHERE p.fp <> '';
+
+-- The verdict on the sums a filed line may explain.  A period fails when no reading of the sum closes within its rounding,
+-- the gap is over 10,000 (not for the EPS sum) and over the small-gap size, and no term (or, where allowed, no two terms
+-- together) makes up the gap.
+INSERT INTO checks
+WITH read AS (
+    SELECT c.identity_key, c.pid, c.gap, c.small, c.span,
+           CASE WHEN c.identity_key = 'eps_01_basic_eps_consistency'
+                THEN e.half_eps_times_shares * (CASE WHEN e.two_parts THEN 2 ELSE 1 END) + e.rest
+                ELSE rounding(c.figures) END AS allowed,
+           CASE WHEN c.identity_key = 'eps_01_basic_eps_consistency' THEN 0 ELSE 10000 END AS floor_value,
+           e.half_eps_times_shares
+    FROM candidates c
+    LEFT JOIN eps_allowed e ON e.pid = c.pid AND c.identity_key = 'eps_01_basic_eps_consistency'
+),
+period AS (
+    SELECT identity_key, pid,
+           bool_or(abs(gap) <= allowed OR abs(gap) <= floor_value
+                   OR coalesce(abs(gap) <= half_eps_times_shares, FALSE)) AS closes,
+           min(abs(gap)) <= max(small) AS is_small
+    FROM read GROUP BY identity_key, pid
+),
+open_sums AS (
+    SELECT r.* FROM read r
+    JOIN period p ON p.identity_key = r.identity_key AND p.pid = r.pid
+    WHERE NOT p.closes AND NOT coalesce(p.is_small, FALSE)
+),
+lines AS (
+    SELECT DISTINCT t.identity_key, t.pid, abs(t.v) AS v, t.span, t.pairs
+    FROM terms t WHERE t.v <> 0 AND (t.identity_key, t.pid) IN (SELECT identity_key, pid FROM open_sums)
+),
+explained AS (
+    SELECT o.identity_key, o.pid
+    FROM open_sums o JOIN lines a ON a.identity_key = o.identity_key AND a.pid = o.pid
+    WHERE coalesce(a.span = o.span, TRUE) AND abs(abs(o.gap) - a.v) <= o.allowed + rounding([a.v])
+    UNION
+    SELECT o.identity_key, o.pid
+    FROM open_sums o
+    JOIN lines a ON a.identity_key = o.identity_key AND a.pid = o.pid AND a.pairs
+    JOIN lines b ON b.identity_key = a.identity_key AND b.pid = a.pid AND b.pairs AND b.v > a.v
+    WHERE coalesce(a.span = o.span, TRUE) AND coalesce(b.span = o.span, TRUE)
+      AND least(abs(abs(o.gap) - (a.v + b.v)), abs(abs(o.gap) - (b.v - a.v))) <= o.allowed + rounding([a.v, b.v])
+)
+SELECT i.identity_key, i.severity, f.entity_id, f.accession_id, f.period_end,
+       NOT p.closes AND NOT coalesce(p.is_small, FALSE) AND x.pid IS NULL
+FROM period p
+JOIN identities i ON i.identity_key = p.identity_key
+JOIN fact_pivot f ON f.pid = p.pid
+LEFT JOIN (SELECT DISTINCT identity_key, pid FROM explained) x ON x.identity_key = p.identity_key AND x.pid = p.pid;
 
 -- sp_01 — TotalAssets > 0.  An empty shell (assets and total liabilities and equity both exactly 0, no positive asset
 -- line, liabilities that close against the equity) is an empty balance sheet, not a failure.
@@ -763,9 +1148,9 @@ SELECT i.identity_key, i.severity, s.entity_id, s.accession_id, s.period_end,
                 OR (s.liab IS NOT NULL
                     AND (s.total_equity IS NOT NULL OR s.parent_equity IS NOT NULL)
                     AND NOT coalesce(abs(s.liab + s.total_equity + coalesce(s.temp_equity, 0))
-                                     <= greatest(1000, 0.001 * greatest(abs(s.liab), abs(s.total_equity))), FALSE)
+                                     <= rounding([s.liab, s.total_equity, s.temp_equity]), FALSE)
                     AND NOT coalesce(abs(s.liab + s.parent_equity + coalesce(s.temp_equity, 0))
-                                     <= greatest(1000, 0.001 * greatest(abs(s.liab), abs(s.parent_equity))), FALSE))), FALSE)
+                                     <= rounding([s.liab, s.parent_equity, s.temp_equity]), FALSE))), FALSE)
 FROM s
 JOIN identities i ON i.identity_key = 'sp_01_total_assets_positive';
 

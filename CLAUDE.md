@@ -25,7 +25,7 @@ Public hub of Valuein: docs, examples, notebooks, MCP-registry manifest; no SDK,
 ```bash
 # always uv run, never bare python; no ruff config is checked in, so pass the line length (CONTRIBUTING.md: 100)
 uv run ruff check examples/ scripts/ --fix --line-length 100 && uv run ruff format examples/ scripts/ --line-length 100
-uv run --with 'pytest>=8,<10' --with pandas pytest tests -q            # publish guard, as in CI
+uv run --with 'pytest>=8,<10' --with pandas --with 'duckdb>=1.4,<2' pytest tests -q            # publish guard, as in CI
 uv run python scripts/generate_catalog.py                # network; rewrites docs/data_catalog.{md,json} + DATA_CATALOG.xlsx
 uv run python scripts/sync_mcp_manifest.py --check       # exit 1 stale, 3 publish guard refused, 4 manifest lacks agent contract
 MCP_MANIFEST_PATH=/path/to/manifest.json uv run python scripts/sync_mcp_manifest.py   # render from an explicit file (beats the sibling + URL)
@@ -67,7 +67,7 @@ Columns: `docs/schema.json` (public subset); query patterns: `docs/QUERY_COOKBOO
 - ⚠️ `fact.restated` is computed on the warehouse's current state, not PIT: informational only (`docs/schema.json`).
 - Survivorship-free: keep non-`ACTIVE` `entity.status` rows and securities with `valid_to IS NOT NULL`; do not restrict history to `is_active`.
 - Valuein serves SEC EDGAR data only: no stock-price tables, price methods or price tools. Never add an example, notebook or doc that reads, describes or implies one.
-- Use canonical `fact.standard_concept` names (`TotalRevenue`, `NetIncome`, `OperatingCashFlow`, `CAPEX`, `StockholdersEquity`; list in `docs/data_catalog.md`), not raw tags (`fact.concept`). `COALESCE(derived_quarterly_value, numeric_value)` for cash flow, `ABS(capex)`, `NULLIF(denominator, 0)`.
+- Use canonical `fact.standard_concept` names (`TotalRevenue`, `NetIncome`, `OperatingCashFlow`, `CAPEX`, `ParentEquity`; list in `docs/data_catalog.md`), not raw tags (`fact.concept`). `COALESCE(derived_quarterly_value, numeric_value)` for cash flow, `ABS(capex)`, `NULLIF(denominator, 0)`.
 - ⚠️ The `valuation` table is gone (schema 3.0.0, `data-pipeline:parquet_schema.py`): write no example against it; DCFs come from `client.dcf()` (local, every input traced; notebook 10) or MCP `compute_dcf`. The SDK has no `generate_*` document proxies: files come from the Workspace or the MCP tools.
 
 ## Examples and notebooks

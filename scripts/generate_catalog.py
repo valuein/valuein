@@ -95,14 +95,14 @@ class CatalogError(RuntimeError):
 #
 # Each entry is ``(ratio_name, category, unit, ttm_available, description)``.
 # TTM (trailing-twelve-month) rows exist ONLY where ``ttm_available=True``:
-# profitability, per_share, liquidity, efficiency, leverage, three forensic
+# profitability, per_share, liquidity, efficiency, leverage, valuation, three forensic
 # scores, and the sector-percentile ranks of those ratios.  growth (CAGR) and
 # the rest of forensic are annual-only (one snapshot per fiscal year).
 # ---------------------------------------------------------------------------
 
 # Categories whose ratios are materialized for BOTH FY and TTM periods.
 _TTM_CATEGORIES = frozenset(
-    {"profitability", "per_share", "liquidity", "efficiency", "leverage"}
+    {"profitability", "per_share", "liquidity", "efficiency", "leverage", "valuation"}
 )
 # Forensic ratios with TTM rows; the Piotroski and Beneish scores compare two fiscal years.
 _TTM_FORENSIC = frozenset({"altman_z_prime", "altman_z_double_prime", "sloan_accruals"})
@@ -114,6 +114,7 @@ _RATIO_CATEGORY_ORDER = [
     "liquidity",
     "efficiency",
     "leverage",
+    "valuation",
     "forensic",
     "growth",
     "rank",
@@ -126,38 +127,41 @@ _RATIO_CATEGORY_LABELS = {
     "liquidity": "Liquidity",
     "efficiency": "Efficiency",
     "leverage": "Leverage",
+    "valuation": "Reference values without a share price",
     "forensic": "Forensic",
     "growth": "Growth / CAGR",
     "rank": "Sector Percentile Ranks",
 }
 
-# --- profitability (32) — TTM available -----------------------------------
+# --- profitability — TTM available -----------------------------------
 _PROFITABILITY_RATIOS: list[tuple[str, str, str]] = [
     ("gross_profit_margin", "ratio", "Gross profit divided by revenue."),
     ("operating_margin", "ratio", "Operating income divided by revenue."),
     ("net_margin", "ratio", "Net income divided by revenue."),
     ("pretax_income_margin", "ratio", "Pre-tax income divided by revenue."),
     ("cost_of_revenue_margin", "ratio", "Cost of revenue divided by revenue."),
-    ("opex_margin", "ratio", "Operating expenses divided by revenue."),
+    ("opex_margin", "ratio", "Operating expenses as the income statement totals them, divided by revenue. A company that states no cost of sales, such as a utility or an online travel agency, has all its operating costs in that total."),
     ("da_margin", "ratio", "Depreciation & amortization divided by revenue."),
     ("interest_expense_margin", "ratio", "Interest expense divided by revenue."),
     ("net_interest_income_to_revenue", "ratio", "Net interest income divided by revenue."),
     ("net_interest_margin", "ratio", "Bank years only: net interest income divided by average total assets (the spread)."),
     ("sga_margin", "ratio", "Selling, general & administrative expense divided by revenue."),
-    ("total_expense_margin", "ratio", "Total expenses divided by revenue."),
+    ("total_expense_margin", "ratio", "All costs and expenses as the income statement totals them, cost of sales included, divided by revenue; revenue less operating income where no total is filed."),
     ("rd_margin", "ratio", "Research & development expense divided by revenue."),
     ("ocf_margin", "ratio", "Operating cash flow divided by revenue."),
     ("fcf_margin", "ratio", "Free cash flow divided by revenue."),
     ("roic", "ratio", "Return on invested capital — NOPAT divided by invested capital."),
-    ("invested_capital", "USD", "Total invested capital (debt + equity, net of cash)."),
+    ("invested_capital", "USD", "Total assets less cash, short-term investments and non-interest-bearing current liabilities."),
     ("nopat", "USD", "Net operating profit after tax."),
     ("return_on_assets", "ratio", "Net income divided by average total assets."),
-    ("return_on_equity", "ratio", "Net income divided by average shareholders' equity."),
+    ("return_on_equity", "ratio", "Net income to common shareholders divided by average common shareholders' equity."),
+    ("return_on_parent_equity", "ratio", "Net income divided by average shareholders' equity, preferred stock included."),
+    ("return_on_total_equity", "ratio", "Net income including noncontrolling interests divided by average total equity."),
     ("ebitda", "USD", "Earnings before interest, taxes, depreciation & amortization."),
     ("ebitda_margin", "ratio", "EBITDA divided by revenue."),
     ("roce", "ratio", "Return on capital employed — EBIT divided by capital employed."),
     ("roce_nopat", "ratio", "Return on capital employed computed on NOPAT instead of EBIT."),
-    ("return_on_tangible_equity", "ratio", "Net income divided by tangible shareholders' equity."),
+    ("return_on_tangible_equity", "ratio", "Net income to common shareholders divided by year-end common equity less goodwill and intangible assets."),
     ("effective_tax_rate", "ratio", "Income-tax expense divided by pre-tax income."),
     ("tax_burden", "ratio", "DuPont tax burden — net income divided by pre-tax income."),
     ("interest_burden", "ratio", "DuPont interest burden — pre-tax income divided by EBIT."),
@@ -174,7 +178,7 @@ _PROFITABILITY_RATIOS: list[tuple[str, str, str]] = [
 
 # --- per_share (11) — TTM available ---------------------------------------
 _PER_SHARE_RATIOS: list[tuple[str, str, str]] = [
-    ("book_value_per_share", "USD/share", "Shareholders' equity divided by diluted shares."),
+    ("book_value_per_share", "USD/share", "Common shareholders' equity divided by common shares outstanding at the balance date."),
     (
         "retained_earnings_per_share",
         "USD/share",
@@ -186,14 +190,14 @@ _PER_SHARE_RATIOS: list[tuple[str, str, str]] = [
         "Owner earnings (Buffett definition) divided by diluted shares.",
     ),
     ("fcf_per_share", "USD/share", "Free cash flow divided by diluted shares."),
-    ("dividends_per_share", "USD/share", "Cash dividends declared divided by diluted shares."),
+    ("dividends_per_share", "USD/share", "Cash dividends paid to common shareholders divided by diluted shares."),
     ("sales_per_share", "USD/share", "Revenue divided by diluted shares."),
-    ("cash_per_share", "USD/share", "Cash & equivalents divided by diluted shares."),
+    ("cash_per_share", "USD/share", "Cash, cash equivalents and short-term investments divided by diluted shares."),
     ("ebitda_per_share", "USD/share", "EBITDA divided by diluted shares."),
     (
         "tangible_book_value_per_share",
         "USD/share",
-        "Tangible shareholders' equity divided by diluted shares.",
+        "Common equity less goodwill and intangible assets, divided by common shares outstanding at the balance date.",
     ),
     ("eps_basic", "USD/share", "Basic earnings per share."),
     ("eps_diluted", "USD/share", "Diluted earnings per share."),
@@ -209,28 +213,28 @@ _LIQUIDITY_RATIOS: list[tuple[str, str, str]] = [
     ),
     ("cash_ratio", "ratio", "Cash & equivalents divided by current liabilities."),
     ("working_capital", "USD", "Current assets minus current liabilities."),
-    ("net_working_capital", "USD", "Operating working capital, net of cash and debt."),
+    ("net_working_capital", "USD", "Current assets less cash, minus current liabilities less all debt due within a year."),
 ]
 
 # --- efficiency (15) — TTM available --------------------------------------
 _EFFICIENCY_RATIOS: list[tuple[str, str, str]] = [
-    ("days_sales_outstanding", "days", "Average collection period on receivables."),
-    ("days_inventory_outstanding", "days", "Average days inventory is held before sale."),
-    ("days_payable_outstanding", "days", "Average days taken to pay suppliers."),
+    ("days_sales_outstanding", "days", "Average collection period on receivables, on the closing balance."),
+    ("days_inventory_outstanding", "days", "Average days inventory is held before sale, on the closing balance."),
+    ("days_payable_outstanding", "days", "Average days taken to pay suppliers, on the closing balance."),
     (
         "cash_conversion_cycle",
         "days",
         "DSO + DIO − DPO — days to convert investments into cash.",
     ),
     ("cash_to_earnings", "ratio", "Operating cash flow divided by net income."),
-    ("capex_to_depreciation", "ratio", "Capital expenditure divided by depreciation."),
+    ("capex_to_depreciation", "ratio", "Capital expenditure divided by depreciation and amortization."),
     ("capex_to_revenue", "ratio", "Capital expenditure divided by revenue."),
     ("asset_turnover", "ratio", "Revenue divided by average total assets."),
     ("equity_multiplier", "ratio", "DuPont leverage — average assets divided by average equity."),
     (
         "defensive_interval_ratio",
         "days",
-        "Days of operating expenses covered by liquid assets.",
+        "Days of cost of revenue, SG&A and R&D covered by cash, short-term investments and receivables.",
     ),
     ("fixed_asset_turnover", "ratio", "Revenue divided by average net fixed assets."),
     ("inventory_turnover", "ratio", "Cost of revenue divided by average inventory."),
@@ -242,30 +246,40 @@ _EFFICIENCY_RATIOS: list[tuple[str, str, str]] = [
 # --- leverage (14) — TTM available ----------------------------------------
 _LEVERAGE_RATIOS: list[tuple[str, str, str]] = [
     ("gross_debt", "USD", "Total interest-bearing debt (short + long term)."),
-    ("net_debt", "USD", "Gross debt minus cash & equivalents."),
-    ("net_debt_to_ebitda", "ratio", "Net debt divided by EBITDA."),
+    ("net_debt", "USD", "Gross debt minus cash, cash equivalents and short-term investments."),
+    ("net_debt_to_ebitda", "ratio", "Net debt (gross debt minus cash, cash equivalents and short-term investments) divided by EBITDA."),
     ("liabilities_to_assets", "ratio", "Total liabilities divided by total assets."),
     ("debt_to_assets", "ratio", "Gross debt divided by total assets."),
-    ("debt_to_equity", "ratio", "Gross debt divided by shareholders' equity."),
-    ("liabilities_to_equity", "ratio", "Total liabilities divided by shareholders' equity."),
+    ("debt_to_equity", "ratio", "Gross debt divided by total equity, noncontrolling interests included."),
+    ("liabilities_to_equity", "ratio", "Total liabilities divided by total equity, noncontrolling interests included."),
     (
         "long_term_debt_to_equity",
         "ratio",
-        "Long-term debt divided by shareholders' equity.",
+        "Long-term debt divided by total equity, noncontrolling interests included.",
     ),
     ("interest_coverage", "ratio", "EBIT divided by interest expense."),
     ("debt_to_capital", "ratio", "Gross debt divided by total capital (debt + equity)."),
     (
         "long_term_debt_to_capital",
         "ratio",
-        "Long-term debt divided by total capital.",
+        "Long-term debt divided by total capital (all debt + equity).",
     ),
     ("ebitda_interest_coverage", "ratio", "EBITDA divided by interest expense."),
     ("cash_flow_to_debt", "ratio", "Operating cash flow divided by gross debt."),
     ("dividend_coverage", "ratio", "Net income divided by dividends paid."),
 ]
 
-# --- forensic (5) — TTM for _TTM_FORENSIC ----------------------------------
+# --- valuation — TTM available; no share price in either --------------------
+_VALUATION_RATIOS: list[tuple[str, str, str]] = [
+    ("graham_number", "USD/share", "Graham number: square root of 22.5 x diluted EPS x book value per share."),
+    (
+        "ncav_per_share",
+        "USD/share",
+        "Net current asset value per share: current assets less all liabilities and preferred stock, divided by diluted shares.",
+    ),
+]
+
+# --- forensic — TTM for _TTM_FORENSIC ----------------------------------
 _FORENSIC_RATIOS: list[tuple[str, str, str]] = [
     ("piotroski_f_score", "score", "Piotroski F-Score (0–9) — fundamental strength."),
     ("altman_z_prime", "score", "Altman Z'-Score for private/non-listed manufacturers."),
@@ -274,7 +288,7 @@ _FORENSIC_RATIOS: list[tuple[str, str, str]] = [
         "score",
         "Altman Z''-Score for non-manufacturers / emerging markets.",
     ),
-    ("beneish_m_score", "score", "Beneish M-Score — earnings-manipulation probability."),
+    ("beneish_m_score", "score", "Beneish M-Score: above -1.78 the accounts resemble those of known manipulators; a score, not a probability."),
     ("sloan_accruals", "ratio", "Sloan accrual ratio — accrual vs cash earnings quality."),
 ]
 
@@ -287,7 +301,7 @@ _GROWTH_BASE_METRICS: list[str] = [
     "ebitda",
     "eps",
     "total_assets",
-    "equity",
+    "common_equity",
     "bvps",
     "owner_earnings",
     "fcfps",
@@ -302,7 +316,7 @@ _GROWTH_METRIC_LABELS: dict[str, str] = {
     "ebitda": "EBITDA",
     "eps": "diluted EPS",
     "total_assets": "total assets",
-    "equity": "shareholders' equity",
+    "common_equity": "common shareholders' equity",
     "bvps": "book value per share",
     "owner_earnings": "owner earnings",
     "fcfps": "free cash flow per share",
@@ -370,6 +384,7 @@ def _build_ratios() -> list[dict]:
     _add("liquidity", _LIQUIDITY_RATIOS)
     _add("efficiency", _EFFICIENCY_RATIOS)
     _add("leverage", _LEVERAGE_RATIOS)
+    _add("valuation", _VALUATION_RATIOS)
     _add("forensic", _FORENSIC_RATIOS)
 
     # Growth / CAGR — expanded mechanically (12 × 5 = 60), annual-only.
@@ -421,9 +436,12 @@ _RATIO_FY_TTM_NOTE = (
     "company. TTM is the sum/normalization of the latest four reported quarters, "
     "dated at the entity's most recent quarter close, so it is the most-current "
     "read; FY rows are dated at fiscal-year close. TTM rows exist ONLY for the "
-    "profitability, per_share, liquidity, efficiency, and leverage categories, for "
+    "profitability, per_share, liquidity, efficiency, leverage, and valuation categories, for "
     "`altman_z_prime`, `altman_z_double_prime` and `sloan_accruals`, and for the "
     "sector-percentile ranks of those ratios; everything else is annual-only. "
+    "A ratio over an average balance uses the average of the opening and closing balance on "
+    "annual rows, and the closing balance on trailing rows and in a company's first year. "
+    "Money and per-share ratios are in the currency the company reports in (`ratio.currency`). "
     "Always filter on a single period (e.g. `WHERE is_ttm = FALSE`, or "
     "`WHERE fiscal_period = 'FY'`); a raw `read_table('ratio')` query that does NOT "
     "filter `is_ttm` / `fiscal_period` returns FY + TTM rows for the same metric and "

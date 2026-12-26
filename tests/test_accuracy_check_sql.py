@@ -145,7 +145,7 @@ def failed(tmp_path: Path) -> Callable[[list[Row]], set[str]]:
     """Run the whole script on one made-up annual report and return the identities it fails."""
     duckdb = pytest.importorskip("duckdb")
 
-    def run(rows: list[Row]) -> set[str]:
+    def run(rows: list[Row], fiscal_period: str = "FY") -> set[str]:
         con = duckdb.connect()
         con.execute("CREATE TABLE index_membership AS SELECT '1' AS cik, 'SP500' AS index_name")
         con.execute(
@@ -162,13 +162,16 @@ def failed(tmp_path: Path) -> Callable[[list[Row]], set[str]]:
             "entity_id VARCHAR DEFAULT '1', accession_id VARCHAR DEFAULT 'a-1', unit VARCHAR DEFAULT 'USD', "
             "period_start DATE, period_end DATE DEFAULT '2024-12-31', fiscal_period VARCHAR DEFAULT 'FY', "
             "period_span_days INTEGER, is_cumulative BOOLEAN DEFAULT FALSE, derivation_type VARCHAR, "
-            "accepted_at TIMESTAMP DEFAULT '2025-02-14 21:00:00')"
+            "accepted_at TIMESTAMP DEFAULT '2025-02-14 21:00:00', statement_type VARCHAR)"
         )
         con.executemany(
             "INSERT INTO fact (concept, standard_concept, priority, numeric_value, data_quality) "
             "VALUES (?, ?, ?, ?, ?)",
             rows,
         )
+        con.execute("UPDATE fact SET fiscal_period = ?", [fiscal_period])
+        con.execute("UPDATE fact SET unit = 'shares' WHERE standard_concept LIKE '%Shares%'")
+        con.execute("UPDATE fact SET unit = 'USD/shares' WHERE standard_concept LIKE 'EPS%'")
         for table in ("fact", "filing", "entity", "index_membership"):
             con.execute(f"COPY {table} TO '{tmp_path / table}' (FORMAT parquet)")
         con.execute(f"SET VARIABLE valuein_bucket_base = '{tmp_path}'")
@@ -210,6 +213,248 @@ def test_a_figure_that_stands_for_no_line_closes_no_gap(failed: Callable[[list[R
     """The lines read by their tag are the filing's lines: land closes the property gap only when it is one."""
     assert failed([*PROPERTY, ("us-gaap:Land", "Other", 0, 50e6, "standard")]) == set()
     assert failed([*PROPERTY, ("us-gaap:Land", "Other", 0, 50e6, "filed_wrong")]) == {"bs_07_ppe_net"}
+
+
+def _f(standard_concept: str, value: float, concept: str = "") -> Row:
+    """The elected row of one line; a value is in millions unless the line counts shares or is per share."""
+    scale = 1 if "Shares" in standard_concept or standard_concept.startswith("EPS") else 1e6
+    return (concept or f"us-gaap:{standard_concept}", standard_concept, 1, value * scale, "standard")
+
+
+def _line(concept: str, value: float) -> Row:
+    """A filed line that no concept carries, in millions."""
+    return (concept, "Other", 0, value * 1e6, "standard")
+
+
+def _sheet(assets: float, liabilities: float, equity: float) -> list[Row]:
+    """The three totals of a balance sheet."""
+    return [_f("TotalAssets", assets), _f("TotalLiabilities", liabilities), _f("TotalEquity", equity)]
+
+
+def _sum(**lines: float) -> list[Row]:
+    """One elected row per standard concept."""
+    return [_f(name, value) for name, value in lines.items()]
+
+
+def _eps(income: float, eps: float, shares: float) -> list[Row]:
+    """The three figures of the basic EPS sum; the income is in millions."""
+    return [_f("NetIncomeToCommon", income), _f("EPSBasic", eps), _f("WeightedAvgSharesBasic", shares)]
+
+
+def _cash(change: float) -> list[Row]:
+    """A cash-flow statement whose three activities add up to 300 million."""
+    return _sum(NetChangeInCash=change, OperatingCashFlow=500, InvestingCashFlow=-300, FinancingCashFlow=100)
+
+
+#: (case, rule, a filing that fails it, a filing that passes it).
+CASES: list[tuple[str, str, list[Row], list[Row]]] = [
+    ("a gap of any size", "bs_01_accounting_equation", _sheet(1000, 400, 300), _sheet(1000, 400, 600)),
+    (
+        "up to 0.5% of assets is a small gap",
+        "bs_01_accounting_equation",
+        _sheet(10_000, 6_000, 3_900),
+        _sheet(10_000, 6_000, 3_960),
+    ),
+    (
+        "the company's own line",
+        "bs_01_accounting_equation",
+        _sheet(1000, 400, 500),
+        [*_sheet(1000, 400, 500), _line("html:line:bs:mezzanine:preferred-units", 100)],
+    ),
+    (
+        "published temporary equity is a term",
+        "bs_01_accounting_equation",
+        [*_sheet(1000, 400, 600), _f("TemporaryEquity", 100)],
+        [*_sheet(1000, 400, 500), _f("TemporaryEquity", 100)],
+    ),
+    (
+        "no size bound",
+        "bs_02_assets_partition",
+        _sum(TotalAssets=1000, CurrentAssets=400, TotalNoncurrentAssets=500),
+        _sum(TotalAssets=1000, CurrentAssets=400, TotalNoncurrentAssets=599),
+    ),
+    (
+        "no size bound",
+        "bs_03_liabilities_partition",
+        _sum(TotalLiabilities=1000, TotalCurrentLiabilities=400, TotalNoncurrentLiabilities=50),
+        _sum(TotalLiabilities=1000, TotalCurrentLiabilities=400, TotalNoncurrentLiabilities=600),
+    ),
+    (
+        "no size bound",
+        "bs_04_liab_and_equity_eq_assets",
+        _sum(TotalAssets=1000, TotalLiabilitiesAndEquity=1200),
+        _sum(TotalAssets=1000, TotalLiabilitiesAndEquity=1001),
+    ),
+    (
+        "no size bound, and an own line",
+        "bs_07_ppe_net",
+        _sum(PPENet=900, PPEGross=1000, AccumulatedDepreciation=400),
+        [
+            *_sum(PPENet=900, PPEGross=1000, AccumulatedDepreciation=400),
+            _line("html:line:bs:assets:nuclear-fuel", 300),
+        ],
+    ),
+    (
+        "the printed lines between gross and net",
+        "bs_07_ppe_net",
+        _sum(PPENet=900, PPEGross=1000, AccumulatedDepreciation=400),
+        [*_sum(PPENet=900, PPEGross=1000, AccumulatedDepreciation=400), _line("bridge:PropertyStatedNet", 300)],
+    ),
+    (
+        "a part above its total",
+        "bs_10_part_within_total",
+        _sum(TotalLiabilities=46, TotalCurrentLiabilities=6032),
+        _sum(TotalLiabilities=6032, TotalCurrentLiabilities=46),
+    ),
+    (
+        "the company's own line",
+        "is_01_gross_profit",
+        _sum(TotalRevenue=1000, CostOfRevenue=600, GrossProfit=300),
+        [
+            *_sum(TotalRevenue=1000, CostOfRevenue=600, GrossProfit=300),
+            _line("html:line:is:costs:restructuring-cost-of-sales", 100),
+        ],
+    ),
+    (
+        "a larger revenue line never clears it",
+        "is_01_gross_profit",
+        [
+            *_sum(TotalRevenue=1000, CostOfRevenue=600, GrossProfit=500),
+            ("us-gaap:Revenues", "TotalRevenue", 0, 1100e6, "standard"),
+        ],
+        [
+            *_sum(TotalRevenue=1000, CostOfRevenue=600, GrossProfit=300),
+            ("us-gaap:Revenues", "TotalRevenue", 0, 900e6, "standard"),
+        ],
+    ),
+    (
+        "no size bound",
+        "is_04_continuing_ops",
+        _sum(PretaxIncome=1000, IncomeTaxExpense=200, IncomeContinuingOps=500),
+        [
+            *_sum(PretaxIncome=1000, IncomeTaxExpense=200, IncomeContinuingOps=500),
+            _line("html:line:is:below-tax:minority-interest", -300),
+        ],
+    ),
+    (
+        "two or more printed lines",
+        "is_04_continuing_ops",
+        [
+            *_sum(PretaxIncome=1000, IncomeTaxExpense=200, IncomeContinuingOps=500),
+            _line("html:line:is:below-tax:minority-interest", -100),
+        ],
+        [
+            *_sum(PretaxIncome=1000, IncomeTaxExpense=200, IncomeContinuingOps=500),
+            _line("html:line:is:below-tax:minority-interest", -100),
+            _line("html:line:is:below-tax:trust-distributions", -200),
+        ],
+    ),
+    (
+        "no size bound",
+        "is_10_comprehensive_income",
+        _sum(ComprehensiveIncome=1000, NetIncome=500, OtherComprehensiveIncome=100),
+        _sum(ComprehensiveIncome=1000, NetIncome=950, NetIncomeToCommon=900, OtherComprehensiveIncome=100),
+    ),
+    (
+        "no size bound",
+        "is_11_comprehensive_income_consolidated",
+        _sum(
+            ComprehensiveIncomeIncludingNCI=1000,
+            NetIncomeIncludingNCI=500,
+            OtherComprehensiveIncomeIncludingNCI=100,
+        ),
+        _sum(
+            ComprehensiveIncomeIncludingNCI=1000,
+            NetIncomeIncludingNCI=900,
+            OtherComprehensiveIncomeIncludingNCI=100,
+        ),
+    ),
+    (
+        "the minority's share with the wrong sign",
+        "is_12_minority_share_sign",
+        _sum(NetIncomeIncludingNCI=890, NetIncome=941, NetIncomeNCI=51),
+        _sum(NetIncomeIncludingNCI=992, NetIncome=941, NetIncomeNCI=51),
+    ),
+    (
+        "the minority's share with the wrong sign",
+        "is_13_minority_comprehensive_sign",
+        _sum(ComprehensiveIncomeIncludingNCI=30_536, ComprehensiveIncome=30_087, ComprehensiveIncomeNCI=-449),
+        _sum(ComprehensiveIncomeIncludingNCI=30_536, ComprehensiveIncome=30_087, ComprehensiveIncomeNCI=449),
+    ),
+    (
+        "no size bound, and the numerator the EPS note prints",
+        "eps_01_basic_eps_consistency",
+        _eps(1000, 2.0, 400e6),
+        [*_eps(1000, 2.0, 400e6), _line("bridge:NetIncomeAllocatedToCommon", 800)],
+    ),
+    (
+        "half a cent a share is rounding, more than the small gap is not",
+        "eps_01_basic_eps_consistency",
+        _eps(1000, 2.45, 400e6),
+        _eps(1000, 2.51, 400e6),
+    ),
+    (
+        "a count without its scale",
+        "eps_04_share_count_scale",
+        [_f("WeightedAvgSharesBasic", 189_601_000), _f("CommonSharesOutstanding", 189_847)],
+        [_f("WeightedAvgSharesBasic", 189_601_000), _f("CommonSharesOutstanding", 189_847_000)],
+    ),
+    (
+        "a basic count to the share beside a diluted one in thousands",
+        "eps_03_diluted_shares_ge_basic",
+        [_f("WeightedAvgSharesBasic", 27_749_037), _f("WeightedAvgSharesDiluted", 27_748_000)],
+        [_f("WeightedAvgSharesBasic", 27_748_037), _f("WeightedAvgSharesDiluted", 27_748_000)],
+    ),
+    ("the sum of the statement", "cf_01_big_five", _cash(500), _cash(300)),
+    ("the exchange-rate line", "cf_01_big_five", _cash(350), [*_cash(350), _f("FXEffectOnCash", 50)]),
+    (
+        "the company's own line",
+        "cf_01_big_five",
+        _cash(350),
+        [*_cash(350), _line("html:line:cf:other:cash-held-for-sale", 50)],
+    ),
+    (
+        "a third class of equity",
+        "eq_01_total_parent_nci",
+        _sum(TotalEquity=25_050, ParentEquity=23_595, NoncontrollingInterest=1_262),
+        _sum(TotalEquity=25_050, ParentEquity=23_595, NoncontrollingInterest=1_262, PreferredEquity=193),
+    ),
+    (
+        "a printed equity line no concept carries",
+        "eq_01_total_parent_nci",
+        _sum(TotalEquity=25_050, ParentEquity=23_595, NoncontrollingInterest=1_262),
+        [
+            *_sum(TotalEquity=25_050, ParentEquity=23_595, NoncontrollingInterest=1_262),
+            _line("us-gaap:DeferredCompensationEquity", 193),
+        ],
+    ),
+    (
+        "preferred printed outside the shareholders' equity",
+        "eq_02_parent_common_preferred",
+        _sum(ParentEquity=1000, CommonEquity=900, PreferredEquity=200),
+        _sum(ParentEquity=900, CommonEquity=900, PreferredEquity=200, TotalEquity=900),
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("rule", "wrong", "right"), [case[1:] for case in CASES], ids=[f"{case[1]} {case[0]}" for case in CASES]
+)
+def test_a_rule_fails_and_passes_as_published(
+    failed: Callable[..., set[str]], rule: str, wrong: list[Row], right: list[Row]
+) -> None:
+    """One made-up filing that breaks the rule and one that meets it, as its description says."""
+    assert rule in failed(wrong)
+    assert rule not in failed(right)
+
+
+def test_the_fiscal_period_labels_are_the_published_ones(failed: Callable[..., set[str]]) -> None:
+    """Half years and nine months are labels; a transition period is one only on a transition report."""
+    rows = [_f("TotalAssets", 1000)]
+    for label in ("H1", "H2", "M9"):
+        assert failed(rows, label) == set(), label
+    for label in ("T1", "H3"):
+        assert failed(rows, label) == {"ps_03_fiscal_period_valid"}, label
 
 
 def test_the_workflow_installs_duckdb() -> None:
