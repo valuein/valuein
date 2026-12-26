@@ -54,33 +54,33 @@ Seven families, every rule tied to a citation. Only the error-severity rules can
 
 | Family | Active | Error severity | Examples | Source |
 |---|---:|---:|---|---|
-| **Balance sheet** | 14 | 9 | `TotalAssets = TotalLiabilities + TotalEquity`; `CurrentAssets + TotalNoncurrentAssets = TotalAssets`; `TotalEquity = ParentEquity + NoncontrollingInterest` | FASB ASC 210, 810; Penman §8.1 |
-| **Income statement** | 11 | 4 | `TotalRevenue - CostOfRevenue = GrossProfit`; `PretaxIncome - IncomeTaxExpense = IncomeContinuingOps`; `NetIncome + OtherComprehensiveIncome = ComprehensiveIncome` | FASB ASC 220, 740, 810; Penman §9 |
-| **EPS / shares** | 3 | 2 | `NetIncomeToCommon ≈ EPSBasic × WeightedAvgSharesBasic` (XBRL-decimals-aware); diluted shares ≥ basic shares | FASB ASC 260; XBRL spec §4.6.6 |
-| **Cash flow** | 6 | 0 | `NetChangeInCash = CFO + CFI + CFF + FX`; sign-convention checks on CapEx / dividends / buybacks | FASB ASC 230; IAS 7.45 |
+| **Balance sheet** | 15 | 10 | `TotalAssets = TotalLiabilities + TemporaryEquity + TotalEquity`; `CurrentAssets + TotalNoncurrentAssets = TotalAssets`; `TotalEquity = ParentEquity + NoncontrollingInterest` | FASB ASC 210, 810; Penman §8.1 |
+| **Income statement** | 13 | 6 | `TotalRevenue - CostOfRevenue = GrossProfit`; `PretaxIncome - IncomeTaxExpense = IncomeContinuingOps`; `NetIncome + OtherComprehensiveIncome = ComprehensiveIncome` | FASB ASC 220, 740, 810; Penman §9 |
+| **EPS / shares** | 4 | 3 | `NetIncomeToCommon ≈ EPSBasic × WeightedAvgSharesBasic` (printed rounding); diluted shares ≥ basic shares; share counts on one scale | FASB ASC 260; XBRL spec §4.6.6 |
+| **Cash flow** | 6 | 1 | `NetChangeInCash = CFO + CFI + CFF + FX + discontinued + other`; sign-convention checks on CapEx / dividends / buybacks | FASB ASC 230; IAS 7.45 |
 | **Cross-statement** | 2 | 0 | Retained-earnings roll-forward; AOCI roll-forward | Penman §8.4; Ohlson 1995 |
-| **Period shape** | 5 | 1 | Point-in-time invariant; period-span sanity; fiscal-period label | WRDS Compustat PIT; FactSet PIT |
+| **Period shape** | 6 | 1 | Point-in-time invariant; period-span sanity; fiscal-period label; terms share one span | WRDS Compustat PIT; FactSet PIT |
 | **Sign plausibility** | 11 | 7 | `TotalAssets > 0`; `CashAndEquivalents ≥ 0`; `GrossProfit ≤ TotalRevenue`; etc. | Common-sense BS checks |
 
-Each identity carries a tolerance. Tolerances are not arbitrary — every one is documented inline with the data pattern it accommodates: REIT operating-partnership units, insurance separate-account assets, mezzanine equity, the FASB ASU 2016-18 cash-flow convention change, bank deposit flows that split the "Other reconciling items" bucket.
+Each identity carries a tolerance. For most error-severity equations it is the printed rounding of the figures: half a unit of each figure in the sum, with no size band and no upper bound. The equity equations allow two rounding units of the filing, and the revenue floor allows 1 %. A filed line that explains a sum, such as the company's own line, clears it as each description says. Six rules also list a small gap (up to a stated size, with no line that explains it) as a warning, not a failure.
 
 The complete machine-readable list with formulas, tolerances, severities, and citations is in [`identities.json`](identities.json).
 
 ---
 
-## 3. How calibration raises the raw baseline
+## 3. What keeps a sum from being a false failure
 
-Out of the box the engine measures a much lower raw figure; iterative calibration on real SEC data — every change traceable to a specific Pareto-leading concept and a real-world filer pattern — raises it. The current measured result after calibration lives in [`baseline.json`](baseline.json) (modern era is the honest figure). Calibration proceeds in steps, each one a documented loosening tied to a real filer pattern:
+A real statement often prints more lines than a simple equation has. The rules handle that in these ways:
 
-Each step applied one of three calibration levers:
+1. **Named extra term.** A filed line inside an equation is a term of it (for example temporary equity in `bs_01`, or equity-method income in `is_04`).
 
-1. **Named extra term** — when filers print a legitimate extra line inside an equation, the identity accepts that filed line and keeps its tolerance (e.g. `bs_01` stays at 0.5 % and accepts temporary equity, which is printed between liabilities and equity).
+2. **The company's own line.** A line the company shows that no concept carries may explain a failed sum. No failure is counted.
 
-2. **Structural-mismatch skip** — when an identity's residual exceeded a threshold (e.g. 20 % on `is_04`), it indicated a sector-specific structure the standard equation isn't designed for (AT&T 2022 WarnerMedia spinoff; REIT OP-unit distributions). A gap above the identity's upper bound is not counted as an error, and the filing stays in the denominator.
+3. **Small gap.** For `bs_01`, `bs_07`, `is_01`, `is_04`, `eps_01` and `cf_01`, a gap up to the size in the rule's description, that no line of the filing explains and no figure of the filing settles, is a warning.
 
-3. **Severity demotion** — when an identity measures sector-convention drift rather than math error (e.g. `cf_01` Big-Five on banks where deposit flows split the reconciling-items bucket), we mark it `'warning'` so analysts still see the count but it doesn't pollute the headline.
+4. **Severity.** A rule that measures a convention rather than an arithmetic error is `'warning'` or `'info'`. It never changes the headline figure.
 
-These are honest engineering decisions, not metric-gaming. The tolerances and the accepted extra terms are in [`identities.json`](identities.json); the upper bounds are written next to each identity in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql).
+A gap is never dropped for being large. The descriptions are in [`identities.json`](identities.json); how the script applies them is written next to each rule in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql). The script reads published rows only, so it cannot apply every clause; its header lists the differences.
 
 ---
 
@@ -99,7 +99,7 @@ duckdb -c "INSTALL httpfs" -c "LOAD httpfs" -c "SET force_download = true" \
        -c ".read scripts/accuracy/accuracy_check.sql"
 ```
 
-You'll see all 7 result sets — headline accuracy, per-identity pass rate, 80/20 Pareto, top violators, sector breakdown, era split, coverage gaps. The rules, tolerances and bounds are those of the published measurement. The sample is a 5-year window of the current data, so its headline differs from `baseline.json`, a dated measurement of the full history since 1993.
+You'll see all 7 result sets — headline accuracy, per-identity pass rate, 80/20 Pareto, top violators, sector breakdown, era split, coverage gaps. The rules and tolerances are the published ones; the header of the script lists what the published rows cannot show. The sample is a 5-year window of the current data, so its headline differs from `baseline.json`, a dated measurement of the full history since 1993.
 
 ### 4.2 Pro / Institutional path
 
@@ -174,7 +174,7 @@ When the SEC releases new XBRL taxonomy or a filer changes tagging convention, t
 
 * **Legacy era (pre-2010)** XBRL was optional, so many pre-2010 filings have no standardized facts. They are excluded from the figures, and the ones that remain carry fewer lines to test. **Read the modern-era (≥ 2010) number as the honest one** (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,256<!-- /accuracy --> of <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> filings in the latest [`baseline.json`](baseline.json) snapshot).
 
-* **Sector convention is real**. We don't apply balance-sheet identities to REIT operating-partnership filings the same way we apply them to a tech megacap. The upper bounds are written next to each identity in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql); analysts who disagree with one can change it there and re-run the script.
+* **Sector convention is real**. A few rules have a sector clause (a REIT's gain on real estate in `is_04`, banks and lenders out of scope in `sp_11`). Each is written in the rule's description; analysts who disagree with one can change it in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) and re-run the script.
 
 * **Mapping gaps still exist** — but the surface is shrinking as the standardization catalog grows (new canonical concepts and aliases land in the upstream `data-pipeline` catalog, plus disclosure-niche regex patterns folded into the classifier). The current mapping-gap rate is in [`baseline.json`](baseline.json) (`unstandardized_facts`); it is real ongoing work, not a solved problem.
 

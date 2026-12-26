@@ -5,7 +5,7 @@ README and pricing page. Three files, all citable, all runnable:
 
 | File | Purpose |
 |---|---|
-| [`methodology.md`](methodology.md) | Narrative — definitions, the identity rules, how we calibrate up from the raw baseline, limitations |
+| [`methodology.md`](methodology.md) | Narrative — definitions, the identity rules, how a sum is kept from being a false failure, limitations |
 | [`identities.json`](identities.json) | Machine-readable catalog of every identity (formula, tolerance, severity, citation) — generated from the engine's catalogue; its error-severity rules are the set `baseline.json` was graded against |
 | [`baseline.json`](baseline.json) | **The measured source of truth.** Latest snapshot (S&P 500 universe, evaluable filings only, "clean" = passes every error-severity identity): <!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era (≥ 2010), <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall, <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> annual filings. Regenerated from a production run; the exact filing counts and figures are always in the file itself. |
 | [`../../scripts/accuracy/accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) | Self-contained DuckDB script that reproduces the measurement — defaults to the free sample tier |
@@ -30,7 +30,7 @@ Prefer zero third-party trust? Save the four tables the script reads (`fact`, `f
 
 * **The SQL is open.** Every other commercial financial data vendor publishes accuracy claims you can't independently verify. Ours runs against their data + ours, in DuckDB, in front of you.
 * **The identities are cited.** Each tolerance is anchored to a public source (FactSet PIT v3.4, FASB ASC, Penman, Ohlson 1995) — not "internal best practices".
-* **The skips are documented.** When an identity does not apply to a sector, the reason is in its `identities.json` description. Some identities also have an upper bound: a gap above it means the filer presents the statement in a way the simple equation does not describe, and it is not counted as an error. The bounds are written next to each identity in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql).
+* **The skips are documented.** When an identity does not apply to a sector or a filing, the reason is in its `identities.json` description. No gap is dropped for being large. Some identities list a small unexplained gap as a warning; the size is in the description and next to the rule in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql).
 * **The number is re-derivable.** [`baseline.json`](baseline.json) is a snapshot re-committed from a production accuracy run (the run itself lives upstream in the data-pipeline repo). Re-run the SQL yourself any time — if a sector convention changes or a filer breaks the tagging, the script shows it.
 
 ## Questions
