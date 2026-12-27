@@ -1,8 +1,8 @@
 # Data Methodology & Standardization
 
-Transparency is foundational to the Valuein product. This document describes how raw SEC EDGAR XBRL data is processed into standardized, point-in-time accurate financial time series.
+What the data means and how to use it: where it comes from, how time is recorded, what a standard name stands for, and what we do not do.
 
-The data product covers every active and delisted US public company that files with the SEC, from the EDGAR floor on. Counts grow with every snapshot, so they are read live rather than printed here: `client.manifest()` (snapshot and tables), `curl -s https://data.valuein.biz/v1/sample/manifest.json | jq .schema_version` and `https://data.valuein.biz/v1/plans` (universe size and history window per plan). Accuracy is measured, published, and re-derivable — see [`accuracy/`](accuracy/) for the identity catalog, the CI-gated baseline, and the one-command DuckDB reproduction. The fundamentals dataset (10-K / 10-Q / 8-K / 20-F + amendments) is exposed on every paid tier; the smart-money dataset (insider transactions on Forms 3 / 4 / 5 / 144 and institutional ownership on Forms 13F / 13D / 13G) is exposed on the Institutional tier only. The full schema is in [`schema.json`](schema.json) (machine-readable) and [`data_catalog.md`](data_catalog.md) (canonical concept names).
+The data product covers every active and delisted US public company that files with the SEC, from the EDGAR floor on. Counts grow with every snapshot, so they are read live rather than printed here: `client.manifest()` (snapshot and tables), `curl -s https://data.valuein.biz/v1/sample/manifest.json | jq .schema_version` and `https://data.valuein.biz/v1/plans` (universe size and history window per plan). Accuracy is measured and published: [`accuracy/`](accuracy/) has the score, what it means, and a script that tests the standard accounting equations on the free sample. The fundamentals dataset (10-K / 10-Q / 8-K / 20-F + amendments) is exposed on every paid tier; the smart-money dataset (insider transactions on Forms 3 / 4 / 5 / 144 and institutional ownership on Forms 13F / 13D / 13G) is exposed on the Institutional tier only. The full schema is in [`schema.json`](schema.json) (machine-readable) and [`data_catalog.md`](data_catalog.md) (canonical concept names).
 
 ---
 
@@ -12,7 +12,7 @@ The data product covers every active and delisted US public company that files w
 2. **Validation.** Each filing's `accession_id` is verified against the EDGAR submission registry.
 3. **Parsing.** Facts are extracted using the US GAAP Taxonomy (2009 – 2026) and mapped to canonical `standard_concept` values before being written to the `fact` table.
 
-All financial statements, ownership and insider data come from SEC filings, through the U.S. Securities and Exchange Commission's EDGAR system: fundamentals, ratios, filings, insider transactions and institutional-ownership disclosures. `index_membership` is reconstructed from public SEC filings and fund disclosures. We add no other alternative-data sources, no surveys, and no estimated overrides.
+All financial statements, ownership and insider data come from SEC filings, through the U.S. Securities and Exchange Commission's EDGAR system: fundamentals, ratios, filings, insider transactions and institutional-ownership disclosures. `index_membership` is built from SEC filings only. We add no other alternative-data sources, no surveys, and no estimated overrides.
 
 ---
 
@@ -44,13 +44,13 @@ When a company restates prior-period results (10-K/A, 10-Q/A):
 
 This preserves the as-reported state of the dataset on any historical date and enables accurate PIT backtesting across restatement events. To get the **latest known value** for any concept, take the row with the maximum `accepted_at` per `(entity_id, period_end, concept)`. To get the **first-disclosed value**, take the minimum.
 
-The `data_quality` field on each fact distinguishes the original disclosure from later revisions; `is_estimated` flags concepts that the pipeline derived rather than read directly from XBRL.
+The `data_quality` field on each fact distinguishes the original disclosure from later revisions; `is_estimated` flags a value that was partly inferred rather than read as filed ([`schema.json`](schema.json) lists the cases).
 
 ---
 
 ## 4. Standardization logic
 
-<!-- GEN:taxonomy-tags -->11,966<!-- /GEN:taxonomy-tags --> unique raw XBRL tags are mapped to <!-- GEN:taxonomy-concepts -->350+<!-- /GEN:taxonomy-concepts --> canonical `standard_concept` values using a waterfall approach. Each concept resolves in priority order — if a direct tag is unavailable, calculated alternatives are attempted.
+<!-- GEN:taxonomy-tags -->11,966<!-- /GEN:taxonomy-tags --> unique raw XBRL tags are mapped to <!-- GEN:taxonomy-concepts -->350+<!-- /GEN:taxonomy-concepts --> canonical `standard_concept` values.
 
 Both the raw and canonical names are on every fact row:
 
@@ -59,15 +59,9 @@ Both the raw and canonical names are on every fact row:
 
 No mapping join is required. Use `standard_concept` for cross-company analytics; inspect `concept` only when debugging unusual filers.
 
-### Example: `OperatingIncome`
+One filing can carry several rows for the same line; `priority = 1` is the one to read.
 
-Resolution order:
-
-1. **Direct tag:** `us-gaap:OperatingIncomeLoss`
-2. **Calculation:** `GrossProfit − OperatingExpenses`
-3. **Calculation:** `Revenues − CostOfRevenue − OperatingExpenses`
-
-If all paths fail, the value is recorded as `NULL` rather than zero-filled or interpolated, to maintain statistical integrity.
+A few values are calculated from the filing's own lines where the company prints no such line. `data_quality` and `derivation_type` mark each of them, so you can leave them out. A line that a filing does not support has no value: it is never filled with zero or interpolated.
 
 The full canonical concept list is in [`data_catalog.md`](data_catalog.md). Definitions are also available at runtime via the `taxonomy_guide` table.
 
@@ -143,11 +137,11 @@ Walk-through: [`examples/notebooks/10_dcf_valuation.ipynb`](../examples/notebook
 
 | Dimension | Detail |
 |---|---|
-| **Entities** | Every active and delisted US + Canadian public-company entity (the `entity_type='us_public_filer'` subset — CIKs with at least one 10-K / 10-Q / 8-K / 20-F / 40-F filing). The full `entity` table is larger because per-filing parsers (SC 13D/G, Form 3/4/5, Form 144, 13F-HR) emit stub rows for issuers named in smart-money filings; those rows are labelled `entity_type='smart_money_subject'` and are excluded from the universe count. Pro and Institutional ship the identical entity table — the differentiator is history depth (Pro = a rolling window; Institutional = full 1993→present) and access to the smart-money dataset. Live universe size: `universeSize` in `https://data.valuein.biz/v1/plans`. |
+| **Entities** | Every active and delisted US + Canadian public-company entity (the `entity_type='us_public_filer'` subset — CIKs with at least one 10-K / 10-Q / 8-K / 20-F / 40-F filing). The full `entity` table is larger: it also holds issuers named only in smart-money filings, labelled `entity_type='smart_money_subject'` and excluded from the universe count. Pro and Institutional ship the identical entity table — the differentiator is history depth (Pro = a rolling window; Institutional = full 1993→present) and access to the smart-money dataset. Live universe size: `universeSize` in `https://data.valuein.biz/v1/plans`. |
 | **History** | Pro: a rolling window (its current first year is `earliestYear` in `https://data.valuein.biz/v1/plans`). Institutional: full history. |
 | **Filings** | 10-K, 10-Q, 8-K, 20-F, 40-F (Canadian MJDS annuals), 6-K (foreign private issuer reports), the registration statements (S-1, S-3, S-4, S-11, F-1, F-3, F-4, POS AM) and the retired periodic forms (10-K405, 10-KSB, 10-QSB, 10-KT, 10-QT), each with its amendments. Most 6-K filings carry no XBRL, so they add filing rows more often than facts. |
 | **Facts** | Standardized financial data points: every fact of every filing above, under its canonical `standard_concept` ([`data_catalog.md`](data_catalog.md)) |
-| **XBRL coverage** | Facts that cannot be mapped to a canonical `standard_concept` are exposed under `'Other'` rather than dropped or imputed. The current measured mapping-gap rate is published in [`accuracy/baseline.json`](accuracy/baseline.json) (`unstandardized_facts`) and re-derivable with the open DuckDB script |
+| **XBRL coverage** | Facts that cannot be mapped to a canonical `standard_concept` are exposed under `'Other'` rather than dropped or imputed. The current measured mapping-gap rate is published in [`accuracy/baseline.json`](accuracy/baseline.json) (`unstandardized_facts`) |
 | **Update frequency** | Fundamentals snapshot weekly (Saturday); 4-hour priority freshness + filing-event webhooks for Institutional; Enterprise gets the same freshness as Institutional |
 | **Latency** | Filings appear in our pipeline within ~60 seconds of SEC acceptance; snapshot publication timing is a target, not an SLA (see the DDQ) |
 

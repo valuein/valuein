@@ -37,7 +37,7 @@ uv run python examples/python/getting_started.py
 VALUEIN_API_KEY=xxx python examples/python/pit_factor_dataset.py
 ```
 
-There is no `pyproject.toml`, no test suite, and no build step in this repo. The example scripts are themselves the smoke test — if `getting_started.py` runs cleanly on the Sample tier, the published SDK is healthy.
+There is no `pyproject.toml` and no build step in this repo; `tests/` checks the docs and the scripts. The example scripts are themselves the smoke test — if `getting_started.py` runs cleanly on the Sample tier, the published SDK is healthy.
 
 ---
 
@@ -51,7 +51,7 @@ There is no `pyproject.toml`, no test suite, and no build step in this repo. The
 | New query recipe | [`docs/QUERY_COOKBOOK.md`](docs/QUERY_COOKBOOK.md) | Add to the right section, include `Use when:` and `Why:` |
 | Doc fix / clarification | [`docs/`](docs/) | Just open a PR |
 | New MCP-tool walkthrough | [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md) | Prose outside the `GEN` markers only; the per-tool reference is generated from the live manifest |
-| Catalog change | [`scripts/generate_catalog.py`](scripts/generate_catalog.py) | Update `CONCEPTS`, run the generator, commit the regenerated md/json/xlsx |
+| Catalog change | [`scripts/generate_catalog.py`](scripts/generate_catalog.py) | The concepts come from the live manifest and the ratios from `RATIOS`: edit `RATIOS`, run the generator, commit the regenerated md/json/xlsx |
 
 ---
 
@@ -106,17 +106,18 @@ uv run ruff format examples/ scripts/
 
 ---
 
-## What goes here vs. upstream
+## What lives here and what does not
 
-If your change is conceptually about…
+Only documentation, examples and the registry manifest. The rest of the product is not public; report a problem with it through the [issue templates](.github/ISSUE_TEMPLATE/).
 
-| Concern | Lives in | What this repo does |
-|---|---|---|
-| SDK internals (`ValueinClient`, transport, alpha factors, SQL templates) | The SDK repo (private) | Mirrors the public surface in examples and docs |
-| MCP worker code (tool implementations, auth, R2 access) | The MCP repo (private) | This repo hosts `server.json` (registry manifest) and `docs/MCP_TOOLS.md`, both generated from the live manifest |
-| `fact.standard_concept` definitions | The data-pipeline repo (private) | `scripts/generate_catalog.py` renders the concept list from the live manifest |
-| Cloudflare workers (gateway, Stripe webhook) | The infra repo (private) | None — config changes are invisible from the outside |
-| Frontend / dashboard | The frontend repo (private) | None |
+| Your change is about… | What to do |
+|---|---|
+| An example, a notebook, a guide, a query recipe | Open a PR here |
+| The SDK (`ValueinClient`, SQL templates) | Open an issue: this repo only shows its public surface |
+| An MCP tool, its inputs or its text | Open an issue: `server.json` and `docs/MCP_TOOLS.md` are generated from the live manifest |
+| A concept or column definition, or a wrong figure | Open a data-quality issue: `docs/data_catalog.*` and `docs/schema.json` describe the live data |
+
+Texts here say what the data means and how to use it, not how it is produced: `scripts/public_text_gate.py` checks that in CI.
 
 If you find drift between any of these — for example, the README says one Pro price and the website says another — please open a [Q&A issue](.github/ISSUE_TEMPLATE/04_general_question.yml). Drift is a bug.
 

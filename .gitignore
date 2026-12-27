@@ -19,3 +19,6 @@ node_modules/
 # Local env
 .env
 .env.local
+
+# Private operator notes (Claude Code loads this file; it never leaves the machine)
+CLAUDE.local.md
