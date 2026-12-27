@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.63.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.64.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1855,7 +1855,7 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 | `ticker` | string | no | — | Optional ticker for context/catalog. Case-insensitive. |
 | `abstract` | string | no | — | Optional 1–2 sentence summary. |
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
-| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id or a `drv1:` derived id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. A citations block written in the text is moved into citations. |
+| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id, a `drv1:` derived id, or a segment `sg1:` / share-class `sc1:` id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. A citations block written in the text is moved into citations. |
 
 **Output fields:** `report`, `report_id`, `status`, `version`, `citation_blocks_moved`
 
@@ -1990,7 +1990,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.63.0); 31 prompts._
+_Generated from the MCP server manifest (v3.64.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2034,7 +2034,7 @@ _Generated from the MCP server manifest (v3.63.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.63.0); 7 resources._
+_Generated from the MCP server manifest (v3.64.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
