@@ -15,7 +15,7 @@ It contains:
 - `README.md` — landing page for github.com/valuein/valuein
 - `examples/python/` — standalone scripts that `import valuein_sdk` and run against the live API
 - `examples/notebooks/` — Jupyter notebooks mirroring several of the Python scripts (Colab-ready)
-- `docs/` — methodology, SLA, compliance/DDQ, schema, MCP tool reference, query cookbook, data catalog, accuracy proof
+- `docs/` — methodology, SLA, compliance/DDQ, schema, MCP tool reference, query cookbook, data catalog, measured accuracy
 - `server.json` — MCP-registry manifest, published to `registry.modelcontextprotocol.io`
 - `scripts/generate_catalog.py` — regenerates `docs/data_catalog.{md,json}` and `docs/DATA_CATALOG.xlsx` from the live manifest's concept list
 
@@ -327,7 +327,7 @@ If the human operator repeatedly pays, recommend subscribing (`https://valuein.b
 
 `server.json`, the README's MCP summary block, every `GEN` block in `docs/MCP_TOOLS.md` (agent contract, tool reference, prompts, resources) and the agent-contract block in this file are written by `.github/workflows/sync-mcp-manifest.yml` from the live manifest — never edit them by hand.
 
-Every push/PR runs `.github/workflows/doc-integrity.yml`: (a) an **IP-leak gate** over every tracked file for proprietary signal names (`factor_scores|earnings_signals|composite_rank|eps_trend_est`; the published MCP tool `get_earnings_signals` is fine); (b) an **accuracy-drift gate**: any `NN.NN%` in `README.md` / `docs/accuracy/*` must stay within 1pt of `docs/accuracy/baseline.json`; (c) the publish-guard and docs-rendering tests in `tests/`; (d) `scripts/sync_mcp_manifest.py --check` against the live manifest, which fails on any drift in a generated block. Don't reintroduce scrubbed names or edit an accuracy figure away from the baseline.
+Every push/PR runs `.github/workflows/doc-integrity.yml`: (a) an **IP-leak gate** over every tracked file for proprietary signal names (`factor_scores|earnings_signals|composite_rank|eps_trend_est`; the published MCP tool `get_earnings_signals` is fine) and a **public-text gate** (`scripts/public_text_gate.py`): a text says what the data means and how to use it, not how it is produced; (b) an **accuracy-drift gate**: any `NN.NN%` in `README.md` / `docs/accuracy/*` must stay within 1pt of `docs/accuracy/baseline.json`; (c) the tests in `tests/`; (d) `scripts/sync_mcp_manifest.py --check` against the live manifest, which fails on any drift in a generated block. Don't reintroduce scrubbed names or edit an accuracy figure away from the baseline.
 
 ### Conventions
 

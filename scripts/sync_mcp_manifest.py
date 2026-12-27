@@ -43,6 +43,9 @@ reference, prompts and resources, each identifier carrying one of those names is
 replaced by `[withheld]` (descriptions, enum values, defaults, output fields);
 the live `tools/list` keeps them. A tool or input NAME carrying one, or an agent
 contract that does, refuses the run (exit 3) rather than publish a broken page.
+The same texts go through `public_text_gate.cut`: a part that says how a figure is
+produced (a score's weights, an internal name) is left out of the page, so a tool
+description cannot bring a recipe into this repo. What is left is checked again.
 
 Source resolution order:
 1. `MCP_MANIFEST_PATH` env var — an explicit local manifest file (highest)
@@ -73,6 +76,8 @@ import sys
 from pathlib import Path
 from typing import Any
 from urllib.request import Request, urlopen
+
+from public_text_gate import cut, findings
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 # This script. A change that edits it owns the drift its new output shows (see
@@ -340,18 +345,18 @@ README_SUMMARY_TEMPLATE = (
 )
 
 PLAN_TABLE_TEMPLATE = (
-    '| Plan | Universe | History | Get it |\n'
-    '|---|---|---|---|\n'
+    "| Plan | Universe | History | Get it |\n"
+    "|---|---|---|---|\n"
     '| **Sample** | Every S&P 500 member since {index_start}, former members included | {sample_years} calendar years + YTD | **Free**, no signup: `pip install "valuein-sdk>=1.0.0"` |\n'
-    '| **Benchmark** | Every S&P 500 member since {index_start}, former members included | Full history | **Free**, [register](https://valuein.biz/signup/free) |\n'
-    '| **Pro** | Full active + delisted universe incl. foreign issuers (20-F, 40-F), fundamentals dataset | Rolling {pro_years} years (from {pro_start} today) | [Subscribe](https://valuein.biz/checkout?tier=pro&billing=monthly) |\n'
-    '| **Institutional** | Same universe + **smart-money dataset** (insider transactions on Forms 3/4/5/144 + institutional ownership on Forms 13F/13D/13G) | Full history back to {history_start} | [Subscribe](https://valuein.biz/checkout?tier=full&billing=monthly) |\n'
+    "| **Benchmark** | Every S&P 500 member since {index_start}, former members included | Full history | **Free**, [register](https://valuein.biz/signup/free) |\n"
+    "| **Pro** | Full active + delisted universe incl. foreign issuers (20-F, 40-F), fundamentals dataset | Rolling {pro_years} years (from {pro_start} today) | [Subscribe](https://valuein.biz/checkout?tier=pro&billing=monthly) |\n"
+    "| **Institutional** | Same universe + **smart-money dataset** (insider transactions on Forms 3/4/5/144 + institutional ownership on Forms 13F/13D/13G) | Full history back to {history_start} | [Subscribe](https://valuein.biz/checkout?tier=full&billing=monthly) |\n"
     "| **Enterprise** | A firm licence by Enterprise Agreement, priced by firm size (AUM or staff, whichever is larger) with analyst seats included: you pay for your analysts, not their agents · the whole dataset · unlimited agents for the firm's internal use · signed Order Form, look-ahead audit, bulk Parquet delivery, named contact · display in your own products and client deliverables, with attribution, where the Order Form says so | Full history back to {history_start} | [Pricing](https://valuein.biz/pricing) · [sales@valuein.biz](mailto:sales@valuein.biz) |"
 )
 
 MPP_PASSES_TEMPLATE = (
-    '| Company pass, `pro` level: one company, every company-data tool, Pro history (from {pro_start}), 24 hours | $2.00 | $1.00 |\n'
-    '| Company pass, `full` level: the same with history back to {history_start}, plus the smart-money tools, 24 hours | $5.00 | $2.50 |'
+    "| Company pass, `pro` level: one company, every company-data tool, Pro history (from {pro_start}), 24 hours | $2.00 | $1.00 |\n"
+    "| Company pass, `full` level: the same with history back to {history_start}, plus the smart-money tools, 24 hours | $5.00 | $2.50 |"
 )
 
 PLAN_BLOCKS: tuple[tuple[str, str], ...] = (
@@ -381,8 +386,14 @@ def figure_slots(figures: dict) -> dict[str, Any]:
 # Inline GEN spans in docs: {repo-relative path: {block name: template}}. The span's
 # whole text is replaced, so the figure is never typed outside figures.json.
 FIGURE_DOC_BLOCKS: dict[str, dict[str, str]] = {
-    "docs/METHODOLOGY.md": {"taxonomy-tags": "{taxonomy_tags}", "taxonomy-concepts": "{concept_count}"},
-    "docs/COMPLIANCE_AND_DDQ.md": {"taxonomy-tags": "{taxonomy_tags}", "taxonomy-concepts": "{concept_count}"},
+    "docs/METHODOLOGY.md": {
+        "taxonomy-tags": "{taxonomy_tags}",
+        "taxonomy-concepts": "{concept_count}",
+    },
+    "docs/COMPLIANCE_AND_DDQ.md": {
+        "taxonomy-tags": "{taxonomy_tags}",
+        "taxonomy-concepts": "{concept_count}",
+    },
 }
 
 
@@ -402,7 +413,9 @@ def update_figure_docs(figures: dict) -> list[tuple[Path, str, str]]:
             pattern = re.compile(rf"(<!-- GEN:{name} -->).*?(<!-- /GEN:{name} -->)", re.DOTALL)
             if not pattern.search(target):
                 raise RuntimeError(f"{rel} lacks the <!-- GEN:{name} --> marker pair")
-            target = pattern.sub(lambda m, t=tpl.format(**slots): m.group(1) + t + m.group(2), target)
+            target = pattern.sub(
+                lambda m, t=tpl.format(**slots): m.group(1) + t + m.group(2), target
+            )
         out.append((path, current, target))
     return out
 
@@ -585,7 +598,7 @@ def contract_problems(manifest: dict) -> list[str]:
 
 
 def redact(text: str, where: str, withheld: list[str]) -> str:
-    """Replace every identifier carrying an IP-denylisted name with `[withheld]`.
+    """Leave out the parts that say how a figure is produced, and withhold denylisted names.
 
     Args:
         text: Manifest text bound for the public docs.
@@ -593,9 +606,14 @@ def redact(text: str, where: str, withheld: list[str]) -> str:
         withheld: Collector; one entry is appended per replaced identifier.
 
     Returns:
-        The text with each offending identifier (back-ticked span or dotted
-        word) replaced by `WITHHELD`; unchanged when nothing matches.
+        The text without the parts `public_text_gate` refuses, and with each
+        denylisted identifier (back-ticked span or dotted word) replaced by
+        `WITHHELD`; unchanged when nothing matches.
     """
+    public = cut(text)
+    if public != text:
+        withheld.append(where)
+        text = public
 
     def replace(match: re.Match[str]) -> str:
         token = match.group(0)
@@ -839,8 +857,8 @@ def rendered_problems(manifest: dict, blocks: dict[str, str]) -> list[str]:
     """Return why the rendered docs must not be written (empty when safe).
 
     Second line of defence behind `guard_problems`: no block may name a hidden
-    tool or carry an IP-denylisted name, the verbatim agent contract may not hold
-    a marker of its own, and a tool or input NAME may not be denylisted (a name
+    tool, carry an IP-denylisted name or say how a figure is produced, the verbatim
+    agent contract may not hold a marker of its own, and a tool or input NAME may not be denylisted (a name
     cannot be withheld without breaking the reference).
     """
     problems: list[str] = []
@@ -850,6 +868,10 @@ def rendered_problems(manifest: dict, blocks: dict[str, str]) -> list[str]:
             problems.append(f"generated `{name}` block names hidden tool(s): {', '.join(hidden)}")
         if IP_LEAK_RE.search(text):
             problems.append(f"generated `{name}` block carries an IP-denylisted name")
+        problems += [
+            f"generated `{name}` block says how a figure is produced ({hit.rule}): {hit.excerpt}"
+            for hit in findings(text)
+        ]
     markdown = manifest["agent_contract"]["markdown"]
     if "<!-- GEN:" in markdown or "<!-- /GEN:" in markdown:
         problems.append("`agent_contract.markdown` contains a GEN marker")
@@ -943,8 +965,8 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
 def change_owns_drift(base: str) -> bool:
     """Whether the change since its merge base with `base` caused the drift `--check` sees.
 
-    It does when it edits the generator (it must ship what the new generator
-    renders, so a reviewer sees the public output) or hand-edits a generated
+    It does when it edits the generator or the text gate it cuts with (it must ship what
+    the new generator renders, so a reviewer sees the public output) or hand-edits a generated
     region (the next sync would silently revert it). A deploy of the MCP server
     is neither: that drift is the sync bot's. Prose outside the GEN markers and
     server.json fields the sync does not write are free. The merge base, not
@@ -966,15 +988,20 @@ def change_owns_drift(base: str) -> bool:
             )
             return True
         sha = merge_base.stdout.strip()
-        generator = str(GENERATOR.relative_to(REPO_ROOT))
-        diff = _git("diff", "--quiet", sha, "HEAD", "--", generator)
+        sources = [
+            str(path.relative_to(REPO_ROOT))
+            for path in (GENERATOR, GENERATOR.with_name("public_text_gate.py"))
+        ]
+        diff = _git("diff", "--quiet", sha, "HEAD", "--", *sources)
         if diff.returncode not in (0, 1):
             print(
                 f"  ⚠ git diff against {base} failed ({diff.stderr.strip()}); treating the drift as this change's"
             )
             return True
         if diff.returncode == 1:
-            print(f"  this change edits {generator}: it must carry the output it renders")
+            print(
+                f"  this change edits {' or '.join(sources)}: it must carry the output it renders"
+            )
             return True
         for rel_path in GENERATED_FILES:
             before, after = (_git("show", f"{ref}:{rel_path}") for ref in (sha, "HEAD"))
@@ -1056,7 +1083,7 @@ def main(argv: list[str] | None = None) -> int:
         return _refuse(problems, EXIT_GUARD_REFUSED, "publish guard refused the generated docs")
     if withheld:
         print(
-            f"  withheld {len(withheld)} IP-denylisted identifier(s) in: "
+            f"  withheld or shortened {len(withheld)} text(s) in: "
             + ", ".join(sorted(set(withheld)))
         )
 

@@ -1,48 +1,44 @@
-# Accuracy proof
+# Accuracy
 
-Public, reproducible evidence for the accuracy claims in the Valuein
-README and pricing page. Three files, all citable, all runnable:
+How accurate the figures are, how we measure it, and a script that lets you test the data yourself.
 
-| File | Purpose |
+| File | What it holds |
 |---|---|
-| [`methodology.md`](methodology.md) | Narrative — definitions, the identity rules, how a sum is kept from being a false failure, limitations |
-| [`identities.json`](identities.json) | Machine-readable catalog of every identity (formula, tolerance, severity, citation) — generated from the engine's catalogue; its error-severity rules are the set `baseline.json` was graded against |
-| [`baseline.json`](baseline.json) | **The measured source of truth.** Latest snapshot (S&P 500 universe, evaluable filings only, "clean" = passes every error-severity identity): <!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era (≥ 2010), <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall, <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> annual filings. Regenerated from a production run; the exact filing counts and figures are always in the file itself. |
-| [`../../scripts/accuracy/accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) | Self-contained DuckDB script that reproduces the measurement — defaults to the free sample tier |
+| [`baseline.json`](baseline.json) | **The measured score.** S&P 500 universe, evaluable annual filings only; a filing is "clean" when it passes every check of the score. Latest: <!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era (≥ 2010), <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall, <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> filings. Re-measured after each full production run |
+| [`methodology.md`](methodology.md) | What the score means, how it is measured, what it leaves out |
+| [`identities.json`](identities.json) | The standard accounting equations by name, with a plain formula and the accounting rule each comes from |
+| [`../../scripts/accuracy/accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) | A DuckDB script that tests those equations on the free sample |
 
-## TL;DR for customers
-
-> *"Valuein measures mathematical consistency on S&P 500 annual filings against SEC's own canonical `companyfacts` API — see [`baseline.json`](baseline.json) for the current measured figure (the honest ≥ 2010 modern-era result). Each tolerance choice is citable to FactSet PIT methodology, FASB ASC, or Penman §8-10, and re-running the measurement is one DuckDB command."*
+## Test the data yourself
 
 ```bash
-# The sample tier needs no token:
+# The sample needs no token:
 duckdb -c "INSTALL httpfs" -c "LOAD httpfs" -c "SET force_download = true" \
        -c ".read scripts/accuracy/accuracy_check.sql"
 ```
 
 `force_download` fetches each table in one request; without it DuckDB asks for hundreds of small ranges and the no-token limit of 60 requests a minute answers HTTP 429.
 
-The sample is a five-year window of the current data, so its headline differs from `baseline.json`, a dated measurement of the full history since 1993; the script prints the sample's own figure. With a token, point `valuein_bucket_base` at your tier for more history of the same S&P 500 companies.
+The script takes the latest annual filing of each current and former S&P 500 company for each year, tests the equations, and lists the largest misses with a link to the SEC filing. On the sample of 26 December 2026 it ran 44,621 tests on 3,382 filings, and 244 missed.
 
-Prefer zero third-party trust? Save the four tables the script reads (`fact`, `filing`, `entity`, `index_membership`) as local files named exactly like the table (no extension), point `valuein_bucket_base` at the folder, run the same script.
+Prefer not to depend on our servers? Save the four tables the script reads (`fact`, `filing`, `entity`, `index_membership`) as local files named exactly like the table (no extension), point `valuein_bucket_base` at the folder, and run the same script.
 
-## How this differs from other data vendors
+## What the script does not reproduce
 
-* **The SQL is open.** Every other commercial financial data vendor publishes accuracy claims you can't independently verify. Ours runs against their data + ours, in DuckDB, in front of you.
-* **The identities are cited.** Each tolerance is anchored to a public source (FactSet PIT v3.4, FASB ASC, Penman, Ohlson 1995) — not "internal best practices".
-* **The skips are documented.** When an identity does not apply to a sector or a filing, the reason is in its `identities.json` description. No gap is dropped for being large. Some identities list a small unexplained gap as a warning; the size is in the description and next to the rule in [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql).
-* **The number is re-derivable.** [`baseline.json`](baseline.json) is a snapshot re-committed from a production accuracy run (the run itself lives upstream in the data-pipeline repo). Re-run the SQL yourself any time — if a sector convention changes or a filer breaks the tagging, the script shows it.
+**It does not reproduce the published score.** The score uses more checks than the script, reads lines of the filing that the script leaves out, and covers the full history, not the sample's recent years. The score counts filings; the script counts tests. So the two results differ, and a miss in the script can be a filing that counts as clean in the score, or the other way round. [`methodology.md`](methodology.md#3-what-the-script-does-and-does-not-reproduce) names what is left out, and what the score does not count as a failure.
+
+What you can check without trusting us: every equation in the script, every figure it reads, and the SEC filing each figure came from.
 
 ## Questions
 
-> **`identities.json` is generated.** `scripts/generate_identities.py` builds it from the QA engine's identity catalogue (`scripts/QA/identities.sql` upstream), active identities only. Its error-severity rules and tolerances equal `baseline.json` `identity_set` (pinned by `tests/test_generate_identities.py`), so the published copy is the set the headline figure was graded against.
+* **How should I read the headline?** As the share of evaluable S&P 500-universe annual filings that pass every check of the score (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era, <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall at the <!-- accuracy:measured_at:date -->2026-12-26<!-- /accuracy --> measurement), never as a claim about the full universe of 28,000+ companies. A filing that fails one check is not a filing full of errors: `baseline.json` ranks the failing checks in `top_remaining_pareto`.
 
-* **How should I read the headline?** As the share of evaluable S&P 500-universe annual filings that pass every error-severity identity (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era, <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall at the <!-- accuracy:measured_at:date -->2026-12-26<!-- /accuracy --> measurement), never as a claim about the full universe of 28,000+ companies. The identities use the NCI-inclusive equity concept (`TotalEquity`), as consolidated statements are prepared. The failing identities are ranked in `baseline.json` `top_remaining_pareto`. The current figure is always in [`baseline.json`](baseline.json); re-derive it yourself with the SQL.
+* **Why are some facts not mapped to a standard name?** Companies use thousands of tags, many of them their own. A fact whose tag has no standard name stays in the data with `standard_concept = 'Other'`. For most of them that is right; the rest are gaps we still have to close, counted in [`baseline.json`](baseline.json) (`unstandardized_facts`).
 
-* **Why isn't unstandardized accuracy higher?** Because there are still us-gaap tag aliases (`SalesRevenueNet`, `CashAndCashEquivalentsPeriodIncreaseDecrease`, etc.) that should be in our catalog but aren't yet, plus genuine long-tail XBRL disclosures. The current mapping-gap rate is reported in [`baseline.json`](baseline.json) (`unstandardized_facts`); closing it is ongoing pipeline work.
+* **Where can I run this on more history?** Set `valuein_bucket_base` to your plan's URL (the free Benchmark token covers 1993 to today) and run the same script. It always reads S&P 500 members, current and former.
 
-* **Where can I run this against the full history?** Set `valuein_bucket_base` to your tier's URL (the free Benchmark token covers 1993 to today) and re-run the same script. It always grades S&P 500 members, current and former.
+* **What if I want a stricter test?** Set `valuein_tolerance` before you run the script: it is the largest gap that still passes, as a share of the largest figure in the equation. `0` asks for an exact match.
 
-* **What if I disagree with a tolerance?** Change it in the `identities` table at the top of [`accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) (it repeats the values of [`identities.json`](identities.json)) and re-run the script. You'll see how much of the measured accuracy in [`baseline.json`](baseline.json) survives your stricter rules. That's the whole point of publishing the file.
+* **I found a figure that differs from its filing.** Open a [data-quality issue](https://github.com/valuein/valuein/issues/new/choose) with the `fact_id`.
 
 _Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider._

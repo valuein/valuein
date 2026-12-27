@@ -1,17 +1,23 @@
 name: Doc integrity
 
-# Two gates protecting the public front-door docs:
+# The gates protecting the public front-door docs:
 #
 #   (a) IP-leak gate — proprietary derived-signal tables/columns/tools must
 #       never reappear in the public schema, README, or MCP tool reference.
 #       (factor_scores / earnings_signals / composite_rank / eps_trend_est).
 #       The public academic metric `ratio.piotroski_f_score` is NOT matched.
 #
+#   (a2) Public-text gate — scripts/public_text_gate.py. A public text says what
+#       the data means and how to use it, never how it is produced: no score
+#       weights or formulas, no thresholds, no ranking of sources, no internal
+#       names or private paths. Every tracked file is read; the data texts
+#       (docs/schema.json, the data catalog) are held to stricter rules.
+#
 #   (b) Accuracy-drift gate — docs/accuracy/baseline.json is the measured
 #       source of truth. Any hardcoded accuracy percentage in README.md or
 #       docs/accuracy/* that drifts more than 1.0 point from the baseline's
 #       honest modern-era figure fails the build, so the headline can never
-#       silently diverge from the JSON again (the root cause of VA25).
+#       silently diverge from the JSON.
 #
 #   (c) Publish-guard + docs-rendering tests — scripts/sync_mcp_manifest.py
 #       refuses to sync or publish a manifest that exposes a hidden tool, and
@@ -28,12 +34,11 @@ name: Doc integrity
 #       publish guard refused, 4 = the live manifest lacks the agent-contract
 #       fields (3 and 4 fail whatever the base).
 #       Skipped on pushes to main: the same push starts sync-mcp-manifest.yml,
-#       which regenerates, and its failure is the alarm (closed-loop#1239 was
-#       this job reporting a drift the sync was about to fix).
+#       which regenerates, and its failure is the alarm.
 #
 # Triggers: every push + PR, plus manual workflow_dispatch for testing.
 # (a)-(c) use no external services — pure bash + the Python that ships with the
-# runner (the guard tests add pytest, pandas and duckdb through uv); (d) reads
+# runner (the tests add pytest, pandas, duckdb and openpyxl through uv); (d) reads
 # the public manifest.
 
 on:
@@ -85,12 +90,13 @@ jobs:
             echo "$HITS"
             echo ""
             echo "::error::IP-leak gate FAILED — proprietary derived-signal names"
-            echo "::error::found in public files. Scrub them (see VA26). Do NOT"
-            echo "::error::regenerate docs/schema.json from parquet_schema.py"
-            echo "::error::until an upstream denylist exists."
+            echo "::error::found in public files. Scrub them."
             exit 1
           fi
           echo "✓ IP-leak gate passed (0 hits across $(git ls-files | wc -l) tracked files)"
+
+      - name: (a2) Public-text gate — what the data means, not how it is made
+        run: python3 scripts/public_text_gate.py
 
       - name: (b) Accuracy-drift gate — README/docs match baseline.json
         run: |
@@ -106,12 +112,12 @@ jobs:
           # measured figure and is allowed to be cited verbatim in the docs
           # (modern, overall, each by-era split, and the unstandardized rate).
           # The gate only fails on percents that match NONE of them within tol
-          # — i.e. hallucinated / stale headlines like the old 99.58% / 97.21%.
+          # — i.e. a stale headline.
           # Allowed = the HONEST measured figures only. The legacy_pre_2010
           # era is deliberately EXCLUDED: baseline.json's own _note says it
           # trivially passes (pre-2010 XBRL was optional) and that modern-era
           # is the honest measurement. Including it would let a near-100%
-          # legacy number shield a false ~99.x headline (exactly the VA25 bug).
+          # legacy number shield a false headline.
           allowed = {overall, modern}
           if "accuracy_pct" in baseline.get("unstandardized_facts", {}):
               allowed.add(baseline["unstandardized_facts"]["accuracy_pct"])
@@ -162,7 +168,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
 
       - name: (c) Publish-guard tests
-        run: uv run --with 'pytest>=8,<10' --with pandas --with 'duckdb>=1.4,<2' pytest tests -q
+        run: uv run --with 'pytest>=8,<10' --with pandas --with 'duckdb>=1.4,<2' --with openpyxl pytest tests -q
 
   mcp-docs-in-sync:
     # Pushes to main are the sync's (see (d) above); PRs, branch pushes and

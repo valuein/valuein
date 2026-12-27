@@ -25,7 +25,7 @@ DOCS = [
 
 @pytest.mark.parametrize("path", ["README.md", "AGENTS.md", "docs/MCP_TOOLS.md"])
 def test_top_level_docs_have_the_canonical_notice(path: str) -> None:
-    """README, AGENTS.md and MCP_TOOLS.md carry the canonical notice, not the retired long form (founder 2026-11-09)."""
+    """README, AGENTS.md and MCP_TOOLS.md carry the canonical notice, not the retired long form."""
     text = (ROOT / path).read_text(encoding="utf-8")
     assert SHORT in text
     assert FULL not in text
@@ -49,7 +49,7 @@ INDEX_NAME = re.compile(r"S&P 500|Russell|Nasdaq-100")
 
 @pytest.mark.parametrize("path", PAGES)
 def test_notice_appears_at_most_once_per_page(path: str) -> None:
-    """A page carries the non-affiliation notice once, never repeated (founder 2026-11-02)."""
+    """A page carries the non-affiliation notice once, never repeated."""
     text = (ROOT / path).read_text(encoding="utf-8")
     assert len(re.findall(r"not affiliated with", text)) == 1
 

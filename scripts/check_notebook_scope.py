@@ -44,8 +44,8 @@ PLANS = frozenset({"benchmark", "institutional"})
 
 # Tables a free Benchmark reader cannot read. Source: ``docs/schema.json`` in this repo: every
 # table whose description says "Institutional (full) tier only" or "FULL bucket only" (insider
-# Forms 3/4/5/144, SC 13D/13G, 13F, Form ADV), plus the daily price table (named ``price_daily``
-# in ``docs/schema.json``, ``stock_price_daily`` in the warehouse), which is Pro and above.
+# Forms 3/4/5/144, SC 13D/13G, 13F, Form ADV), plus the daily price table (``price_daily``),
+# which the no-token sample does not hold.
 # ``tests/test_check_notebook_scope.py`` fails when the schema grows a full-tier table that is
 # missing here.
 RESTRICTED_TABLES: tuple[str, ...] = (
@@ -61,7 +61,6 @@ RESTRICTED_TABLES: tuple[str, ...] = (
     "investment_adviser",
     "investment_adviser_private_fund",
     "price_daily",
-    "stock_price_daily",
 )
 
 # Institutional/Pro-only SDK methods (``valuein_sdk.ValueinClient``) and MCP tools (tier column

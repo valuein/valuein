@@ -88,7 +88,7 @@ def test_missing_executed_at_fails(tmp_path: Path) -> None:
         'mcp_call("get_smart_money_flow", {})',
         'mcp_call("get_price_history", {})',
         "# 13F-HR positions\nx = 1",
-        'client.run_query("select * from Stock_Price_Daily")',
+        'client.run_query("select * from Price_Daily")',
         'q = "Form ADV"',
     ],
 )
@@ -172,8 +172,8 @@ def test_messy_notebook_reports_every_problem(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "leak",
     [
-        "see /home/valuein/x",
-        "path /mnt/raw_storage",
+        "see /home/jane/x",
+        "path /mnt/disk1",
         "/Users/jane/Desktop",
         "VALUEIN_API_KEY=abcdef",
         "Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345",

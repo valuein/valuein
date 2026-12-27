@@ -12,21 +12,24 @@ this script.  It is sourced directly from the live, publicly readable R2 manifes
 
     https://data.valuein.biz/v1/sample/manifest
 
-The manifest carries a top-level ``standard_concepts`` key produced by the
-pipeline (``data-pipeline/run_exports.py`` from
-``services/accounting/definitions.py``).  Two shapes are supported so the catalog
-keeps working across the pipeline contract migration:
+The manifest carries a top-level ``standard_concepts`` key.  Two shapes are
+supported:
 
   * **Rich shape (current contract)** — ``list[dict]``, each entry carrying::
 
         standard_concept, level, statement_type, category, definition,
-        unit_default, is_flow, bloomberg_equivalent, factset_equivalent,
-        gaap_ifrs_comparable
+        unit_default, is_flow, gaap_ifrs_comparable
+
+    Fields the catalog does not print (reviewer, other vendors' codes) are ignored.
 
   * **Legacy shape** — ``list[str]`` of concept names only.  Name-only entries
     are surfaced with empty definition/category/statement_type so the catalog
-    still lists them; re-run after the next pipeline export to backfill the rich
+    still lists them; re-run after the next data release to backfill the rich
     fields.
+
+A definition says what a concept means, never how a value is chosen.  Each one goes
+through ``scripts/public_text_gate.py`` (``clean_definition``) before it is printed, so
+an upstream text cannot bring a matching rule into this repo.
 
 Outputs:
   docs/data_catalog.md       — Human-readable Markdown for analysts and integration partners.
@@ -41,22 +44,23 @@ Run from the repo root:
 Override the manifest source for testing:
     VALUEIN_MANIFEST_URL=https://example/manifest uv run python scripts/generate_catalog.py
 
-Re-run whenever STANDARD_DEFINITIONS in data-pipeline/services/accounting/definitions.py
-changes AND a fresh pipeline export has been published — this script reflects
-exactly what the live manifest exposes, not a local copy.
+Re-run after a data release that adds or renames a concept: this script reflects
+what the live manifest exposes, not a local copy.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, UTC
 
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from public_text_gate import cut
 
 # ---------------------------------------------------------------------------
 # Manifest source — the canonical standardized-concept list lives here.
@@ -86,12 +90,8 @@ class CatalogError(RuntimeError):
 
 
 # ---------------------------------------------------------------------------
-# Financial-ratio catalog (stable IP — embedded here, NOT sourced from the
-# manifest).  The R2 manifest publishes the ``standard_concept`` list (raw
-# fact rows) but does not yet carry ratio definitions, so the authoritative
-# ratio inventory lives as a Python constant.  Mirrors the ``ratio`` table in
-# data-pipeline (services + pipeline/steps/augmentation.py).  Re-derive from
-# that table when the pipeline adds/renames a ratio.
+# Financial-ratio catalog, kept here because the manifest does not carry ratio
+# definitions yet.  Update it when a release adds or renames a ratio.
 #
 # Each entry is ``(ratio_name, category, unit, ttm_available, description)``.
 # TTM (trailing-twelve-month) rows exist ONLY where ``ttm_available=True``:
@@ -140,28 +140,60 @@ _PROFITABILITY_RATIOS: list[tuple[str, str, str]] = [
     ("net_margin", "ratio", "Net income divided by revenue."),
     ("pretax_income_margin", "ratio", "Pre-tax income divided by revenue."),
     ("cost_of_revenue_margin", "ratio", "Cost of revenue divided by revenue."),
-    ("opex_margin", "ratio", "Operating expenses as the income statement totals them, divided by revenue. A company that states no cost of sales, such as a utility or an online travel agency, has all its operating costs in that total."),
+    (
+        "opex_margin",
+        "ratio",
+        "Operating expenses as the income statement totals them, divided by revenue. A company that states no cost of sales, such as a utility or an online travel agency, has all its operating costs in that total.",
+    ),
     ("da_margin", "ratio", "Depreciation & amortization divided by revenue."),
     ("interest_expense_margin", "ratio", "Interest expense divided by revenue."),
     ("net_interest_income_to_revenue", "ratio", "Net interest income divided by revenue."),
-    ("net_interest_margin", "ratio", "Bank years only: net interest income divided by average total assets (the spread)."),
+    (
+        "net_interest_margin",
+        "ratio",
+        "Bank years only: net interest income divided by average total assets (the spread).",
+    ),
     ("sga_margin", "ratio", "Selling, general & administrative expense divided by revenue."),
-    ("total_expense_margin", "ratio", "All costs and expenses as the income statement totals them, cost of sales included, divided by revenue; revenue less operating income where no total is filed."),
+    (
+        "total_expense_margin",
+        "ratio",
+        "All costs and expenses as the income statement totals them, cost of sales included, divided by revenue; revenue less operating income where no total is filed.",
+    ),
     ("rd_margin", "ratio", "Research & development expense divided by revenue."),
     ("ocf_margin", "ratio", "Operating cash flow divided by revenue."),
     ("fcf_margin", "ratio", "Free cash flow divided by revenue."),
     ("roic", "ratio", "Return on invested capital — NOPAT divided by invested capital."),
-    ("invested_capital", "USD", "Total assets less cash, short-term investments and non-interest-bearing current liabilities."),
+    (
+        "invested_capital",
+        "USD",
+        "Total assets less cash, short-term investments and non-interest-bearing current liabilities.",
+    ),
     ("nopat", "USD", "Net operating profit after tax."),
     ("return_on_assets", "ratio", "Net income divided by average total assets."),
-    ("return_on_equity", "ratio", "Net income to common shareholders divided by average common shareholders' equity."),
-    ("return_on_parent_equity", "ratio", "Net income divided by average shareholders' equity, preferred stock included."),
-    ("return_on_total_equity", "ratio", "Net income including noncontrolling interests divided by average total equity."),
+    (
+        "return_on_equity",
+        "ratio",
+        "Net income to common shareholders divided by average common shareholders' equity.",
+    ),
+    (
+        "return_on_parent_equity",
+        "ratio",
+        "Net income divided by average shareholders' equity, preferred stock included.",
+    ),
+    (
+        "return_on_total_equity",
+        "ratio",
+        "Net income including noncontrolling interests divided by average total equity.",
+    ),
     ("ebitda", "USD", "Earnings before interest, taxes, depreciation & amortization."),
     ("ebitda_margin", "ratio", "EBITDA divided by revenue."),
     ("roce", "ratio", "Return on capital employed — EBIT divided by capital employed."),
     ("roce_nopat", "ratio", "Return on capital employed computed on NOPAT instead of EBIT."),
-    ("return_on_tangible_equity", "ratio", "Net income to common shareholders divided by year-end common equity less goodwill and intangible assets."),
+    (
+        "return_on_tangible_equity",
+        "ratio",
+        "Net income to common shareholders divided by year-end common equity less goodwill and intangible assets.",
+    ),
     ("effective_tax_rate", "ratio", "Income-tax expense divided by pre-tax income."),
     ("tax_burden", "ratio", "DuPont tax burden — net income divided by pre-tax income."),
     ("interest_burden", "ratio", "DuPont interest burden — pre-tax income divided by EBIT."),
@@ -178,7 +210,11 @@ _PROFITABILITY_RATIOS: list[tuple[str, str, str]] = [
 
 # --- per_share (11) — TTM available ---------------------------------------
 _PER_SHARE_RATIOS: list[tuple[str, str, str]] = [
-    ("book_value_per_share", "USD/share", "Common shareholders' equity divided by common shares outstanding at the balance date."),
+    (
+        "book_value_per_share",
+        "USD/share",
+        "Common shareholders' equity divided by common shares outstanding at the balance date.",
+    ),
     (
         "retained_earnings_per_share",
         "USD/share",
@@ -190,9 +226,17 @@ _PER_SHARE_RATIOS: list[tuple[str, str, str]] = [
         "Owner earnings (Buffett definition) divided by diluted shares.",
     ),
     ("fcf_per_share", "USD/share", "Free cash flow divided by diluted shares."),
-    ("dividends_per_share", "USD/share", "Cash dividends paid to common shareholders divided by diluted shares."),
+    (
+        "dividends_per_share",
+        "USD/share",
+        "Cash dividends paid to common shareholders divided by diluted shares.",
+    ),
     ("sales_per_share", "USD/share", "Revenue divided by diluted shares."),
-    ("cash_per_share", "USD/share", "Cash, cash equivalents and short-term investments divided by diluted shares."),
+    (
+        "cash_per_share",
+        "USD/share",
+        "Cash, cash equivalents and short-term investments divided by diluted shares.",
+    ),
     ("ebitda_per_share", "USD/share", "EBITDA divided by diluted shares."),
     (
         "tangible_book_value_per_share",
@@ -213,21 +257,41 @@ _LIQUIDITY_RATIOS: list[tuple[str, str, str]] = [
     ),
     ("cash_ratio", "ratio", "Cash & equivalents divided by current liabilities."),
     ("working_capital", "USD", "Current assets minus current liabilities."),
-    ("net_working_capital", "USD", "Current assets less cash, minus current liabilities less all debt due within a year."),
+    (
+        "net_working_capital",
+        "USD",
+        "Current assets less cash, minus current liabilities less all debt due within a year.",
+    ),
 ]
 
 # --- efficiency (15) — TTM available --------------------------------------
 _EFFICIENCY_RATIOS: list[tuple[str, str, str]] = [
-    ("days_sales_outstanding", "days", "Average collection period on receivables, on the closing balance."),
-    ("days_inventory_outstanding", "days", "Average days inventory is held before sale, on the closing balance."),
-    ("days_payable_outstanding", "days", "Average days taken to pay suppliers, on the closing balance."),
+    (
+        "days_sales_outstanding",
+        "days",
+        "Average collection period on receivables, on the closing balance.",
+    ),
+    (
+        "days_inventory_outstanding",
+        "days",
+        "Average days inventory is held before sale, on the closing balance.",
+    ),
+    (
+        "days_payable_outstanding",
+        "days",
+        "Average days taken to pay suppliers, on the closing balance.",
+    ),
     (
         "cash_conversion_cycle",
         "days",
         "DSO + DIO − DPO — days to convert investments into cash.",
     ),
     ("cash_to_earnings", "ratio", "Operating cash flow divided by net income."),
-    ("capex_to_depreciation", "ratio", "Capital expenditure divided by depreciation and amortization."),
+    (
+        "capex_to_depreciation",
+        "ratio",
+        "Capital expenditure divided by depreciation and amortization.",
+    ),
     ("capex_to_revenue", "ratio", "Capital expenditure divided by revenue."),
     ("asset_turnover", "ratio", "Revenue divided by average total assets."),
     ("equity_multiplier", "ratio", "DuPont leverage — average assets divided by average equity."),
@@ -247,11 +311,23 @@ _EFFICIENCY_RATIOS: list[tuple[str, str, str]] = [
 _LEVERAGE_RATIOS: list[tuple[str, str, str]] = [
     ("gross_debt", "USD", "Total interest-bearing debt (short + long term)."),
     ("net_debt", "USD", "Gross debt minus cash, cash equivalents and short-term investments."),
-    ("net_debt_to_ebitda", "ratio", "Net debt (gross debt minus cash, cash equivalents and short-term investments) divided by EBITDA."),
+    (
+        "net_debt_to_ebitda",
+        "ratio",
+        "Net debt (gross debt minus cash, cash equivalents and short-term investments) divided by EBITDA.",
+    ),
     ("liabilities_to_assets", "ratio", "Total liabilities divided by total assets."),
     ("debt_to_assets", "ratio", "Gross debt divided by total assets."),
-    ("debt_to_equity", "ratio", "Gross debt divided by total equity, noncontrolling interests included."),
-    ("liabilities_to_equity", "ratio", "Total liabilities divided by total equity, noncontrolling interests included."),
+    (
+        "debt_to_equity",
+        "ratio",
+        "Gross debt divided by total equity, noncontrolling interests included.",
+    ),
+    (
+        "liabilities_to_equity",
+        "ratio",
+        "Total liabilities divided by total equity, noncontrolling interests included.",
+    ),
     (
         "long_term_debt_to_equity",
         "ratio",
@@ -271,7 +347,11 @@ _LEVERAGE_RATIOS: list[tuple[str, str, str]] = [
 
 # --- valuation — TTM available; no share price in either --------------------
 _VALUATION_RATIOS: list[tuple[str, str, str]] = [
-    ("graham_number", "USD/share", "Graham number: square root of 22.5 x diluted EPS x book value per share."),
+    (
+        "graham_number",
+        "USD/share",
+        "Graham number: square root of 22.5 x diluted EPS x book value per share.",
+    ),
     (
         "ncav_per_share",
         "USD/share",
@@ -288,7 +368,11 @@ _FORENSIC_RATIOS: list[tuple[str, str, str]] = [
         "score",
         "Altman Z''-Score for non-manufacturers / emerging markets.",
     ),
-    ("beneish_m_score", "score", "Beneish M-Score: above -1.78 the accounts resemble those of known manipulators; a score, not a probability."),
+    (
+        "beneish_m_score",
+        "score",
+        "Beneish M-Score: above -1.78 the accounts resemble those of known manipulators; a score, not a probability.",
+    ),
     ("sloan_accruals", "ratio", "Sloan accrual ratio — accrual vs cash earnings quality."),
 ]
 
@@ -476,9 +560,8 @@ def fetch_manifest(url: str | None = None) -> dict:
         CatalogError: If the request fails or the body is not a JSON object.
     """
     target = url or _manifest_url()
-    # A User-Agent is required: the edge-gateway / Cloudflare bot filter 403s the
-    # default ``Python-urllib/x`` UA, which silently broke this documented command
-    # against the live manifest.
+    # A User-Agent is required: the endpoint answers 403 to the default
+    # ``Python-urllib/x`` one.
     req = urllib.request.Request(
         target,
         headers={"Accept": "application/json", "User-Agent": "valuein-catalog-generator/1.0"},
@@ -517,7 +600,7 @@ def normalise_concepts(raw: object) -> list[dict]:
     Each returned row has a stable set of keys regardless of input shape::
 
         name, statement, category, unit, level, is_flow, definition,
-        bloomberg_equivalent, factset_equivalent, gaap_ifrs_comparable
+        gaap_ifrs_comparable, reviewed, review_confidence
 
     Rows are sorted by concept name (case-insensitive).
 
@@ -533,9 +616,8 @@ def normalise_concepts(raw: object) -> list[dict]:
     """
     if raw is None:
         raise CatalogError(
-            "Manifest field 'standard_concepts' is null. The manifest has not "
-            "published the concept list yet — run a data-pipeline export "
-            "(run_exports.py) first, then re-run this script."
+            "Manifest field 'standard_concepts' is null: the concept list is not "
+            "published yet. Re-run this script after the next data release."
         )
     if not isinstance(raw, list):
         raise CatalogError(
@@ -543,9 +625,8 @@ def normalise_concepts(raw: object) -> list[dict]:
         )
     if not raw:
         raise CatalogError(
-            "Manifest field 'standard_concepts' is empty. The manifest has not "
-            "published the concept list yet — run a data-pipeline export "
-            "(run_exports.py) first, then re-run this script."
+            "Manifest field 'standard_concepts' is empty: the concept list is not "
+            "published yet. Re-run this script after the next data release."
         )
 
     rows: list[dict] = []
@@ -568,15 +649,10 @@ def normalise_concepts(raw: object) -> list[dict]:
                     "unit": _clean(entry.get("unit_default")),
                     "level": _clean(entry.get("level")),
                     "is_flow": entry.get("is_flow"),
-                    "definition": _clean(entry.get("definition")),
-                    "bloomberg_equivalent": _clean(entry.get("bloomberg_equivalent")),
-                    "factset_equivalent": _clean(entry.get("factset_equivalent")),
+                    "definition": clean_definition(name, _clean(entry.get("definition"))),
                     "gaap_ifrs_comparable": _clean(entry.get("gaap_ifrs_comparable")),
-                    # Review state: 1.0 = the mapping passed our automated checks (locked),
-                    # 0.7 = provisional, mapped automatically.
+                    # 1.0 = the concept passed our automated checks, 0.7 = provisional.
                     "reviewed": entry.get("reviewed"),
-                    "reviewed_by": _clean(entry.get("reviewed_by")),
-                    "reviewed_at": _clean(entry.get("reviewed_at")),
                     "review_confidence": entry.get("review_confidence"),
                 }
             )
@@ -589,7 +665,7 @@ def normalise_concepts(raw: object) -> list[dict]:
     if not rows:
         raise CatalogError(
             "Manifest 'standard_concepts' contained no usable concept names. "
-            "Run a data-pipeline export first, then re-run this script."
+            "Re-run this script after the next data release."
         )
 
     rows.sort(key=lambda r: r["name"].lower())
@@ -606,14 +682,109 @@ def _blank_row(name: str) -> dict:
         "level": "",
         "is_flow": None,
         "definition": "",
-        "bloomberg_equivalent": "",
-        "factset_equivalent": "",
         "gaap_ifrs_comparable": "",
         "reviewed": None,
-        "reviewed_by": "",
-        "reviewed_at": "",
         "review_confidence": None,
     }
+
+
+#: Definitions the catalog prints in its own words, because the published text says how the
+#: value is chosen: concept -> (hash of the published text, the words printed instead).  An
+#: entry applies to that exact text only, so a corrected definition upstream wins by itself;
+#: delete the entry then.  Hash of a text: ``text_hash``.
+REWORDED: dict[str, tuple[str, str]] = {
+    "AociOtherChange": (
+        "2b58e6b623e5",
+        (
+            "A change of the accumulated-OCI balance in the year that is not other comprehensive income (the "
+            "cumulative effect of a new accounting standard, the purchase of a noncontrolling interest), at its "
+            "filed value."
+        ),
+    ),
+    "CAPEX": (
+        "74dcd89575ff",
+        (
+            "Capital expenditure — purchases of property, plant and equipment (us-gaap and IFRS). For a filer "
+            "that reports only its purchases of productive assets, that figure, which also includes intangible "
+            "and other productive assets."
+        ),
+    ),
+    "DeferredTaxAssetsLiabNet": (
+        "fc52b55ff0da",
+        (
+            "Net deferred tax position (DTA − DTL) reported as a single line. Most filers net everything to "
+            "noncurrent after ASU 2015-17; the older current and noncurrent split is included here."
+        ),
+    ),
+    "InvesteeComprehensiveIncome": (
+        "454be99b5e64",
+        (
+            "The company's share of an equity-method investee's comprehensive income, a line some filers print "
+            "between the total OCI and their comprehensive income. Present only where the statement prints it."
+        ),
+    ),
+    "NetCashFlowDiscontinued": (
+        "0e5c9a04aec5",
+        (
+            "The single cash-flow line for discontinued operations, or for cash moved to held-for-sale "
+            "businesses, that a filer prints OUTSIDE its operating, investing and financing sections. It is a "
+            "term of NetChangeInCash beside the three section totals and FXEffectOnCash. Discontinued lines "
+            "INSIDE a section are OperatingCashFlowDiscontinued and its siblings."
+        ),
+    ),
+    "PreferredDividendsAndAdjustments": (
+        "7f636d46b863",
+        (
+            "Everything between net income and income available to common shareholders: preferred dividends plus "
+            "deemed dividends, redemption premiums and accretion."
+        ),
+    ),
+    "PreferredEquity": (
+        "cf0c217e36fb",
+        "Preferred stock as filed, at its carrying value where reported. Part of ParentEquity.",
+    ),
+    "SubscriptionRevenue": (
+        "ad371cc693c7",
+        (
+            "Recurring revenue from SaaS subscriptions. Not a standard XBRL tag: companies report it under their "
+            "own, so it is usually missing."
+        ),
+    ),
+    "TotalDebt": (
+        "33b4826926a5",
+        (
+            "All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current "
+            "part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. "
+            "The filer's own total or the sum of its debt lines."
+        ),
+    ),
+    "TotalRevenue": (
+        "22af8ddac5cb",
+        (
+            "Total revenue as the filing's income statement prints it. Where the statement deducts excise tax, "
+            "allowances or a provision for bad debts and prints a net revenue line above the costs, that net line "
+            "is the revenue. Never a segment, a product line or a figure of a note."
+        ),
+    ),
+}
+
+
+def text_hash(text: str) -> str:
+    """Return the key of a published definition in ``REWORDED``, blind to line breaks."""
+    return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()[:12]
+
+
+def clean_definition(name: str, definition: str) -> str:
+    """Return a concept's definition without the parts that say how a value is chosen.
+
+    Args:
+        name: The concept's name.
+        definition: Its text in the manifest.
+    """
+    published, reworded = REWORDED.get(name, ("", ""))
+    if published == text_hash(definition):
+        return reworded
+    return cut(definition, data_text=True)
 
 
 def _clean(value: object) -> str:
@@ -660,7 +831,7 @@ def generate(url: str | None = None) -> tuple[str, str, str]:
     manifest = fetch_manifest(source)
     concepts = normalise_concepts(manifest.get("standard_concepts"))
     print(f"Sourced {len(concepts)} standardized concepts from {source}")
-    print(f"Embedded {len(RATIOS)} financial ratios (stable IP, not manifest-sourced)")
+    print(f"Embedded {len(RATIOS)} financial ratios (not in the manifest)")
 
     os.makedirs(_DOCS_DIR, exist_ok=True)
     md_path = os.path.normpath(os.path.join(_DOCS_DIR, "data_catalog.md"))
@@ -700,23 +871,19 @@ def _write_markdown(path: str, concepts: list[dict], source: str) -> None:
         "",
         "## Overview",
         "",
-        "The Valuein pipeline normalizes 11,900+ raw SEC EDGAR XBRL tags into a set of "
-        "canonical financial concepts listed below.  Every fact in the dataset carries:",
+        (
+            "Valuein maps the XBRL tags of SEC EDGAR filings to the canonical financial concepts "
+            "listed below.  Every fact in the dataset carries:"
+        ),
         "",
-        "- `standard_concept` — the canonical name from this catalog (or `'Other'` if unmapped)",
-        "- `accuracy_score` — standardization confidence (0.0–1.0)",
-        "",
-        "### Accuracy Score Guide",
-        "",
-        "| Score | Meaning | Recommended use |",
-        "|-------|---------|----------------|",
-        "| 1.00 | Human-verified exact match | Any query |",
-        "| 0.70–0.85 | US GAAP taxonomy rule | Any query |",
-        "| 0.45–0.65 | Automated pattern match | Use with review |",
-        "| 0.30–0.44 | Keyword heuristic | Research / exploratory only |",
-        "| 0.00 | Unmapped (`standard_concept = 'Other'`) | Exclude from analytics |",
-        "",
-        "**Recommended filter for production queries:** `accuracy_score >= 0.70`",
+        (
+            "- `standard_concept` — the canonical name from this catalog, or `'Other'` when the tag is "
+            "not mapped: exclude `'Other'` from screens that compare companies"
+        ),
+        (
+            "- `confidence_score` — 0.0 to 1.0, where 1.0 means no evidence against the figure (see the "
+            "`fact` table in [schema.json](schema.json))"
+        ),
         "",
         "---",
         "",
@@ -746,9 +913,10 @@ def _write_markdown(path: str, concepts: list[dict], source: str) -> None:
     lines += [
         "---",
         "",
-        "*This catalog is generated from the live Valuein R2 manifest "
-        f"(`{source}`). The underlying matching rules are proprietary — this "
-        "document describes what each concept represents, not how it is detected.*",
+        (
+            "*This catalog is generated from the live Valuein manifest "
+            f"(`{source}`). It describes what each concept represents.*"
+        ),
         "",
     ]
 
@@ -770,24 +938,27 @@ def _markdown_ratio_lines() -> list[str]:
         "",
         "## Financial Ratios",
         "",
-        f"The pipeline also derives **{len(RATIOS)} financial ratios** per company "
-        "into the `ratio` table (exported as `ratio.parquet`), spanning "
-        "profitability, per-share, liquidity, efficiency, leverage, forensic, "
-        "growth/CAGR, and sector-percentile ranks.",
+        (
+            f"The `ratio` table (`ratio.parquet`) holds **{len(RATIOS)} financial ratios** per company, spanning "
+            "profitability, per-share, liquidity, efficiency, leverage, forensic, "
+            "growth/CAGR, and sector-percentile ranks."
+        ),
         "",
         "### Annual (FY) vs Trailing-Twelve-Month (TTM)",
         "",
         _RATIO_FY_TTM_NOTE,
         "",
-        "Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, "
-        "`unit`, `period_end`, `fiscal_year`, `fiscal_period` (`'FY'` | `'TTM'`), "
-        "`is_ttm` (bool), `confidence_score`, `accepted_at`, `computed_at`, `ingested_at`. "
-        f"Of the {len(RATIOS)} ratios, {ttm_count} are materialized for both FY and "
-        f"TTM; the remaining {len(RATIOS) - ttm_count} are annual-only. "
-        "`ratio` is append-on-restatement: `accepted_at` is the PIT vintage "
-        "(max(accepted_at) of the input facts). Filter `accepted_at <= as_of` then "
-        "take the latest vintage to avoid look-ahead bias, mirroring `fact.accepted_at`; "
-        "a `*_sector_pctile` rank row carries the time of the ratio it ranks.",
+        (
+            "Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, "
+            "`unit`, `period_end`, `fiscal_year`, `fiscal_period` (`'FY'` | `'TTM'`), "
+            "`is_ttm` (bool), `confidence_score`, `accepted_at`, `computed_at`, `ingested_at`. "
+            f"Of the {len(RATIOS)} ratios, {ttm_count} are materialized for both FY and "
+            f"TTM; the remaining {len(RATIOS) - ttm_count} are annual-only. "
+            "`ratio` is append-on-restatement: `accepted_at` is the PIT vintage "
+            "(max(accepted_at) of the input facts). Filter `accepted_at <= as_of` then "
+            "take the latest vintage to avoid look-ahead bias, mirroring `fact.accepted_at`; "
+            "a `*_sector_pctile` rank row carries the time of the ratio it ranks."
+        ),
         "",
     ]
 
@@ -824,13 +995,6 @@ def _write_json(path: str, concepts: list[dict], source: str) -> None:
         "generated": date.today().isoformat(),
         "source": source,
         "concept_count": len(concepts),
-        "accuracy_score_guide": {
-            "1.00": "human_verified",
-            "0.70-0.85": "taxonomy_rule",
-            "0.45-0.65": "pattern_match",
-            "0.30-0.44": "keyword_heuristic",
-            "0.00": "unmapped",
-        },
         "concepts": concepts,
         "ratio_count": len(RATIOS),
         "ttm_note": _RATIO_FY_TTM_NOTE,
@@ -854,8 +1018,11 @@ def _update_xlsx(path: str, concepts: list[dict]) -> None:
             ):
                 # Value is in the next column
                 next_cell = overview.cell(row=cell.row, column=cell.column + 1)
-                next_cell.value = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                next_cell.value = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
                 break
+
+    _write_connectivity_sheet(wb["2. Connectivity Guide"])
+    _write_schema_sheet(wb["3. Schema Inventory"])
 
     # --- Build (or replace) sheet "5. Standardized Concepts" -----------------
     sheet_name = "5. Standardized Concepts"
@@ -913,8 +1080,7 @@ def _update_xlsx(path: str, concepts: list[dict]) -> None:
     footer_cell = ws.cell(
         row=footer_row,
         column=1,
-        value="Filter accuracy_score >= 0.70 for high-confidence analytics. "
-        "standard_concept = 'Other' means the tag was not mapped.",
+        value="standard_concept = 'Other' means the tag was not mapped: leave it out of comparisons.",
     )
     footer_cell.font = Font(name="Calibri", size=10, italic=True, color="757575")
     footer_cell.alignment = Alignment(horizontal="left")
@@ -925,7 +1091,46 @@ def _update_xlsx(path: str, concepts: list[dict]) -> None:
     wb.save(path)
 
 
-def _write_ratios_sheet(wb: "openpyxl.workbook.workbook.Workbook") -> None:
+def _write_connectivity_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -> None:
+    """Fill the 'Connectivity Guide' sheet: how to read the data, without and with a token."""
+    cells = {
+        "B8": "Access",
+        "C8": "How to connect",
+        "B9": "Free sample (no token)",
+        "C9": (
+            'Python: pip install "valuein-sdk>=1.0.0"\n'
+            "Parquet over HTTPS: https://data.valuein.biz/v1/sample/{table}\n"
+            "Tables: https://data.valuein.biz/v1/sample/manifest.json"
+        ),
+        "B11": "Your plan (Bearer token)",
+        "C11": (
+            "Python: the same package, with VALUEIN_API_KEY set\n"
+            "Parquet over HTTPS: https://data.valuein.biz (plans: https://data.valuein.biz/v1/plans)\n"
+            "AI agents (MCP): https://mcp.valuein.biz/mcp"
+        ),
+    }
+    for ref, value in cells.items():
+        ws[ref].value = value
+
+
+def _write_schema_sheet(ws: openpyxl.worksheet.worksheet.Worksheet) -> None:
+    """Fill the 'Schema Inventory' sheet from ``docs/schema.json``: one row per table."""
+    with open(os.path.join(_DOCS_DIR, "schema.json"), encoding="utf-8") as f:
+        tables: dict[str, dict] = json.load(f)["tables"]
+    ws.delete_rows(2, ws.max_row)
+    for col, header in enumerate(("Table", "Columns", "Description"), start=1):
+        ws.cell(row=1, column=col).value = header
+    if ws.max_column > 3:
+        ws.delete_cols(4, ws.max_column - 3)
+    ws.column_dimensions["C"].width = 120
+    for row, (name, table) in enumerate(tables.items(), start=2):
+        ws.cell(row=row, column=1, value=name)
+        ws.cell(row=row, column=2, value=len(table["columns"]))
+        cell = ws.cell(row=row, column=3, value=table["description"])
+        cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+
+def _write_ratios_sheet(wb: openpyxl.workbook.workbook.Workbook) -> None:
     """Add/replace a 'Financial Ratios' worksheet.
 
     Purely additive — every existing sheet (Overview, the concept sheets, etc.)

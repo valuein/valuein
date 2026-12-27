@@ -12,10 +12,10 @@ name: Sync MCP manifest
 #     after it commits a new manifest.json, for near-real-time sync)
 #   - push to main touching the generator or a file it writes: a merged change
 #     to scripts/sync_mcp_manifest.py (or a hand edit to a generated block) is
-#     regenerated at once. Before this trigger, valuein#85 merged a new
-#     generator with docs rendered from an older manifest and main stayed red
-#     (closed-loop#1239) until the next deploy or 03:00 run. The bot's own
-#     GITHUB_TOKEN push does not fire it again (no loop).
+#     regenerated at once. Without this trigger, a new generator merged with
+#     docs rendered from an older manifest leaves main red until the next
+#     deploy or 03:00 run. The bot's own GITHUB_TOKEN push does not fire it
+#     again (no loop).
 #
 # Derived files are regenerated, never merged: a push rejected because main
 # moved mid-run resets to the new main and renders again.
@@ -55,6 +55,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/sync_mcp_manifest.py'
+      - 'scripts/public_text_gate.py'
       - 'server.json'
       - 'README.md'
       - 'docs/MCP_TOOLS.md'

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+from public_text_gate import name_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,8 +32,7 @@ def test_methodology_table_matches_baseline() -> None:
 
 
 #: A figure quoted from baseline.json: `<!-- accuracy:<json.path>:<format> -->VALUE<!-- /accuracy -->`.
-#: data-pipeline's publish-accuracy-baseline.yml re-renders VALUE (scripts/render_accuracy_prose.py)
-#: in the same commit that refreshes baseline.json, so a refresh never leaves the prose behind.
+#: The commit that refreshes baseline.json renders VALUE again, so a refresh never leaves the prose behind.
 ACCURACY_MARKER = re.compile(
     r"<!-- accuracy:(?P<path>[A-Za-z0-9_.]+):(?P<fmt>[a-z]+) -->(?P<value>[^<\n]*)<!-- /accuracy -->"
 )
@@ -91,58 +91,59 @@ def test_sourcing_claims_are_scoped_to_sec_filings() -> None:
         assert "All financial statements, ownership and insider data come from SEC filings" in text, rel
 
 
-#: DDQ sentences the code and the Terms contradict (2026-10-29 accuracy review).
+#: DDQ sentences the product and the Terms contradict.
 DDQ_RETIRED_CLAIMS = (
-    "No web scraping",  # the pipeline downloads SEC filings and the OpenFIGI mapping programmatically
+    "No web scraping",  # SEC filings and the OpenFIGI mapping are downloaded programmatically
     "| **PII** | Not present",  # accounts hold emails and names; filings name insiders
-    "99.9%",  # plans.ts: self-serve plans carry no SLA or uptime commitment
+    "99.9%",  # self-serve plans carry no SLA or uptime commitment
     "24/7",  # Institutional support is a 4-hour business-hours target, not an SLA
     "zero-retention tier",  # no zero-data-retention arrangement with any provider
     "Read-only Bearer tokens",  # the same token also writes Workspace state through the MCP
     "millisecond-resolution",  # EDGAR's acceptance time is to the second at best
-    "Historical snapshots are never overwritten",  # patch/incremental exports rewrite the live snapshot
+    "Historical snapshots are never overwritten",  # a correction can rewrite the live snapshot
     "SLA.md",  # the SLA was retired; service levels live only in an Enterprise Agreement
 )
 
 
 def test_ddq_carries_no_retired_claims() -> None:
-    """The DDQ repeats none of the claims the 2026-10-29 review found false."""
+    """The DDQ repeats none of the retired claims."""
     text = _read("docs/COMPLIANCE_AND_DDQ.md")
     found = [claim for claim in DDQ_RETIRED_CLAIMS if claim in text]
     assert not found, found
 
 
-#: The approved membership sentence (founder, 2026-12-03): index membership is built from SEC filings only.
+#: The membership sentence: index membership is built from SEC filings only.
 SEC_ONLY_MEMBERSHIP = (
     "Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, "
     "N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / "
     "8-K12G3); never from an index provider's licensed constituent data."
 )
 
-#: Wording of the retired builds: a public constituent list, news-dated changes, the fund-website Russell panel.
-RETIRED_MEMBERSHIP_WORDING = (
-    "constituent lists",
-    "reports of index changes",
-    "fund_holdings",
-    "public_constituent_list",
-    "historical_seed",
-    "public_list",
-    "fund-holdings observation",
-    "holdings panel",
-    "Russell panel",
-    "2016-12-30",
-    "2000-09-30",
-    # The issuer list before the 2026-12-04 correction (the build also reads 10-Ks and 10-Qs); "curated lists" gloss.
-    "issuers' 8-Ks",
-    "curated lists",
+#: Wording the membership pages no longer use, as hashes of 1 to 4 words (``name_hash``).
+RETIRED_MEMBERSHIP_WORDING = frozenset(
+    {
+        "05d449f4900f",
+        "0f9840eed7b3",
+        "1f262597f2bb",
+        "2e0d6767069a",
+        "2f11179e7131",
+        "3e4fc677c14a",
+        "4207893e16cf",
+        "49d113335872",
+        "595fc274ae39",
+        "89ce4eb22ed7",
+        "8b98a4212a24",
+        "b5afc641422d",
+        "cf9458fb8138",
+        "d2b32b9e777c",
+    }
 )
 
 MEMBERSHIP_DOCS = ("README.md", "CLAUDE.md", "docs/COMPLIANCE_AND_DDQ.md", "docs/schema.json")
 
 
 def test_ddq_membership_answer_is_scoped() -> None:
-    """The membership answer says SEC filings only, never names a website, a fund firm or a provider check, and
-    never calls membership exact or 1993-deep (founder, 2026-10-29; SEC filings only, founder 2026-12-03)."""
+    """The membership answer says SEC filings only, names no website, and never calls membership exact or 1993-deep."""
     text = _read("docs/COMPLIANCE_AND_DDQ.md")
     section = text.split("- **Index membership:**", 1)[1].split("- **Transformations:**", 1)[0]
     assert SEC_ONLY_MEMBERSHIP in section
@@ -154,13 +155,10 @@ def test_ddq_membership_answer_is_scoped() -> None:
 
 @pytest.mark.parametrize("rel", MEMBERSHIP_DOCS)
 def test_membership_docs_carry_no_retired_sourcing_wording(rel: str) -> None:
-    """No public doc still says membership comes from a public list, public reports or a fund-website panel.
-
-    Founder decision 2026-12-03: index membership is built from SEC filings only (``source`` is one of
-    fund_filings, event_filing, rule_calendar, succession_config, segment_identity).
-    """
-    text = _read(rel)
-    found = [w for w in RETIRED_MEMBERSHIP_WORDING if w.lower() in text.lower()]
+    """Index membership is built from SEC filings only, and every page says so in today's words."""
+    words = re.findall(r"[\w'-]+", _read(rel).lower())
+    phrases = {" ".join(words[i : i + n]) for n in range(1, 5) for i in range(len(words))}
+    found = sorted(p for p in phrases if name_hash(p) in RETIRED_MEMBERSHIP_WORDING)
     assert not found, (rel, found)
 
 
@@ -170,12 +168,6 @@ def test_readme_membership_row_states_the_sec_only_coverage() -> None:
     assert "SEC filings only" in row
     assert "RUSSELL1000" in row and "2000-10-02" in row and "2001-04-02" in row
     assert "effective_known_on" in row and "removal_known_on" in row
-
-
-@pytest.mark.parametrize("rel", ["README.md", "docs/schema.json"])
-def test_the_russell_grading_is_not_published(rel: str) -> None:
-    """How the Russell rows are graded against an index provider's own lists stays internal (founder, 2026-10-29)."""
-    assert "reconstitution list" not in _read(rel).lower()
 
 
 LICENCE_DOCS = (
@@ -192,9 +184,9 @@ RETIRED_LICENCE_NAMES = re.compile(
 
 
 def test_institutional_tier_is_not_sold_with_redistribution_rights() -> None:
-    """plans.ts sets redistribution=false on every plan: redistribution is a Redistribution Licence.
+    """Redistribution is a separate Redistribution Licence.
 
-    Founder decision 2026-10-28: no plan includes redistribution, resale or white-label,
+    No plan includes redistribution, resale or white-label,
     Enterprise included; data vendors sign a separate Redistribution Licence.
     """
     for rel in LICENCE_DOCS:
@@ -208,10 +200,7 @@ def test_institutional_tier_is_not_sold_with_redistribution_rights() -> None:
 
 
 def test_retired_licence_names_are_gone() -> None:
-    """The retired names ("Commercial licence", "Enterprise-only") are gone, GEN blocks included.
-
-    Founder decision 2026-10-28.
-    """
+    """The retired names ("Commercial licence", "Enterprise-only") are gone, GEN blocks included."""
     for rel in LICENCE_DOCS:
         match = RETIRED_LICENCE_NAMES.search(_read(rel))
         assert match is None, f"{rel}: {match.group(0) if match else ''}"
@@ -243,7 +232,7 @@ ENTERPRISE_RETIRED_CLAIMS = (
 
 
 def test_enterprise_promises_match_the_firm_licence() -> None:
-    """Founder decision 2026-11-22: Enterprise is a firm licence (analyst seats included, agents unlimited).
+    """Enterprise is a firm licence (analyst seats included, agents unlimited).
 
     Public docs must not promise what the Order Form does not deliver.
     """
@@ -256,8 +245,7 @@ def test_enterprise_promises_match_the_firm_licence() -> None:
 def test_generated_mcp_summary_matches_plans() -> None:
     """The README's generated MCP summary sells no redistribution and names no stale universe count.
 
-    plans.ts sets redistribution=false on every tier, and the old "19,000+" universe figure
-    predates the full-universe build. Rendering the template (not the README) catches the
+    No tier includes redistribution, and the old "19,000+" universe figure is stale. Rendering the template (not the README) catches the
     generator itself, so the next manifest sync cannot bring either claim back.
     """
     import sync_mcp_manifest as sync
@@ -314,7 +302,7 @@ def test_duckdb_dot_commands_are_separate_c_arguments() -> None:
     assert "sample/$t.parquet" not in _read("docs/accuracy/methodology.md")
 
 
-#: Membership claims the measured history contradicts (fewer members before ~2007, under half high confidence).
+#: Membership claims the data does not support.
 MEMBERSHIP_RETIRED_CLAIMS = {
     "README.md": "SP500 is survivorship-free back to 1996",
     "docs/WORKSPACE_GUIDE.md": "exact index/sector membership",

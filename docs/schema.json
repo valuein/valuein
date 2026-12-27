@@ -3,7 +3,7 @@
   "project": "Valuein SEC Data Warehouse",
   "tables": {
     "references": {
-      "description": "Flat join of entity and security: one row per security, plus one row with NULL security_id and symbol for every reporting company that has no security (for example a subsidiary that files only because it issues public debt, or a delisted registrant).  Filter symbol IS NOT NULL for listed securities only.  For any index-membership question, current or historical, join index_membership on cik; this table carries no membership flags because those are snapshot-only and single-index.",
+      "description": "Flat join of entity and security: one row per security, plus one row with NULL security_id and symbol for every reporting company that has no security (for example a subsidiary that files only because it issues public debt, or a delisted registrant).  Filter symbol IS NOT NULL for listed securities only.  For any index-membership question, current or historical, join index_membership on cik; this table carries no membership flags.",
       "columns": {
         "cik": {
           "type": "VARCHAR"
@@ -51,7 +51,7 @@
         },
         "figi": {
           "type": "VARCHAR",
-          "description": "The company's ticker row's FIGI (`security.figi`); OpenFIGI, NULL on a closed row whose OpenFIGI name does not match the company."
+          "description": "The company's ticker row's FIGI (`security.figi`); OpenFIGI.  NULL on a closed row where it cannot be confirmed to belong to the same company."
         },
         "composite_figi": {
           "type": "VARCHAR",
@@ -79,7 +79,7 @@
         },
         "ratio_profile": {
           "type": "VARCHAR",
-          "description": "Which ratio template the company's latest fiscal year is judged by: `bank` or `general`.  `bank` = SIC 6000-6199, or that year's own statements show a deposit-funded lender (deposits at least 10% of total assets, bank interest income reported and a deposit-liability fact such as interest-bearing deposits, interest paid on deposits or the deposit cash-flow line), so Goldman Sachs and Morgan Stanley are banks and BlackRock is not.  A bank year publishes no cash-flow, working-capital, EBITDA/operating-margin, net-debt or Altman/Beneish/Piotroski/Sloan ratios (those rows are absent, not missing data) and is the only profile with `net_interest_margin` (the spread).  A current value like `sector`, not point in time: each past year's own profile shows in which `ratio` rows exist for it.  NULL = not computed yet."
+          "description": "Which ratio template the company's latest fiscal year is judged by: `bank` or `general`.  `bank` = banks and deposit-funded lenders (Goldman Sachs and Morgan Stanley are banks, BlackRock is not).  A bank year publishes no cash-flow, working-capital, EBITDA/operating-margin, net-debt or Altman/Beneish/Piotroski/Sloan ratios (those rows are absent, not missing data) and is the only profile with `net_interest_margin` (the spread).  A current value like `sector`, not point in time: each past year's own profile shows in which `ratio` rows exist for it.  NULL = not computed yet."
         }
       }
     },
@@ -112,14 +112,14 @@
         },
         "fiscal_year_end": {
           "type": "VARCHAR",
-          "description": "Fiscal year end as MMDD (e.g. 0926). SEC's own value; when SEC gives none, the close of the company's latest annual report; NULL when it has neither (never an assumed 1231)."
+          "description": "Fiscal year end as MMDD (e.g. 0926), from SEC records; NULL when unknown (never an assumed 1231)."
         },
         "location": {
           "type": "VARCHAR"
         },
         "website": {
           "type": "VARCHAR",
-          "description": "The company's site as its latest annual report that names one prints it (company_statement, topic website). A report that names the investor pages (investor.example.com) gives way to another report of the company that names the same site without them. CURRENT, not point-in-time; NULL when no annual report since 2019 names one."
+          "description": "The company's website as a recent annual report prints it (company_statement, topic website).  CURRENT, not point-in-time; NULL when no annual report since 2019 names one."
         },
         "ceo": {
           "type": "VARCHAR",
@@ -175,7 +175,7 @@
         },
         "country_code": {
           "type": "VARCHAR",
-          "description": "ISO 3166-1 alpha-2 country of the business address, else of the mailing address, else of incorporation; NULL when SEC names no place."
+          "description": "ISO 3166-1 alpha-2 country of the company, normally of its business address as SEC records it; NULL when SEC names no place."
         },
         "is_foreign": {
           "type": "BOOLEAN",
@@ -219,12 +219,12 @@
         },
         "ratio_profile": {
           "type": "VARCHAR",
-          "description": "Which ratio template the company's latest fiscal year is judged by: `bank` or `general`.  `bank` = SIC 6000-6199, or that year's own statements show a deposit-funded lender (deposits at least 10% of total assets, bank interest income reported and a deposit-liability fact such as interest-bearing deposits, interest paid on deposits or the deposit cash-flow line), so Goldman Sachs and Morgan Stanley are banks and BlackRock is not.  A bank year publishes no cash-flow, working-capital, EBITDA/operating-margin, net-debt or Altman/Beneish/Piotroski/Sloan ratios (those rows are absent, not missing data) and is the only profile with `net_interest_margin` (the spread).  A current value like `sector`, not point in time: each past year's own profile shows in which `ratio` rows exist for it.  NULL = not computed yet."
+          "description": "Which ratio template the company's latest fiscal year is judged by: `bank` or `general`.  `bank` = banks and deposit-funded lenders (Goldman Sachs and Morgan Stanley are banks, BlackRock is not).  A bank year publishes no cash-flow, working-capital, EBITDA/operating-margin, net-debt or Altman/Beneish/Piotroski/Sloan ratios (those rows are absent, not missing data) and is the only profile with `net_interest_margin` (the spread).  A current value like `sector`, not point in time: each past year's own profile shows in which `ratio` rows exist for it.  NULL = not computed yet."
         }
       }
     },
     "security": {
-      "description": "Ticker symbols and tradeable instrument metadata (SCD Type 2 with date ranges).  A row exists only when an SEC record confirms the symbol for the company; its dates come from SEC records (Forms 3/4/5, XBRL cover pages, SEC's ticker files, the company's own filing text, exchange registrations and Form 25 / 15 exits), never from a price file.  FIGI columns come from OpenFIGI.",
+      "description": "Ticker symbols and tradeable instrument metadata (SCD Type 2 with date ranges).  A row exists only when an SEC record confirms the symbol for the company; its dates come from SEC records, never from a price file.  FIGI columns come from OpenFIGI.",
       "columns": {
         "id": {
           "type": "INTEGER",
@@ -254,15 +254,15 @@
         },
         "figi": {
           "type": "VARCHAR",
-          "description": "Exchange-level FIGI.  Source: OpenFIGI (openfigi.com), matched by ticker.  On a closed row (valid_to set) it is kept only when OpenFIGI's name for the instrument matches the company's current or former SEC name, else NULL: a recycled ticker's lookup returns today's holder."
+          "description": "Exchange-level FIGI.  Source: OpenFIGI (openfigi.com). Tickers are reused, so on a closed row (valid_to set) it is NULL unless it is confirmed to belong to the same company."
         },
         "composite_figi": {
           "type": "VARCHAR",
-          "description": "Composite (country-level) FIGI; OpenFIGI, same rule as `figi`."
+          "description": "Composite (country-level) FIGI; OpenFIGI, NULL in the same cases as `figi`."
         },
         "share_class_figi": {
           "type": "VARCHAR",
-          "description": "Share-class FIGI; OpenFIGI, same rule as `figi`.  Joins `institutional_holding.share_class_figi`."
+          "description": "Share-class FIGI; OpenFIGI, NULL in the same cases as `figi`.  Joins `institutional_holding.share_class_figi`."
         },
         "security_type": {
           "type": "VARCHAR",
@@ -289,11 +289,11 @@
         },
         "instrument_class": {
           "type": "VARCHAR",
-          "description": "What the line is: common | preferred | depositary | debt | warrant | right | unit | other (a registrant title no rule reads).  Read from SEC filings only, strongest first: (1) the registrant's own title (`security_12b_title`): the cover-page 12(b) title, matched to the symbol the way the issuer prints it, or the class named in its Form 8-A / 10-12 / exchange certification / F-6 / N-2 / Form 15 / annual-report cover; or the sentence of its own annual report, quarterly, 6-K or prospectus that prints the symbol beside the class (a sentence is not a title: none is published); (2) other SEC filers that name the security (SEC fails-to-deliver descriptions, 13F titleOfClass, funds' N-PORT holdings and Schedule 13D/G cover pages as corroboration, Forms 3/4/5 titles), accepted only when two sources agree or one source is measured at 97%; (3) a filing quote a reviewer recorded.  An ADS line whose cover tags the ordinary-share row with the symbol is `depositary` when the same-accession ADS title says so, or when both the fails-to-deliver description and the 13F titleOfClass of the symbol read as depositary.  A fractional interest in a share ('Depositary Shares, each representing a 1/1,000th interest in a share') is `preferred` even when the cover cut the preferred stock's name off.  A cover cell with no title in it ('None', 'N/A', a column header, a bare symbol) gives no class.  NULL when no SEC evidence meets the bar: never guessed, never taken from `security_type` or from a symbol's spelling."
+          "description": "What the line is: common | preferred | depositary | debt | warrant | right | unit | other (a title that fits none of these).  Read from SEC filings only.  An ADS is `depositary` even where the cover page puts the symbol on the ordinary-share row.  A fractional interest in a preferred share ('Depositary Shares, each representing a 1/1,000th interest') is `preferred`.  NULL when SEC filings do not establish it: never guessed, and never taken from `security_type` or from how the symbol is spelled."
         },
         "security_12b_title": {
           "type": "VARCHAR",
-          "description": "The registrant's own title of the class as its filing prints it ('Class A Common Stock, $0.001 par value'): the latest cover-page 12(b) title, else the title of its Form 8-A or other registration; the text `instrument_class` was read from, except on an ADS line whose cover put the symbol on the ordinary-share row: there it is that row's title ('Ordinary Shares') and `instrument_class` is `depositary` from the fails-to-deliver and 13F evidence.  NULL when the class came from other filers' descriptions, a sentence of the registrant's own filing text or a reviewed quote, when the cover cell holds no title ('None', 'N/A'), when the cell was cut across rows of a cover table read as text (the class is still read from it), and when there is none."
+          "description": "The registrant's own title of the class as its filing prints it ('Class A Common Stock, $0.001 par value'): a cover-page 12(b) title or the title on its registration form.  It is the text `instrument_class` was read from, except on an ADS line whose cover page puts the symbol on the ordinary-share row: the title is then that row's ('Ordinary Shares') while `instrument_class` is `depositary`.  NULL when the registrant's filings give no usable title; `instrument_class` may still be known from other SEC filings."
         },
         "ingested_at": {
           "type": "TIMESTAMPTZ"
@@ -410,7 +410,7 @@
         },
         "concept": {
           "type": "VARCHAR",
-          "description": "The raw XBRL tag as filed (bare local name, e.g. 'Revenues').  Look it up in `taxonomy_guide`.  'ext:<Element>' is a line of the company's own statement for which it defined its own element: read `label` for what it prints, and never compare it across companies.  '<tag>@9m' is the other period the filing states for the line '<tag>' at the same `period_end` (the nine months beside the quarter; '@6m', '@3m', '@12m' and so on, '@14d' under half a month): split_part(concept, '@', 1) names the line, whose own row carries the `standard_concept`.  Before XBRL the same holds ('html:NetIncome@9m'); where the report prints no quarter of the line, as in a 10-Q's cash flow, the '@' row is its only row and carries the `standard_concept` itself.  'html:line:<statement>:<section>:<caption>' ('sgml:line:' in plain-text reports) is a printed line of a report without XBRL that has no standard name: `label` is its caption, and the name has no digits, so the line keeps it from year to year.  It is a caption, not a tag."
+          "description": "The raw XBRL tag as filed (bare local name, e.g. 'Revenues').  Look it up in `taxonomy_guide`.  'ext:<Element>' is a line of the company's own statement for which it defined its own element: read `label` for what it prints, and never compare it across companies.  '<tag>@9m' is the other period the filing states for the line '<tag>' at the same `period_end` (the nine months beside the quarter; '@6m', '@3m', '@12m' and so on, '@14d' under half a month): split_part(concept, '@', 1) names the line, whose own row carries the `standard_concept`.  Before XBRL the same holds ('html:NetIncome@9m'); where the report prints no quarter of the line, as in a 10-Q's cash flow, the '@' row is its only row and carries the `standard_concept` itself.  'html:line:<statement>:<section>:<caption>' ('sgml:line:' in plain-text reports) is a printed line of a report without XBRL that has no standard name: `label` is its caption, and the name stays the same from year to year.  It is a caption, not a tag."
         },
         "standard_concept": {
           "type": "VARCHAR",
@@ -422,7 +422,7 @@
         },
         "label": {
           "type": "VARCHAR",
-          "description": "The caption of the row.  On a row we derived or corrected it carries the proof (the lines, the figures and the rule); on a figure kept as filed, the reason why it is not used, after the filer's own caption."
+          "description": "The caption of the row.  On a row we derived or corrected it says what the figure was taken from; on a figure kept as filed but not used, it gives the reason after the filer's own caption."
         },
         "value": {
           "type": "VARCHAR",
@@ -452,11 +452,11 @@
         },
         "fiscal_period": {
           "type": "VARCHAR",
-          "description": "Q1 | Q2 | Q3 | Q4 | FY. A half year to date is Q2, nine months are Q3; a duration under 300 days is never FY. A window longer than a fiscal year (inception to date, a buyback programme to date) carries the quarter it ends in: read `period_span_days` and `is_cumulative` before treating a `Q1`-`Q4` row as a quarter. `H1`, `H2`, `M9`, `T1` and `T3` are SEC's own labels on about 9,900 rows of half-year and transition reports (6-K, 10-QT, 10-KT). On a balance-sheet fact it is the label of the filing that prints it, not of the date. After a change of the year end, the filing itself may call the quarter by the next year. NULL when no label fits, and on the second period of a line (`concept` '<tag>@9m') but for a fourth quarter printed beside its year (Q4)."
+          "description": "Q1 | Q2 | Q3 | Q4 | FY. A half year to date is Q2, nine months are Q3; FY is only a full year. A window longer than a fiscal year (inception to date, a buyback programme to date) carries the quarter it ends in: read `period_span_days` and `is_cumulative` before treating a `Q1`-`Q4` row as a quarter. `H1`, `H2`, `M9`, `T1` and `T3` are SEC's own labels on rows of half-year and transition reports (6-K, 10-QT, 10-KT). On a balance-sheet fact it is the label of the filing that prints it, not of the date. After a change of the year end, the filing itself may call the quarter by the next year. NULL when no label fits, and on the second period of a line (`concept` '<tag>@9m') but for a fourth quarter printed beside its year (Q4)."
         },
         "frame": {
           "type": "VARCHAR",
-          "description": "SEC's name of the calendar period (`CY2023`, `CY2023Q1`, `CY2023Q1I` for a balance), set on the one row per company, tag and period that SEC counts as last filed.  NULL on every other row, on figures read from the filing's own pages, and on a figure we prove ourselves (`bridge:` concepts), so it is no filter for one figure per period: use `priority = 1` and the latest `accepted_at`.  A later filing takes the frame over, so a filter on it is not point in time."
+          "description": "SEC's name of the calendar period (`CY2023`, `CY2023Q1`, `CY2023Q1I` for a balance), set on the one row per company, tag and period that SEC counts as last filed.  NULL on every other row, on figures read from the filing's own pages, and on a figure we derive ourselves (`bridge:` concepts), so it is no filter for one figure per period: use `priority = 1` and the latest `accepted_at`.  A later filing takes the frame over, so a filter on it is not point in time."
         },
         "statement_type": {
           "type": "VARCHAR",
@@ -468,7 +468,7 @@
         },
         "confidence_score": {
           "type": "DOUBLE",
-          "description": "Per-fact confidence in [0, 1].  It only goes down for evidence we can point at, never from opinion.  It is 1.0 minus: up to 0.40 for accounting rules that this figure went into and that failed (`identity_violation_count`, a third of 0.40 each, full at 3; a row marked 'filed_wrong' or 'ex27_wrong' in `data_quality` loses the full 0.40, one marked 'filed_other_line' or 'ex27_other_line' at least a third); 0.04 for each later changed value (`restatement_count`, at most 0.20); 0.05 when not audited (`is_audited`); 0.10 to 0.25 for a value read from a pre-XBRL or PDF document (`data_quality`); 0.10 when part of it was inferred (`is_estimated`).  All five inputs ship in this table, so you can check it.  Measured 2026-12-22 on the 5-year S&P 500 sample (5.2M rows): 91.6% are 0.95 or higher, 2.3% 0.90 to 0.95, 5.8% 0.60 to 0.90, 0.3% below 0.60.  Older history scores lower where it was read from documents (an HTML or SGML value is at most 0.75).  There is no age term, so `>= 0.95` is not a recency filter, but it does drop pre-XBRL document rows."
+          "description": "Per-fact confidence in [0, 1].  1.0 means no evidence against the figure.  It is lower for figures that fail an accounting check or are marked as filed wrong (`identity_violation_count`, `data_quality`), were changed by a later filing (`restatement_count`), are not audited (`is_audited`), were partly inferred (`is_estimated`), or were read from a pre-XBRL or PDF document (`data_quality`).  In the 5-year S&P 500 sample about 92% of rows are 0.95 or higher (measured 2026-12-22).  Values read from HTML or plain-text statements never reach 0.95, so `>= 0.95` drops them; it is not a recency filter."
         },
         "reliability_code": {
           "type": "TINYINT",
@@ -490,11 +490,11 @@
         },
         "is_estimated": {
           "type": "BOOLEAN",
-          "description": "TRUE when part of the published value was inferred rather than read directly from the source.  In practice this is a monetary scale on pre-2001 filings, or a figure the filer tagged a power of 1,000 off the number the filing prints (20,823 for a line printed 20,823 in thousands): numeric_value is the printed number, value keeps the filer's string.  A correction is made only where the company's other filings show it and the filing itself agrees, or does not contradict them; data_quality is 'scale_inferred' where only a later filing shows it.  Also an amount the filer tagged in another currency than its statements are printed in (USD on Canadian dollar statements): unit and reporting_currency are the printed currency's, the digits are the filer's.  It is also TRUE on a total summed from the lines a statement prints (`bridge:<concept>`) when one more line of at most 5% of the sum may or may not belong to it: `label` names that line; and on the lines of a report without XBRL whose statement's own printed totals do not all add up.  Such facts carry a confidence_score deduction.  Where a scale could not be established, the monetary fact is not published at all.  FALSE on ordinary XBRL facts."
+          "description": "TRUE when part of the published value was inferred rather than read directly from the source: (1) a monetary scale, mostly on pre-2001 filings; (2) a figure the filer tagged a power of 1,000 off the number the filing prints (numeric_value is the printed number, value keeps the filer's string); (3) an amount the filer tagged in another currency than its statements are printed in (unit and reporting_currency are the printed currency's); (4) a total summed from the lines a statement prints (`bridge:<concept>`) where one small line may or may not belong to it (`label` names it); (5) the lines of a report without XBRL whose statement's own printed totals do not all add up.  Such facts have a lower confidence_score.  Where a scale could not be established, the monetary fact is not published.  FALSE on ordinary XBRL facts."
         },
         "data_quality": {
           "type": "VARCHAR",
-          "description": "How this number was obtained.  'standard' = read from an XBRL exhibit the filer tagged (2009 onward; the overwhelming majority of rows).  'scale_inferred' = also a figure the filer tagged, but a power of 1,000 off, and ONLY A LATER filing of the company shows the size that numeric_value has (value keeps the filer's string); or a figure tagged in the wrong currency where only a later filing with the same digits names the right one.  Exclude it in a test on the past; a correction that the filing's own page or an earlier filing shows is 'standard' with is_estimated TRUE.  'fsds_xbrl' = also read from the filer's own XBRL tags, for a filing the SEC's company-facts feed leaves out (from the SEC's Financial Statement and Notes data sets or the filing itself).  'own_tag' = a line of the company's statements under an element the company defined itself (`concept` 'ext:<Element>', `standard_concept` 'Other', `label` the printed caption), from the same sources, as filed.  'ex27_fds' = parsed from an EX-27 Financial Data Schedule, the filer's own machine-readable summary required on 10-Ks and 10-Qs from 1994 to 2000.  'html_derived' = extracted from the filing's rendered financial statements (2001-2008, where no machine-readable exhibit exists).  'sgml_derived' = extracted from the plain-text statements of a pre-2003 filing.  Where a later filing tags the same period in XBRL, a parsed row stays only if that filing states the same figure: an earlier figure that a later filing does not confirm is left out.  'human_verified' = a value a reviewer read off the filing by hand and recorded with a link to the evidence; it is never estimated and ships at confidence 1.0.  'period_after_filing' = a statement or cover-page fact whose period ends more than a day after the filing was accepted, usually a date the filer mistyped; the value is kept, and `data_quality = 'standard'` excludes it.  'equity_bridge' = an equity figure derived from the same filing's own balance sheet for the same date rather than read from a tag; it only fills a gap, and `label` carries the proof.  'equity_corrected' = the filer's equity tags contradicted each other and one reading makes the balance sheet foot; the filer's own row is kept beside it.  'eps_bridge' = total EPS copied from the same filing's continuing-operations EPS where the filing reports no total EPS and discontinued operations are zero.  'fallback_bridge' = a headline line (net income, operating cash flow, total revenue, capex, cash, total debt) built from the same filing's own component lines where the filing reports no headline line; it only fills a gap.  'filed_net_income' = the filer's own tagged net income (mostly a 10-Q's year to date), stored under `bridge:NetIncome` because another period ending the same day, the quarter, holds the tag's row; a reported figure, not a derived one.  'debt_corrected' = total debt (noncurrent long-term debt plus current debt) where the filer's tagged debt total is only its long-term debt and its short-term borrowings sit outside it; the filer's own row is kept beside it.  'filed_wrong' / 'ex27_wrong' = a figure exactly as the company filed it, in XBRL or in its EX-27 schedule, that the same filing proves wrong (a sign, a power of 1,000, a zero on a line the statement prints, a quarter tagged as the year, a wrong currency), or that nobody can read as an amount (digits cut off, an EX-27 schedule that names no unit); 'filed_other_line' / 'ex27_other_line' = a filed figure that is no proven error but does not stand for the line its tag names (one part of a total, a note's figure, a 0 for 'not applicable' or explained by a footnote, an EX-27 schedule whose totals differ or that the company replaced the same day, an expiry date years after the filing).  Such a row is kept, and is the primary row only where `standard_concept` names the line it does stand for ('Income taxes payable' tagged as all taxes payable is TaxPayable); the proven figure, where there is one, stands beside it, and `label` or that row's `label` carries the proof.  'withdrawn' = no value: one the statement lanes published before and now refuse (the filing's own XBRL states no such figure, its own balance sheet contradicts the table's scale, a decisive accounting identity of its own statements does not hold, the lines its own statement prints add up to more than the total it tags, or its concept is below the accuracy bar for filings of its era and form).  The row cites the refused filing and its `fact_id`, every value column is NULL, and it exists only where no other row exists for the company, concept and period: read it as 'withdrawn, not reported', never as zero.  'bank_revenue_net' = a bank's net revenue (net interest income plus noninterest income, the headline banks report), used in preference to a tagged revenue line that disagrees with it by more than 2% (banks often tag only their fee income); the filer's own row is kept beside it.  'cost_corrected' = a company's cost of revenue as the sum of its disjoint filed cost lines (goods plus services, or a cost line plus its depreciation) where it files no total cost line and revenue minus the sum equals the gross profit it states, or a cost of revenue the filer typed with a minus sign, turned positive where the gross profit proves it; also depreciation and amortization as the sum of the filer's two lines where it states no total (always `derivation_uncertain`); also any other statement line the filing's own printed arithmetic proves (the change in cash after the exchange-rate effect, total assets less current assets, a line printed between two totals that the XBRL data omits); also a total revenue where the filer's own `Revenues` tag states another figure of the filing (one customer's share, a segment, sales before the deductions the statement prints) and the printed income statement shows the total; the filer's own rows are kept beside it and `label` names every input.  'fdic_pdf' = a statement read from the PDF 10-K or 10-Q of a bank that files with the FDIC and not with the SEC (concept `fdic:<Tag>`, accession FDF-<certificate>-<id>); published only where the filing's own totals foot it or the FDIC Call Report matches it.  ('bank_revenue_gross', the gross interest-plus-noninterest-income figure used before 2026-11-21, is retired.)  Filter on this column to restrict a backtest to XBRL-era facts; `confidence_score` already carries a deduction for the non-XBRL sources, and the raw source tag stays in `concept`."
+          "description": "How this number was obtained.  'standard' = read from an XBRL exhibit the filer tagged (2009 onward; most rows).  'fsds_xbrl' = the filer's own XBRL tags, for a filing that SEC's company-facts feed leaves out.  'own_tag' = a line under an element the company defined itself (`concept` 'ext:<Element>', `standard_concept` 'Other'), as filed.  'ex27_fds' = the filer's EX-27 Financial Data Schedule (1994-2000).  'html_derived' = the rendered financial statements (2001-2008); 'sgml_derived' = plain-text statements (before 2003).  Where a later filing tags the same period in XBRL, a row of these two stays only if it states the same figure.  'fdic_pdf' = the PDF 10-K or 10-Q of a bank that files with the FDIC, not the SEC (concept `fdic:<Tag>`).  'human_verified' = read off the filing by a reviewer and recorded with a link to the evidence.\nRead with care: 'scale_inferred' = a filed figure with the wrong power of 1,000 or currency, put right using ONLY A LATER filing of the company; exclude it in a test on the past (a correction shown by the filing itself or an earlier one is 'standard' with is_estimated TRUE).  'period_after_filing' = the period ends after the filing was accepted, usually a mistyped date; filtering to 'standard' excludes it.\nDerived from the same filing, to fill a gap or put a proven error right (`label` names the source; a filer's own row it replaces is kept beside it): 'equity_bridge' (equity from the balance sheet), 'equity_corrected' (contradicting equity tags), 'eps_bridge' (total EPS from continuing-operations EPS), 'fallback_bridge' (a headline line built from its component lines), 'debt_corrected' (total debt including short-term borrowings), 'bank_revenue_net' (a bank's net interest income plus noninterest income), 'cost_corrected' (cost of revenue, depreciation and amortization, total revenue or another statement line shown by the filing's own arithmetic).  'filed_net_income' = the filer's own reported net income, stored under `bridge:NetIncome`.  'bank_revenue_gross' is retired.\nKept as filed: 'filed_wrong' / 'ex27_wrong' = the filing itself (XBRL or EX-27) proves the figure wrong, or it cannot be read as an amount; 'filed_other_line' / 'ex27_other_line' = not a proven error, but not the line its tag names.  Such a row is primary only where `standard_concept` names the line it does stand for; a proven figure, where there is one, stands beside it.\n'withdrawn' = no value: we do not publish one because the filing does not support it or it is not accurate enough. The row cites the filing and its `fact_id`, every value column is NULL: read it as 'withdrawn, not reported', never as zero.\nFilter on this column to restrict a backtest to XBRL-era facts."
         },
         "accepted_at": {
           "type": "TIMESTAMPTZ",
@@ -521,7 +521,7 @@
         },
         "derivation_type": {
           "type": "VARCHAR",
-          "description": "How a value was derived rather than read.  Quarterly flows: 'standalone', 'ytd_subtraction', 'not_applicable'.  Equity bridge rows: 'equity_e1' to 'equity_e4' and 'equity_temp_e4' (the balance-sheet equation that was solved), 'equity_zero_*' (a zero the filing proves), 'equity_sign_fix' / 'equity_total_fix' (a balance-sheet correction), 'equity_nci_sum' (noncontrolling interest rebuilt from its component lines), 'equity_tag_swap' (total and parent equity filed under each other's tag), 'equity_comp_total' (the parent tag held the total; its components prove the split).  'preferred_par_only' marks the filer's own PreferredEquity row whose value is only par, not the carrying amount.  'eps_continuing_ops' = total EPS copied from continuing-operations EPS.  'ex27_quarter' = a figure of an EX-27 schedule the filer entered in a six- or nine-month column although the filing prints it as the quarter's: numeric_value is the filer's, period_start and period_span_days are the quarter's (is_estimated TRUE).  'ex27_year_to_date' = the reverse: entered as the quarter's, printed for the six or nine months."
+          "description": "How a value was derived rather than read.  Quarterly flows: 'standalone', 'ytd_subtraction', 'not_applicable'.  Equity rows: 'equity_e1' to 'equity_e4' and 'equity_temp_e4' (solved from the balance-sheet equation), 'equity_zero_*' (a zero the filing proves), 'equity_sign_fix' / 'equity_total_fix' (a balance-sheet correction), 'equity_nci_sum' (noncontrolling interest summed from its parts), 'equity_tag_swap' (total and parent equity filed under each other's tag), 'equity_comp_total' (the parent tag held the total).  'preferred_par_only' marks the filer's own PreferredEquity row whose value is only par, not the carrying amount.  'eps_continuing_ops' = total EPS copied from continuing-operations EPS.  'ex27_quarter' = an EX-27 figure the filer entered as six or nine months though the filing prints it as the quarter's: the period shown is the quarter's (is_estimated TRUE).  'ex27_year_to_date' = the reverse."
         },
         "derivation_uncertain": {
           "type": "BOOLEAN"
@@ -545,7 +545,7 @@
       }
     },
     "filing_registrant": {
-      "description": "Every registrant of an SEC accession.  ``filing`` has ONE row per ``accession_id``, owned by the registrant whose CIK is the accession's filer-id prefix (the account that submitted it, usually the parent; the lowest CIK when no registrant is the filer), with that owner's ``filing_url``, ``file_number`` and ``film_number``, so a combined (co-registrant) filing appears under only one CIK there; ``fact.entity_id`` still names each registrant.  Join this table to ``filing`` on ``accession_id`` to list a company's filings including the combined ones: ``SELECT f.* FROM filing f JOIN filing_registrant r ON r.accession_id = f.accession_id WHERE r.entity_id = :cik``.  The registrants are the ones EDGAR's own index lists for the filing, from 1993 on; one is absent only when we do not cover the company, or the filing is newer than the last weekly build.",
+      "description": "Every registrant of an SEC accession.  ``filing`` has ONE row per ``accession_id``, under one registrant (usually the parent), with that registrant's ``filing_url``, ``file_number`` and ``film_number``, so a combined (co-registrant) filing appears under only one CIK there; ``fact.entity_id`` still names each registrant.  Join this table to ``filing`` on ``accession_id`` to list a company's filings including the combined ones: ``SELECT f.* FROM filing f JOIN filing_registrant r ON r.accession_id = f.accession_id WHERE r.entity_id = :cik``.  The registrants are the ones EDGAR's own index lists for the filing, from 1993 on; one is absent only when we do not cover the company, or the filing is newer than the last weekly refresh.",
       "columns": {
         "accession_id": {
           "type": "VARCHAR",
@@ -587,7 +587,7 @@
         },
         "event_date": {
           "type": "DATE",
-          "description": "Effective date, else ex-date, payable, record or declared date, else the evidence filing's date. The rolling-window column."
+          "description": "The one date to window on: the event's own date (effective, ex, payable, record or declared) where the filing states one, else the evidence filing's date."
         },
         "declared_date": {
           "type": "DATE",
@@ -635,7 +635,7 @@
         },
         "currency": {
           "type": "VARCHAR",
-          "description": "ISO 4217 currency of amount (USD, CAD, GBP). A bare dollar sign is read as the one dollar currency the company reports its balance sheets in. NULL when there is no amount, or when neither the text nor the company's own statements settle which currency the sign means: never assume USD."
+          "description": "ISO 4217 currency of amount (USD, CAD, GBP). NULL when there is no amount, or when it cannot be settled which currency a sign means: never assume USD."
         },
         "old_value": {
           "type": "VARCHAR",
@@ -684,7 +684,7 @@
         },
         "evidence_text": {
           "type": "VARCHAR",
-          "description": "The filing sentence the row was read from (at most 400 characters, identifiers removed). Words in square brackets at its start or end are our note (a day or a price we did not take, and why), not the filing's."
+          "description": "The filing sentence the row was read from (capped at 400 characters, identifiers removed). Words in square brackets at its start or end are our note (a day or a price we did not take, and why), not the filing's."
         },
         "evidence_element": {
           "type": "VARCHAR",
@@ -701,7 +701,7 @@
       }
     },
     "index_membership": {
-      "description": "Index constituents keyed on `cik`.  Join `references.cik = index_membership.cik` to attach company metadata (name, sector, ticker).  Filter by `index_name` for the index, and by `effective_date` / `removal_date` for the as-of window (half-open [) semantics).  `cik` is named `cik` here, not `entity_id` as on security, filing and fact.  HISTORICAL DEPTH AND PROVENANCE DIFFER BY INDEX.  Read this before using the table for point-in-time work.  The `source`, `confidence` and `date_precision` columns say how far to trust each row's dates.  `effective_known_on` / `removal_known_on` say when each boundary became publicly knowable (day-level, from the SEC acceptance time of the filing behind the row): filter on them for a point-in-time strategy that must not use a change before the day it could have been seen; NULL = no dated SEC filing proves it. * SP500: from 1996-01-02.  Membership comes from SEC portfolio filings of index funds (N-PORT and N-CSR) and, for change dates, issuers' own SEC filings (8-Ks, 10-Ks, 10-Qs, Form 25 / Form 15) and the funds' own SEC reports; nothing outside SEC filings.  There are about 500 members at every year end from 1996.  Where a change date is not known to the day, the row is a window: `effective_date` is the conservative point (the latest plausible join day, the earliest plausible exit day) and the bounds sit in the `*_earliest` / `*_latest` columns.  Most changes before 2007 are windows.  THE TIP IS NOT COMPLETE: a removal is dated from the issuer's own 8-K or Form 25 within days, but an addition is written only once index funds' N-PORT / N-CSR schedules have listed the company on three report dates, so the newest members can be missing and the member count at the tip runs short.  Each bucket manifest that lists this table carries the key `index_membership_coverage`: per `index_name`, `additions_known_through` (the third-newest fund report date: additions are confirmed through it; null when it cannot be decided, never guessed), `last_fund_report` (the newest fund report read) and `built_at`.  Read it before trusting the newest members or the member count of a date after `additions_known_through`; a fund-only exit after it is held open until later reports settle it. * SP400 / SP600 / SP100 / SP1500 / DJIA / NASDAQ100 / RUSSELL1000 / RUSSELL2000 / RUSSELL3000 / RUSSELLMIDCAP / RUSSELLTOP200: built the same way as SP500, from the SEC portfolio filings of passive funds tracking each index (N-PORT, N-CSR, N-Q, N-30D) and, for change dates, issuers' SEC filings; SP1500 is the union of SP500, SP400 and SP600.  A tracking fund only proxies its index (a sampled fund can miss a member, a few holdings sit outside it), so these rows are our derived membership, not the index provider's list.  Russell reconstitution days are never inferred from a calendar rule: each is a day an issuer's own SEC filing states.  A change the fund filings bracket around that day takes it (`source='rule_calendar'`) when its kind is a reconstitution at least 97 % of the time: a move between RUSSELL1000 and RUSSELL2000 or between RUSSELLTOP200 and RUSSELLMIDCAP, and a RUSSELL2000 company that joins from outside or leaves while it still reports to the SEC.  Any other Russell change no SEC filing dates is a window between two fund filings, published at its conservative point.  The known-on days stay the acceptance of the fund filing that showed the change, so an as-known query never sees it early.  The Russell rows hold their partition: RUSSELLTOP200 and RUSSELLMIDCAP never share a month, every RUSSELLMIDCAP month is a RUSSELL1000 month, and every RUSSELL1000 or RUSSELL2000 month is a RUSSELL3000 month; where one index's own fund filings lack such a month it is a `source='segment_identity'` row (`confidence` 'medium', no date bounds), known no earlier than the rows it derives from.  The RUSSELL3000 is that union only from the first day both segments have coverage.  Each index starts at its first fund filing that another fund's filing confirmed (RUSSELL1000, RUSSELL2000 and RUSSELL3000 2000-09, DJIA 1999-10, SP400 1999-06, SP600 and SP1500 2000-09, SP100 2001-03, NASDAQ100 2001-05, RUSSELLMIDCAP 2001-09, RUSSELLTOP200 2008-03).  Every month from that start has members: between two fund filings a member's spell is continuous.  Before about 2005 funds filed only twice or four times a year, so change dates are windows (`date_precision` 'window', bounds in `*_earliest` / `*_latest`) and some early year ends hold fewer members than the index's size (a member no fund filing of the window listed is absent, never invented).  From 2019-09 (monthly N-PORT) every month is observed.  Index membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / 8-K12G3); never from an index provider's licensed constituent data. Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider.",
+      "description": "Index constituents keyed on `cik`.  Join `references.cik = index_membership.cik` to attach company metadata (name, sector, ticker).  Filter by `index_name`, and by `effective_date` / `removal_date` for the as-of window (half-open [) semantics).  `cik` is named `cik` here, not `entity_id` as on security, filing and fact.  HISTORICAL DEPTH AND PRECISION DIFFER BY INDEX.  Read this before using the table for point-in-time work.  The `source`, `confidence` and `date_precision` columns say how far to trust each row's dates.  `effective_known_on` / `removal_known_on` say when each boundary became publicly knowable (day-level, from the SEC filing behind the row): filter on them for a point-in-time strategy that must not use a change before the day it could have been seen; NULL = no dated SEC filing proves it.\n* SP500: from 1996-01-02.  Membership comes from SEC portfolio filings of index funds (N-PORT and N-CSR) and, for change dates, issuers' own SEC filings (8-Ks, 10-Ks, 10-Qs, Form 25 / Form 15) and the funds' own SEC reports; nothing outside SEC filings.  There are about 500 members at every year end from 1996.  Where a change date is not known to the day, the row is a window: `effective_date` is the conservative point (the latest plausible join day, the earliest plausible exit day) and the bounds sit in the `*_earliest` / `*_latest` columns.  Most changes before 2007 are windows.  THE TIP IS NOT COMPLETE: a removal is dated from the issuer's own filing within days, but an addition appears only after later index fund filings confirm it, so the newest members can be missing and the member count at the tip runs short.  Each bucket manifest that lists this table carries the key `index_membership_coverage`: per `index_name`, `additions_known_through` (additions are confirmed through this date; null when it cannot be decided), `last_fund_report` (the newest fund report read) and `built_at`.  Read it before trusting the newest members or the member count of a later date; an exit seen only in fund filings is held open until later reports settle it.\n* SP400 / SP600 / SP100 / SP1500 / DJIA / NASDAQ100 / RUSSELL1000 / RUSSELL2000 / RUSSELL3000 / RUSSELLMIDCAP / RUSSELLTOP200: from the SEC portfolio filings of passive funds tracking each index (N-PORT, N-CSR, N-Q, N-30D) and, for change dates, issuers' SEC filings; SP1500 is the union of SP500, SP400 and SP600.  A tracking fund only proxies its index, so these rows are our derived membership, not the index provider's list.  A Russell change no SEC filing dates to the day is a window, and its known-on day is that of the filing that showed it.  RUSSELLTOP200 and RUSSELLMIDCAP never share a month, both sit inside RUSSELL1000, and RUSSELL1000 and RUSSELL2000 sit inside RUSSELL3000 (rows with `source='segment_identity'` are derived from the other Russell indices).  Coverage starts: RUSSELL1000, RUSSELL2000 and RUSSELL3000 2000-09, DJIA 1999-10, SP400 1999-06, SP600 and SP1500 2000-09, SP100 2001-03, NASDAQ100 2001-05, RUSSELLMIDCAP 2001-09, RUSSELLTOP200 2008-03.  Every month from the start has members.  Before about 2005 funds filed only twice or four times a year, so change dates are windows and some early year ends hold fewer members than the index's size (a missing member is never invented).  From 2019-09 every month is observed.\nIndex membership is reconstructed independently by Valuein from SEC filings only (index funds' N-PORT, N-CSR, N-30D and N-Q schedules; issuers' own filings such as 8-Ks, 10-Ks, 10-Qs, Form 25 / 15 and 8-K12B / 8-K12G3); never from an index provider's licensed constituent data. Index names are trademarks of their owners; Valuein is not affiliated with or endorsed by any index provider.",
       "columns": {
         "id": {
           "type": "INTEGER",
@@ -733,11 +733,11 @@
         },
         "source": {
           "type": "VARCHAR",
-          "description": "Which SEC filings fixed the row's dates: `fund_filings` (bracketed by index funds' portfolio filings, so a date window; also a day a fund's own SEC report states), `event_filing` (dated by the issuer's or exchange's own filing, such as Form 25, Form 15 or an 8-K), `rule_calendar` (the index's rebalance day; for the Russell indices the reconstitution day an issuer's SEC filing states), `succession_config` (a declared predecessor to successor registrant, from its 8-K12B / 8-K12G3), `segment_identity` (a month filled from the Russell partition: a Midcap month as Russell 1000 minus Top 200 from 2008-04, a Russell 1000 month the Midcap holds, a Russell 3000 month its Russell 1000 or 2000 holds; confidence 'medium', no date bounds).  Every row rests on an SEC filing; a value outside this list in a cached older snapshot is from a retired build."
+          "description": "Which SEC filings fixed the row's dates: `fund_filings` (index funds' portfolio filings and reports, so often a date window), `event_filing` (the issuer's or exchange's own filing, such as Form 25, Form 15 or an 8-K), `rule_calendar` (the index's rebalance or reconstitution day), `succession_config` (a predecessor registrant replaced by its successor, from its 8-K12B / 8-K12G3), `segment_identity` (derived from the other Russell indices' rows, not observed; confidence 'medium', no date bounds).  Every row rests on an SEC filing; a value outside this list in a cached older snapshot is from a retired build."
         },
         "confidence": {
           "type": "VARCHAR",
-          "description": "high | medium | low.  `high` = day-level dates (or an open end) that are well corroborated; `medium` = a date window up to about a quarter, thin corroboration, or `status='provisional'`; `low` = a longer window or a single observation.  Rows from the earlier SP500 build are graded by how certain their source is, `low` for most pre-2001 dates.  The MCP `pit_safe` flag is true only when every matched row is `high`."
+          "description": "high | medium | low.  `high` = well corroborated day-level dates (or an open end); `medium` = dates known only within a short window, thinly corroborated, or `status='provisional'`; `low` = a wide window or a single observation (most pre-2001 SP500 dates).  The MCP `pit_safe` flag is true only when every matched row is `high`."
         },
         "notes": {
           "type": "VARCHAR",
@@ -751,7 +751,7 @@
         },
         "first_seen_date": {
           "type": "DATE",
-          "description": "The first date this constituent was observed in a source portfolio filing.  NULL on rows no fund filing observed (a `segment_identity` or `event_filing` row, or a retired build's).  `effective_date` may precede it only by the spacing between two fund filings."
+          "description": "The first date this constituent was observed in a source portfolio filing.  NULL on rows no fund filing observed (a `segment_identity` or `event_filing` row, or a retired build's).  `effective_date` can be earlier than this date."
         },
         "last_seen_date": {
           "type": "DATE",
@@ -787,7 +787,7 @@
         },
         "effective_known_on": {
           "type": "DATE",
-          "description": "The first trading day the SEC filing behind this row's join showed it: the earliest day a strategy could have known the entry from the evidence behind the row (a filing accepted after the 16:00 New York close counts from the next session).  Day-level only.  NULL = no dated evidence (never a guess)."
+          "description": "The first trading day a strategy could have known this row's entry from the SEC filing behind it.  Day-level only.  NULL = no dated evidence (never a guess)."
         },
         "removal_known_on": {
           "type": "DATE",
@@ -796,7 +796,7 @@
       }
     },
     "standard_concept": {
-      "description": "The standardized concept catalog: the dictionary for the `fact.standard_concept` column.  Each row is one concept (Revenue, GrossProfit, LongTermDebt, ...) with its statement, category, definition, default unit and Bloomberg / FactSet field equivalents.  Distinct from `taxonomy_guide` (the raw SEC us-gaap tag reference for `fact.concept`).  Join `fact.standard_concept = standard_concept.standard_concept` for the label.  The 'Other' catch-all row is included.",
+      "description": "The standardized concept catalog: the dictionary for the `fact.standard_concept` column.  Each row is one concept (Revenue, GrossProfit, LongTermDebt, ...) with its statement, category, definition, default unit and, where recorded, the equivalent field name in another data terminal.  Distinct from `taxonomy_guide` (the raw SEC us-gaap tag reference for `fact.concept`).  Join `fact.standard_concept = standard_concept.standard_concept` for the label.  The 'Other' catch-all row is included.",
       "columns": {
         "standard_concept": {
           "type": "VARCHAR",
@@ -848,7 +848,7 @@
         },
         "reviewed": {
           "type": "BOOLEAN",
-          "description": "TRUE = the concept's mapping passed our automated checks.  FALSE = provisional, proposed by the automated coverage loop."
+          "description": "TRUE = the concept's mapping passed our automated checks.  FALSE = provisional."
         },
         "reviewed_by": {
           "type": "VARCHAR",
@@ -921,7 +921,7 @@
       }
     },
     "ratio": {
-      "description": "Financial ratios per company per fiscal period, derived from fact data. Point-in-time: each row's `accepted_at` is the SEC acceptance time of the latest input fact, so a restated period is a new vintage row rather than an overwrite. Filter `accepted_at <= as_of` and take the latest vintage to avoid look-ahead bias. No accession_id (a ratio can draw on several filings). A rank row (`*_sector_pctile`) is the share of the sector's other companies with a lower value on the row's own `accepted_at`: this company's first-filed value beside each peer's latest annual value known that day, for a year closed within the 16 months before it. The sector is the one in force that day; companies that vanished later are peers. A trailing-year value is ranked among the peers' latest annual values. An older year is ranked among the peers' values of the same calendar year known by then. No row without a peer. A rank with `computed_at` before 2026-12-24 was taken over the whole sector and calendar year, peers that filed later included. Equity ratios name the equity they use: `return_on_equity` is on common equity (the default basis), `return_on_parent_equity` on parent equity, `return_on_total_equity` on total equity including noncontrolling interest; `book_value_per_share` and the tangible variants are on common equity; `debt_to_equity`, `liabilities_to_equity`, `long_term_debt_to_equity`, `debt_to_capital` and `equity_multiplier` are on total equity. Averages use the same equity concept at both ends; a missing or non-positive equity leaves the ratio absent. `quick_ratio` is current assets less inventory, over current liabilities: where `fact` holds no inventory for the date, nothing is taken off, which is right for a company without inventory and too high for one whose inventory line was not read (a missing line is not a reported zero). `net_interest_margin` is the spread, net interest income over average total assets, published for bank years only (earning assets are not one reported line, so it reads a little below a bank's own reported NIM); `net_interest_income_to_revenue` is net interest income as a share of revenue, for every company that reports both interest legs. A ratio with no row was refused for a stated reason. Per-share growth needs one share basis at both ends (no split factor is ever applied). Growth is refused when the beginning or ending value is not positive, or above 100 % a year from a base under 1,000,000 (0.05 a share) or between values 1,000 or 1,000,000 times apart. Margins and returns beyond 1,000 %, a gross margin above 100 % unless the filed cost of revenue is negative, leverage and liquidity beyond 100 (net debt to EBITDA 50; interest and cash-flow coverage have no limit), per-share values beyond 100,000, forensic scores outside their ranges, days above 1,000 and other efficiency above 100 are not published; turnovers and the defensive interval publish any size over a denominator of 1,000,000 or more. Dividends per share comes from the filer's own tag when the cash-flow line is negative. Owner earnings take the deferred tax the filing states, and the change of its deferred tax balances only where it states none. Values are not rounded.",
+      "description": "Financial ratios per company per fiscal period, derived from fact data.  Point-in-time: each row's `accepted_at` is the SEC acceptance time of the latest input fact, so a restated period is a new vintage row rather than an overwrite.  Filter `accepted_at <= as_of` and take the latest vintage to avoid look-ahead bias.  No accession_id (a ratio can draw on several filings).\nRank rows (`*_sector_pctile`): the share of the other companies in the same sector with a lower value, among values known on the row's `accepted_at`, so companies that vanished later are peers.  The newest year is compared with peers' recent annual values, an older year with peers' values of the same calendar year.  The sector is the one in force that day.  No row without a peer.  A rank with `computed_at` before 2026-12-24 also used peers that filed later: not point in time.\nEquity ratios name the equity they use: `return_on_equity` is on common equity, `return_on_parent_equity` on parent equity, `return_on_total_equity` on total equity including noncontrolling interest; `book_value_per_share` and the tangible variants are on common equity; `debt_to_equity`, `liabilities_to_equity`, `long_term_debt_to_equity`, `debt_to_capital` and `equity_multiplier` are on total equity.  A missing or non-positive equity leaves the ratio absent.  `quick_ratio` is current assets less inventory, over current liabilities: where `fact` holds no inventory for the date, nothing is taken off, which is right for a company without inventory and too high for one whose inventory line was not read.  `net_interest_margin` is the spread, net interest income over average total assets, for bank years only (it reads a little below a bank's own reported NIM); `net_interest_income_to_revenue` is net interest income as a share of revenue.\nA ratio with no row was not published: an input is missing, the value is implausibly large, or (growth) the base is very small or not positive or the two years are not on one share basis.  Dividends per share is the filer's own tag where one is needed.  Owner earnings use the deferred tax the filing states, else the change in deferred tax balances.  Values are not rounded.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -939,7 +939,7 @@
         },
         "confidence_score": {
           "type": "DOUBLE",
-          "description": "Data quality of the period: the average `fact.confidence_score` of the facts feeding it.  Filter >= 0.95 for the cleanest rows.  NULL for cross-sectional rank rows."
+          "description": "Data quality of the period: from the `fact.confidence_score` of the facts behind it.  Filter >= 0.95 for the cleanest rows.  NULL for cross-sectional rank rows."
         },
         "unit": {
           "type": "VARCHAR",
@@ -958,7 +958,7 @@
         },
         "fiscal_period": {
           "type": "VARCHAR",
-          "description": "FY | TTM.  A TTM row covers the twelve months up to `period_end` (four quarters, or the last fiscal year plus the months since, less the same months a year before) and reads each balance at its last date in them.  A ratio is absent when it needs a balance the company no longer reports, or a line of the last year that the company now states otherwise (without a business it sold, say), until that year is filed again too."
+          "description": "FY | TTM.  A TTM row covers the twelve months up to `period_end` and reads each balance at its last date in them.  A ratio is absent when it needs a balance the company no longer reports, or a line of the last year that the company now states otherwise (without a business it sold, say), until that year is filed again too."
         },
         "is_ttm": {
           "type": "BOOLEAN"
@@ -977,11 +977,11 @@
       }
     },
     "company_statement": {
-      "description": "The company's own sentences from its annual report: what it does, customers, employees, seasonality, legal proceedings, dividends and buybacks, founding, website, principal executive, and its risk-factor headings with what changed since the previous report.  One row per quoted sentence, each with the section, accession and SEC acceptance time.  Quotes are never rewritten; a topic with no row was not found by the rules, which is not a statement that the report says nothing.  No score of any kind.  SEC filings only.  Share of rows that read right against the filing, by hand, on random samples: business about 87% (81 of 93; most of the rest are true sentences that say little), legal about 88% (30 of 34, before the last fixes), employees 98% (47 of 48), seasonality 91% (21 of 23), capital_policy 90% (129 of 144), customers 92% (58 of 63), risk_factor 99% (402 of 408), principal_executive (22 of 22), origin (14 of 14) and website (21 of 21) no error found.  About one report in three has no business row.",
+      "description": "The company's own sentences from its annual report: what it does, customers, employees, seasonality, legal proceedings, dividends and buybacks, founding, website, principal executive, and its risk-factor headings with what changed since the previous report.  One row per quoted sentence, each with the section, accession and SEC acceptance time.  Quotes are never rewritten; a topic with no row was not found, which is not a statement that the report says nothing.  No score of any kind.  SEC filings only.  From about 87% (business, the lowest) to 99% of hand-checked rows read right against the filing, depending on the topic; most business misses are true sentences that say little.  About one report in three has no business row.",
       "columns": {
         "statement_id": {
           "type": "VARCHAR",
-          "description": "First 32 hex of SHA-256 over accession, topic, seq and quote."
+          "description": "Stable identifier of the row."
         },
         "cik": {
           "type": "VARCHAR",
@@ -1030,7 +1030,7 @@
         },
         "change": {
           "type": "VARCHAR",
-          "description": "Risk headings only: new, reworded, same or dropped against the previous 10-K or 10-KT of the company (period ending 6 to 18 months earlier).  new means no heading of that report shares enough words, so a risk rewritten in other words can read new.  first means there is no such report: a 10-K that follows a 20-F, 10-K405 or 10-KSB reads first, so first is not the company's first report."
+          "description": "Risk headings only: new, reworded, same or dropped against the company's 10-K or 10-KT of about a year earlier.  new is judged from the wording, so a risk rewritten in other words can read new.  first means there is no earlier report to compare: a 10-K that follows a 20-F, 10-K405 or 10-KSB reads first, so first is not the company's first report."
         },
         "prior_accession_id": {
           "type": "VARCHAR",
@@ -1063,7 +1063,7 @@
       }
     },
     "fact_share_class": {
-      "description": "Per-class values of multi-class companies (Berkshire Class A / B, Alphabet GOOG / GOOGL / Class B): earnings per share, weighted-average shares, shares outstanding and dividends per share, one row per company, filing, tag, class and period, as filed.  `fact` holds one value per concept and period, so a company that reports per class has its consolidated value there and its per-class values here.  `class_member` is the ClassOfStock member exactly as the filer names it (`EquivalentClassA` and `CommonClassA` are different members: no normalisation); a member that is no class of stock (treasury stock, share awards, warrants, a split view) is left out.  `symbol` is the ticker the SAME filing's cover page ties to that member, NULL when it ties none (a member the cover names differently, or no cover symbol): never matched by name.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant.  Rows come from SEC's quarterly Financial Statement Data Sets, so they arrive with each data set (not real-time); a company extension tag is not included.  SEC-only.",
+      "description": "Per-class values of multi-class companies (Berkshire Class A / B, Alphabet GOOG / GOOGL / Class B): earnings per share, weighted-average shares, shares outstanding and dividends per share, one row per company, filing, tag, class and period, as filed.  `fact` holds one value per concept and period, so a company that reports per class has its consolidated value there and its per-class values here.  `class_member` is the ClassOfStock member exactly as the filer names it (`EquivalentClassA` and `CommonClassA` are different members: no normalisation); a member that is no class of stock (treasury stock, share awards, warrants, a split view) is left out.  `symbol` is the ticker the SAME filing's cover page ties to that member, NULL when it ties none (a member the cover names differently, or no cover symbol).  Point-in-time: `accepted_at` is the filing's SEC acceptance instant.  Rows come from SEC's quarterly Financial Statement Data Sets, so they arrive with each data set (not real-time); a company extension tag is not included.  SEC-only.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -1195,7 +1195,7 @@
         },
         "value": {
           "type": "DOUBLE",
-          "description": "As filed.  Under an elimination or other reconciling member the sign is the filer's: an intersegment elimination is normally negative although the filing may print it as positive intersegment revenue.  A share that only states a threshold (0, or a round 10% with no finer decimals) is not published.  A concentration percentage is a fraction (0.22 = 22%) of the benchmark named in `dimensions`: never compare or add two without reading it."
+          "description": "As filed.  Under an elimination or other reconciling member the sign is the filer's: an intersegment elimination is normally negative although the filing may print it as positive intersegment revenue.  A share that only states a threshold (such as 'more than 10%') is not published.  A concentration percentage is a fraction (0.22 = 22%) of the benchmark named in `dimensions`: never compare or add two without reading it."
         },
         "unit": {
           "type": "VARCHAR"
@@ -1225,7 +1225,7 @@
         },
         "split_status": {
           "type": "VARCHAR",
-          "description": "How this split compares with the company total of the same concept, period and unit in the same filing (tolerance 0.1%): ties, ties_on_leaves (after leaving out sub-totals), ties_with_reconciling, over, under, no_total.  With ties_with_reconciling the gap to the company total is the filing's own adjustments (eliminations, corporate), which this table does not list.  NULL for two-way rows, customers and percentages."
+          "description": "How this split compares with the company total of the same concept, period and unit in the same filing (rounding differences aside): ties, ties_on_leaves (after leaving out sub-totals), ties_with_reconciling, over, under, no_total.  With ties_with_reconciling the gap to the company total is the filing's own adjustments (eliminations, corporate), which this table does not list.  NULL for two-way rows, customers and percentages."
         },
         "restates_prior": {
           "type": "BOOLEAN",
@@ -1233,7 +1233,7 @@
         },
         "prior_member": {
           "type": "VARCHAR",
-          "description": "Earlier name of this row's segment, only when two concepts prove it from the same earlier-period values; NULL otherwise."
+          "description": "Earlier name of this row's segment, only where the filings' own earlier-period figures show it; NULL otherwise."
         },
         "source": {
           "type": "VARCHAR",
@@ -1249,7 +1249,7 @@
       }
     },
     "filing_flag": {
-      "description": "What the auditor and the cover page say about a filing: one row per fact stated (auditor name, firm number and location, ICFR attestation, error correction, pay recovery, amendment reason) and `auditor_changed`, derived from two consecutive annual reports whose firm numbers and names both differ.  A box that is not on the cover is NO ROW: never read a missing row as false.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant.  No score and no opinion on an auditor.  SEC-only.",
+      "description": "What the auditor and the cover page say about a filing: one row per fact stated (auditor name, firm number and location, ICFR attestation, error correction, pay recovery, amendment reason) and `auditor_changed`, the audit firm differs between two consecutive annual reports.  A box that is not on the cover is NO ROW: never read a missing row as false.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant.  No score and no opinion on an auditor.  SEC-only.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -1301,7 +1301,7 @@
       }
     },
     "filing_note": {
-      "description": "The note index of each 10-K, 10-Q, 20-F, 40-F and 6-K with XBRL, from mid 2009: one row per note, in the filing's order, with its title, tag, size and what changed since the same report a year earlier.  The note text is NOT stored: open the filing to read it.  The comparison is by sentences, with numbers and dates masked; figures inside data tables are not compared, so `no_change` speaks of the sentences only.  A title is the filer's own text.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant and the earlier filing was accepted before it.  A filing without rows was not indexed: that is not the same as having no notes.  SEC-only.",
+      "description": "The note index of each 10-K, 10-Q, 20-F, 40-F and 6-K with XBRL, from mid 2009: one row per note, in the filing's order, with its title, tag, size and what changed since the same report a year earlier.  The note text is NOT stored: open the filing to read it.  The comparison is of the narrative sentences; a changed number or date is flagged apart, and figures inside data tables are not compared, so `no_change` speaks of the sentences only.  A title is the filer's own text.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant and the earlier filing was accepted before it.  A filing without rows was not indexed: that is not the same as having no notes.  SEC-only.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -1321,7 +1321,7 @@
         },
         "title": {
           "type": "VARCHAR",
-          "description": "The note's title as filed (at most 250 characters)."
+          "description": "The note's title as filed (capped at 250 characters)."
         },
         "concept": {
           "type": "VARCHAR",
@@ -1345,7 +1345,7 @@
         },
         "prior_accession_id": {
           "type": "VARCHAR",
-          "description": "Filing compared with: the same form, its period ending 11 to 13 months earlier, accepted before this one (an amendment only when it is a complete report), and read from the same source (the filing's XBRL, or SEC's notes data set when it has none).  NULL when there is none."
+          "description": "Filing compared with: the same kind of report about a year earlier, accepted before this one.  NULL when there is none."
         },
         "new_sentences": {
           "type": "INTEGER",
@@ -1361,7 +1361,7 @@
         },
         "change_type": {
           "type": "VARCHAR",
-          "description": "no_change, figures_only, text_changed, new_note, cannot_tell or no_prior (no earlier filing).  new_note only with proof: no sentence close to one of the earlier notes, no subject in its title and no proper name of its own found in them; every other unmatched note is cannot_tell (no match, which does not say the note is new). new_note: 85 of 92 read by hand (Dec 2026) were not in the earlier report's notes; the others were told there briefly or under another subject.  It does not mean the matter is new to the company or to the filing: it may stand elsewhere in the earlier filing (balance sheet, MD&A)."
+          "description": "no_change, figures_only, text_changed, new_note, cannot_tell or no_prior (no earlier filing).  new_note = the note was not found among the earlier report's notes; about 92% of hand-read new_note rows were indeed not there (Dec 2026), the others were told there briefly or under another subject.  cannot_tell = no matching note, which does not say the note is new.  Neither means the matter is new to the company or to the filing: it may stand elsewhere in the earlier filing (balance sheet, MD&A)."
         },
         "form_type": {
           "type": "VARCHAR",
@@ -1429,7 +1429,7 @@
         },
         "is_uncertain": {
           "type": "BOOLEAN",
-          "description": "TRUE when the derivation was flagged (`fact.derivation_uncertain`): a prior year-to-date that does not reconcile, or a negative result for a concept that cannot be negative.  Always FALSE for 'reported' and 'instant'."
+          "description": "TRUE when the derived quarter is doubtful (`fact.derivation_uncertain`): it does not reconcile with the year to date, or has a sign the concept cannot have.  Always FALSE for 'reported' and 'instant'."
         },
         "accession_id": {
           "type": "VARCHAR",
@@ -1452,7 +1452,7 @@
       }
     },
     "price_daily": {
-      "description": "Daily prices of stocks, ETFs and funds from free public sources, as traded (unadjusted): one row per SEC registrant (`entity_id`), ticker (`symbol`) and trading day (`price_date`).  For an ETF or fund `entity_id` is the trust that files for it (one trust can hold many ETFs, so join on `symbol` too).  Every close is graded A, B or C; filter `close_grade IN ('A','B')` for backtests.  Coverage: IEX last sales for 2016-12-12 and from 2023-10-23 to 2026-11-11 (a few days missing; every other day is SEC-only) and SEC Fails-to-Deliver closes from 2007-04 (a security appears on days it had fails); a row's company is the one SEC's own dated ticker evidence says held the ticker that day, and a ticker-day that evidence contradicts or leaves ambiguous is left out, never guessed; OTC names are sparse and the table does not claim to be survivorship-free.  A split is never adjusted for: `split_suspect` only flags it.  Use `known_at` for point-in-time work: a close is not known before that date.  Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use. Terms: https://www.iex.io/legal/hist-data-terms  IEX data is a reference point and not a basis for trading decisions.  Prices taken from SEC Fails-to-Deliver files are as reported to the SEC; the SEC does not guarantee the accuracy of the Fails-to-Deliver data.",
+      "description": "Daily prices of stocks, ETFs and funds as traded (unadjusted), from IEX last sales and SEC Fails-to-Deliver files: one row per SEC registrant (`entity_id`), ticker (`symbol`) and trading day (`price_date`).  For an ETF or fund `entity_id` is the trust that files for it (one trust can hold many ETFs, so join on `symbol` too).  Every close is graded A, B or C; filter `close_grade IN ('A','B')` for backtests.  Coverage: IEX last sales for 2016-12-12 and from 2023-10-23 to 2026-11-11 (a few days missing; every other day is SEC-only) and SEC Fails-to-Deliver closes from 2007-04 (a security appears on days it had fails); a ticker-day whose company cannot be settled from SEC records is left out, never guessed; OTC names are sparse and the table does not claim to be survivorship-free.  A split is never adjusted for: `split_suspect` only flags it.  Use `known_at` for point-in-time work: a close is not known before that date.  Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use. Terms: https://www.iex.io/legal/hist-data-terms  IEX data is a reference point and not a basis for trading decisions.  Prices taken from SEC Fails-to-Deliver files are as reported to the SEC; the SEC does not guarantee the accuracy of the Fails-to-Deliver data.",
       "columns": {
         "entity_id": {
           "type": "VARCHAR",
@@ -1488,7 +1488,7 @@
         },
         "close_grade": {
           "type": "VARCHAR",
-          "description": "A = calibrated: 98%+ of days within 0.5% of the official close; B = 95%+ within 2%; C = neither.  Filter `close_grade IN ('A','B')` for backtests."
+          "description": "Accuracy grade, measured against official closes: A = within 0.5% of the official close on at least 98% of days; B = within 2% on at least 95%; C = neither.  Filter `close_grade IN ('A','B')` for backtests."
         },
         "open_grade": {
           "type": "VARCHAR",
@@ -1508,7 +1508,7 @@
         },
         "split_suspect": {
           "type": "BOOLEAN",
-          "description": "TRUE when the ratio of this close to the previous one is near a split factor.  A flag only: prices are never adjusted."
+          "description": "TRUE when the change from the previous close looks like a stock split.  A flag only: prices are never adjusted."
         }
       }
     },
@@ -1641,7 +1641,7 @@
         },
         "company_rank": {
           "type": "SMALLINT",
-          "description": "Rank of this event within the company's restatement history (1 = most significant), ordered by `concept_importance` first, then size of change, then period.  The feed keeps each company's top 10 events."
+          "description": "Rank of this event within the company's restatement history (1 = most significant: headline lines and larger changes first).  The feed keeps each company's top 10 events."
         },
         "company_note_basis": {
           "type": "VARCHAR",
@@ -1653,7 +1653,7 @@
         },
         "company_note_quote": {
           "type": "VARCHAR",
-          "description": "One sentence of that filing's notes, word for word, up to 400 characters, given only when the sentence itself names this line and prints this change (the difference, or the old and the new value).  NULL means no sentence in the filing ties itself to this figure: most changes."
+          "description": "One sentence of that filing's notes, word for word, capped at 400 characters, given only when it clearly speaks of this line and this change.  NULL means no sentence in the filing ties itself to this figure: most changes."
         },
         "company_note_accession": {
           "type": "VARCHAR",
@@ -1681,7 +1681,7 @@
         },
         "normalized_name": {
           "type": "VARCHAR",
-          "description": "Uppercased, whitespace-collapsed name, used to match filers that have no CIK."
+          "description": "The name in upper case with single spaces, for filers that have no CIK."
         },
         "party_type": {
           "type": "VARCHAR",
@@ -1738,7 +1738,7 @@
         "superseded_by": {
           "type": "VARCHAR",
           "nullable": true,
-          "description": "Accession of the amendment (3/A, 4/A, 5/A, 144/A, SC 13D/G) that replaces this filing; NULL on the latest version, and NULL where an amendment cannot be matched to exactly one original.  Drop superseded filings (and their insider_transaction rows) with `superseded_by IS NULL` to avoid counting a corrected trade twice.  See `insider_ownership.superseded_by` for 13D/G positions."
+          "description": "Accession of the amendment (3/A, 4/A, 5/A, 144/A, SC 13D/G) that replaces this filing; NULL on the latest version, and NULL where it is not certain which original an amendment replaces.  Drop superseded filings (and their insider_transaction rows) with `superseded_by IS NULL` to avoid counting a corrected trade twice.  See `insider_ownership.superseded_by` for 13D/G positions."
         },
         "ingested_at": {
           "type": "TIMESTAMPTZ"
@@ -1883,7 +1883,7 @@
         },
         "expiration_date": {
           "type": "DATE",
-          "description": "Table II expiration date.  NULL when the box holds only a footnote, a day filers type to mean no expiration (1988-08-08, 2050-12-31 and the like), or the exercise date typed a second time on a line still held or traded more than a year later.  NULL does not mean expired."
+          "description": "Table II expiration date.  NULL when the box holds only a footnote, a day filers type to mean no expiration (1988-08-08, 2050-12-31 and the like), or a date that is evidently the exercise date typed a second time.  NULL does not mean expired."
         },
         "underlying_security_title": {
           "type": "VARCHAR",
@@ -1970,7 +1970,7 @@
         "superseded_by": {
           "type": "VARCHAR",
           "nullable": true,
-          "description": "Accession of the 13F-HR/A that replaces this filing (the first one filed after it for the same manager and period); NULL on the latest version.  A RESTATEMENT replaces.  A NEW HOLDINGS amendment that only adds positions supersedes nothing and stays live beside its original; one that files the earlier table again (at least 80% of its rows with the same security and share count, and at least 90% as many rows) supersedes it.  For filings made as text (before 2014), a restatement that lists under a quarter of the rows and under a fifth of the securities supersedes nothing, and an amendment of any box that repeats at least 80% of an earlier filing's security and share-count rows supersedes that filing.  A manager's book for a period is the holdings of the filings with ``superseded_by IS NULL`` (summing every filing double counts a restated report)."
+          "description": "Accession of the 13F-HR/A that replaces this filing; NULL on the latest version.  A RESTATEMENT replaces.  A NEW HOLDINGS amendment that only adds positions supersedes nothing and stays live beside its original; one that files the earlier table again supersedes it.  On filings made as text (before 2014) the ticked box is not always followed: a 'restatement' that lists only a small part of the book supersedes nothing, and an amendment that repeats most of an earlier filing supersedes it.  A manager's book for a period is the holdings of the filings with ``superseded_by IS NULL`` (summing every filing double counts a restated report)."
         },
         "ingested_at": {
           "type": "TIMESTAMPTZ"
@@ -2025,7 +2025,7 @@
         },
         "reconciliation_status": {
           "type": "VARCHAR",
-          "description": "Text-era filings: reconciled | unreconciled | no_totals (whether the filing's own totals check out; no_totals = the cover states none).  Holdings rows are published for reconciled filings, and for a no_totals filing only when every checkable row passed the SEC-only price check (its completeness is unproven: the filing may list fewer lines than were filed).  An unreconciled filing publishes no holdings."
+          "description": "Text-era filings: reconciled | unreconciled | no_totals (whether the filing's own totals check out; no_totals = the cover states none).  Holdings are published for reconciled filings, and for a no_totals filing only when its lines pass a price plausibility check (its completeness is unproven: it may list fewer lines than were filed).  An unreconciled filing publishes no holdings."
         },
         "superseded_at": {
           "type": "TIMESTAMPTZ",
@@ -2034,7 +2034,7 @@
       }
     },
     "institutional_holding": {
-      "description": "Form 13F-HR holdings: institutional managers' quarterly position disclosures.  One row per filed information-table line (`holding_line_no`): a filing may list one security on several lines (per investment discretion or other manager), and the position is their sum.  `shares_or_principal_type = 'PRN'` rows are bonds or convertible notes whose `shares` is a face amount in dollars: filter `shares_or_principal_type = 'SH'` before summing shares.  Joins to `institutional_filing` via accession_id; `filer_cik` is the manager CIK.  `subject_entity_id` is the issuer CIK (NULL when the security could not be matched to a company).  Text-era filings (before the 2013 XML mandate) publish only when their own totals reconciled, or, for a filing whose cover states no totals (`institutional_filing.reconciliation_status = 'no_totals'`), when every checkable row agreed with the SEC-only price check: such a filing's completeness is unproven.  Single lines off the market price of the same security can remain, as filed: about 281,000 of 109 million price-checkable lines are 2x to 100x off, and about 8,000 are further off where the other managers prove no reference price (too few, or they disagree) or the security is a bond.  Institutional (full) tier only.",
+      "description": "Form 13F-HR holdings: institutional managers' quarterly position disclosures.  One row per filed information-table line (`holding_line_no`): a filing may list one security on several lines (per investment discretion or other manager), and the position is their sum.  `shares_or_principal_type = 'PRN'` rows are bonds or convertible notes whose `shares` is a face amount in dollars: filter `shares_or_principal_type = 'SH'` before summing shares.  Joins to `institutional_filing` via accession_id; `filer_cik` is the manager CIK.  `subject_entity_id` is the issuer CIK (NULL when the security could not be matched to a company).  Text-era filings (before the 2013 XML mandate) publish only when their own totals reconciled, or, for a filing whose cover states no totals (`institutional_filing.reconciliation_status = 'no_totals'`), when their lines pass a price plausibility check: such a filing's completeness is unproven.  Single lines off the market price of the same security can remain, as filed: about 0.3% of price-checkable lines are twice the market price or further off, and some lines (bonds, thinly held securities) cannot be checked.  Institutional (full) tier only.",
       "columns": {
         "id": {
           "type": "BIGINT",
@@ -2073,11 +2073,11 @@
         },
         "shares": {
           "type": "DOUBLE",
-          "description": "Shares held (face amount for PRN rows), as filed, except a share count proven 1,000 times off the manager's neighbouring quarters, which is corrected.  NULL where the filing's columns or units cannot be proven, where the number only repeats the line's security identifier, and where it cannot be a share count (over 10 billion shares priced under $0.0001).  NULL also where most of a filing's lines do not fit the market and the manager's other quarters refute the share column, or there are none to ask; a count proven line by line stays."
+          "description": "Shares held (face amount for PRN rows), as filed, except a count clearly mis-scaled by a factor of 1,000, which is corrected.  NULL where it cannot be trusted: the filing's columns or units cannot be established, the number is not a plausible share count, or most of the filing's lines do not fit the market."
         },
         "market_value_usd": {
           "type": "DOUBLE",
-          "description": "Position value in whole US dollars.  Filers reported 13F VALUE in thousands of dollars before 2023-01-03 (and a minority for months after); published values are scaled so this column is always whole dollars.  A single line 1,000 times (or a thousandth of) the market price is corrected where the manager's neighbouring quarters or the cover total show which number slipped.  NULL (never zero) where the line is more than 100x off the price in other managers' filings and nothing settles it, and with `shares` where the whole filing's columns or units cannot be proven.  NULL also where most of a filing's lines do not fit the market and the manager's other quarters refute the value column (`shares` stays) or nothing says which column is wrong (both NULL); a line proven one by one keeps its corrected value."
+          "description": "Position value in whole US dollars (filers reported thousands before 2023-01-03, and a few for months after).  A single line clearly mis-scaled by a factor of 1,000 is corrected.  NULL (never zero) where the value cannot be trusted: far off the market price with nothing to settle it, columns or units that cannot be established, or a filing most of whose lines do not fit the market."
         },
         "put_call": {
           "type": "VARCHAR",
@@ -2199,7 +2199,7 @@
         },
         "superseded_by": {
           "type": "VARCHAR",
-          "description": "Accession of the SAME reporting person's next SC 13D/G on the same subject (original or amendment, either schedule, in (accepted_at, accession_id) order); NULL on that person's latest filing.  Use this grain for positions: a group filing that drops a member leaves that member's last row current until the member files again."
+          "description": "Accession of the SAME reporting person's next SC 13D/G on the same subject (original or amendment, either schedule); NULL on that person's latest filing.  Use this grain for positions: a group filing that drops a member leaves that member's last row current until the member files again."
         },
         "reporting_person_type": {
           "type": "ARRAY<VARCHAR>",

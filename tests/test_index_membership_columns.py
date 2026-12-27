@@ -1,4 +1,4 @@
-"""index_membership has no announcement-date columns (dropped 2026-10-27, founder decision)."""
+"""index_membership has no announcement-date columns."""
 
 from __future__ import annotations
 
