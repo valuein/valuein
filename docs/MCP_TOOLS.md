@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.64.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.65.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -297,7 +297,7 @@ As-reported statement figures for one company by fiscal period, from 10-K and 10
 | `strict` | boolean | no | default `false` | When true, fail with LIMIT_EXCEEDED (subcode DEPTH_LIMIT_EXCEEDED) if the plan cannot satisfy the requested limit. Default false: return what's available and explain the gap in _meta.truncation. |
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-period provenance envelope + per-metric availability/provenance sidecars. 'compact' (default) returns source_filing + source_url (the SEC Inline-XBRL viewer with every tagged fact highlighted when the filing is iXBRL, else the rendered document, else the filing index) + sec_url/document_url/inline_viewer_url + restated flag, plus lean per-metric availability + fact_id + source_filing. 'full' adds first_filed_at + accepted_at + per-metric source_url + computed inputs[]. 'off' omits all provenance. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | Output shape. 'flat' (default) returns the legacy `metrics` object plus the additive `metrics_availability`/`metrics_provenance`/`metrics_display` sidecars — `metrics_display` holds each figure already rendered for prose ("$402.83B"), and you should quote it verbatim rather than reformatting `metrics` yourself. 'envelope' additionally attaches `metric_envelopes` — one canonical {metric,value,unit,scale,period,availability,provenance,display} object per metric. Both shapes carry the same display strings. |
-| `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score is a PENALTY FROM EVIDENCE — every fact starts at 1.0 and is docked only for something checkable: a failed accounting identity, a later filing that revised the number, an unaudited filing. It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
+| `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score falls only for evidence against the number: an accounting identity that fails, a later filing that revised it, an unaudited filing. It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
 | `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
@@ -493,7 +493,7 @@ Ratios for a company and up to 10 of its closest peers by SIC code, side by side
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Subject company ticker or CIK, e.g. AAPL or '0000320193'. Peers are auto-selected by SIC code. |
 | `categories` | array | no | default `["profitability", "valuation", "leverage"]` | Ratio categories to include in the comparison. Defaults to profitability, valuation, and leverage. |
-| `as_of_date` | string | no | — | Historical date (canonical cross-tool date param). Peers are the companies listed on this date, including ones delisted since, ranked by S&P 500 membership on this date. Figures are point-in-time by SEC acceptance time when the ratio data carries it (_meta.pit_safe=true), else limited to periods ending on or before this date (_meta.pit_safe=false). |
+| `as_of_date` | string | no | — | Historical date (canonical cross-tool date param). Peers are the companies listed on this date, including ones delisted since, chosen as of this date. Figures are point-in-time by SEC acceptance time when the ratio data carries it (_meta.pit_safe=true), else limited to periods ending on or before this date (_meta.pit_safe=false). |
 | `period_end_before` | string | no | — | Alias of as_of_date (as_of_date preferred — the canonical name). Only include ratios with period_end on or before this date. |
 | `limit` | integer | no | default `5` | Maximum number of peers to return alongside the subject company (1–10). Defaults to 5. |
 | `peer_universe` | enum | no | one of `sic`, `sp500_sector` | Where peers come from: 'sic' (default) matches SIC industry codes; 'sp500_sector' uses S&P 500 members in the subject's own sector, in ticker order. |
@@ -730,7 +730,7 @@ Figures a later SEC filing changed from what was first reported. Each event has 
 | `min_abs_delta_pct` | number | no | — | Only events whose absolute restatement is at least this percent (e.g. 5 = ≥5% swings). |
 | `max_importance` | integer | no | — | Only lines at or above this importance tier: 1 = headline only (revenue, net income, EPS, total assets, operating cash flow), 2 = + primary statement lines, 3 = everything incl. footnotes. Severity says how far a number moved; importance says whether anyone cares. |
 | `amendments_only` | boolean | no | — | Only restatements that arrived in an AMENDED filing (10-K/A, 10-Q/A) — the company formally telling the SEC it got a number wrong. The sharpest cut there is: it separates real restatements from routine re-files (a next-year 10-K carrying a revised comparative). |
-| `disclosure` | array | no | — | Filter by HOW the company told the market. 'non_reliance' = it filed an 8-K Item 4.02 ('Non-Reliance on Previously Issued Financial Statements') — formally telling the SEC not to rely on what it already reported. The loudest signal in US disclosure, and rare. 'amended' = corrected in a 10-K/A or 10-Q/A. 'undisclosed' = the value changed inside a ROUTINE 10-Q or 10-K: no amendment, no 4.02, the old number is simply gone. ~94% of events. Anyone can parse an 8-K, so anyone can list what companies ANNOUNCED; finding what they didn't requires every vintage back to 1993. |
+| `disclosure` | array | no | — | Filter by HOW the company told the market. 'non_reliance' = it filed an 8-K Item 4.02 ('Non-Reliance on Previously Issued Financial Statements') — formally telling the SEC not to rely on what it already reported. The loudest signal in US disclosure, and rare. 'amended' = corrected in a 10-K/A or 10-Q/A. 'undisclosed' = the value changed inside a ROUTINE 10-Q or 10-K: no amendment, no 4.02, the old number is simply gone. Most events are of this kind. |
 | `filed_since` | string | no | — | Only restatements FILED on or after this date — the 'what changed recently' window. |
 | `as_of_date` | string | no | — | Point-in-time filter: only restatements whose restating filing was accepted (last_filed_at) on or before this day, inclusive. Results are point-in-time ONLY when this is passed — omit it and later restatements are included. Use for backtests and dated analyses to avoid look-ahead bias. |
 | `sort` | enum | no | one of `recent`, `significance`; default `recent` | 'recent' = newest restating filing first (a market-wide radar). 'significance' = importance tier, then swing size (one company's history). |
@@ -877,13 +877,13 @@ Schedule 13D and 13G filings (5%+ stakes) for one company: `percent_owned`, voti
 
 **Insider Sentiment (composite)** · min plan `full` · read-only · paging: none
 
-Net direction of one company's insider buying and selling over a lookback window, weighted by role on a fixed [-100, +100] scale; purchases count +1, sales -1, and grants, exercises and tax withholdings are neutral...
+Net direction of one company's insider buying and selling over a lookback window, on a fixed [-100, +100] scale: 100 is all buying, -100 all selling, and trades by senior executives count for more. Only purchases (code P) and sales (code S) count; grants, exercises and tax wit...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Issuer ticker symbol — or a CIK (SEC identifier). |
 | `lookback_days` | integer | no | default `180` | Days back from today to scan transactions for. Default 180. |
-| `cluster_window_days` | integer | no | default `30` | Sliding window for the cluster_flag detection. Default 30 days. |
+| `cluster_window_days` | integer | no | default `30` | How close together, in days, insiders must trade to set `cluster_flag`. Default 30. |
 
 **Output fields:** `ticker`, `cik`, `company_name`, `lookback_days`, `sentiment_score`, `buy_count`, `sell_count`, `total_buy_shares`, `total_sell_shares`, `total_buy_usd`, `total_sell_usd`, `cluster_flag`, `top_contributors`, `metrics_display`
 
@@ -907,15 +907,15 @@ One company's holders across insider filings (each insider's latest holding), 13
 
 **Smart Money Flow (composite)** · min plan `full` · read-only · paging: none
 
-Net direction of insider trades, 13F holders and 13D/13G blockholders for one company: a composite on [-100, +100] with each component. 13F part: shares of only the top 5 holders of either quarter; option and bond lines do not count. New position: not in the manager's prior 13...
+Net direction of insider trades, 13F holders and 13D/13G blockholders for one company: a composite on [-100, +100] with each component. 13F part: share changes of only the largest holders, not the full book; option and bond lines do not count. New position: not in the manager'...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Issuer ticker symbol — or a CIK (SEC identifier). |
 | `lookback_days` | integer | no | default `90` | Lookback window for insider + blockholder components. Default 90. |
-| `weight_institutional` | number | no | default `0.4` | Weight applied to the institutional component (0–1). |
-| `weight_blockholder` | number | no | default `0.4` | Weight applied to the blockholder component (0–1). |
-| `weight_insider` | number | no | default `0.2` | Weight applied to the insider component (0–1). |
+| `weight_institutional` | number | no | — | Your own weight for the institutional component (0–1). Omit for the standard blend. |
+| `weight_blockholder` | number | no | — | Your own weight for the blockholder component (0–1). Omit for the standard blend. |
+| `weight_insider` | number | no | — | Your own weight for the insider component (0–1). Omit for the standard blend. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) applied to all three legs (institutional, insider, blockholder) via SEC accepted_at — filings accepted after this date are excluded so the composite is computed with zero look-ahead. Omit for the latest knowable signal. |
 
 **Output fields:** `ticker`, `cik`, `company_name`, `period_end`, `as_of_date`, `composite_score`, `insider_component`, `institutional_component`, `blockholder_component`, `weights`, `components`, `coverage`, `metrics_display`
@@ -1253,7 +1253,7 @@ Propose a write for a person to approve; nothing runs. Use it instead of the wri
 |---|---|---|---|---|
 | `tool_name` | string | yes | — | The tool this action would call once a person approves it (e.g. `create_signal`, `publish_report`). Its own risk hints decide: a read-only tool is never staged (`result: not_required`, call it directly); a write is staged. A sign-off, review mark or citation correction is refused. |
 | `tool_args` | object | no | default `{}` | The exact arguments to replay through that tool if a person approves. |
-| `origin` | string | yes | — | Free-form label naming who proposes this action, e.g. 'agent-runner:managed', 'claude-connector' or 'cursor', so the person can tell which session or agent proposed it. |
+| `origin` | string | yes | — | Free-form label naming who proposes this action, e.g. 'claude-connector', 'cursor' or 'my-research-bot', so the person can tell which session or agent proposed it. |
 
 **Output fields:** `result`, `risk_tier`, `staged_action_id`, `staged_action`, `undo`
 
@@ -1638,7 +1638,7 @@ Trailing-twelve-month financials for a company as known on `as_of_date`, safe fo
 
 **Daily Price History** · min plan `sp500` · read-only · paging: none
 
-Daily stock prices for one company over a date range, from IEX last regular-session sales (from 2016-12-12) and the prior-day closes in SEC Fails-to-Deliver data (from 2007). Prices are as traded, never split- or dividend-adjusted (`split_suspect` flags a ...
+Daily stock prices for one company over a date range: IEX last regular-session sales (from 2016-12-12) and the prior-day closes in SEC Fails-to-Deliver data (from 2007). Prices are as traded, never split- or dividend-adjusted (`split_suspect` flags a likely split). Each row ca...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1990,20 +1990,20 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.64.0); 31 prompts._
+_Generated from the MCP server manifest (v3.65.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
 | `margin_and_moat_teardown` | Margin & Moat Teardown | `sample` | Systematic 10-year analysis of a company's operational efficiency and competitive moat. Chains fundamentals → valuation metrics → peer comparables to produce a structured teardown covering revenue quality, margin trends, ROIC level and persistence (a moat is a trajectory, not ... |
 | `peer_benchmarking_memo` | Peer Benchmarking Memo | `sample` | Produces a structured benchmarking memo comparing a company to its closest peers. Chains search_companies → get_peer_comparables → get_valuation_metrics → get_financial_ratios to output an investment committee-ready comparison table of margins, ROIC, leverage and capital effic... |
-| `survivorship_free_backtest` | Survivorship-Free Backtest | `sample` | Sets up a bias-free quantitative backtest: survivorship-free universe (effective-date membership), a quick bounded in-Worker validation grid, then Parquet URLs for bulk out-of-core compute. Chains get_pit_universe → run_backtest (≤120-cell PIT sanity grid) → get_compute_ready_... |
+| `survivorship_free_backtest` | Survivorship-Free Backtest | `sample` | Sets up a bias-free quantitative backtest: survivorship-free universe (effective-date membership), a quick bounded validation grid, then Parquet URLs for bulk out-of-core compute. Chains get_pit_universe → run_backtest (≤120-cell PIT sanity grid) → get_compute_ready_stream to ... |
 | `pit_factor_constructor` | Point-in-Time Factor Constructor | `sample` | Guides construction of a quantitative factor (Quality, Value, Momentum) across a sector universe using ratio.parquet data. Chains get_pit_universe → get_financial_ratios → get_compute_ready_stream to produce normalized factor scores. |
 | `quality_and_risk_audit` | Quality & Risk Audit | `sample` | Evaluates capital structure safety and dividend sustainability from the filed figures. Chains fundamentals → capital_allocation → valuation_metrics → financial_ratios (leverage/liquidity) to produce a structured risk scorecard. |
 | `capital_allocation_review` | Capital Allocation Review | `sample` | Evaluates management's capital allocation decisions over a multi-year period. Chains capital_allocation_profile → valuation_metrics → financial_ratios to produce a management quality scorecard: does management create value with retained earnings? |
 | `ratio_deep_dive` | Ratio Deep Dive | `sample` | Comprehensive ratio profile for a single company spanning all 7 ratio categories (profitability, liquidity, leverage, efficiency, per_share, owner_earnings, valuation). Includes TTM and 5-year annual history with trend analysis. |
 | `sector_ratio_screen` | Sector Ratio Screen | `sample` | Cross-sectional ratio ranking across a sector to surface the highest-quality or best-value companies. Chains get_pit_universe → get_compute_ready_stream to screen the full sector using pipeline-computed ratios. |
 | `equity_research_brief` | Equity Research Brief | `sample` | Single-ticker end-to-end research brief in markdown — fundamentals, valuation, ratios, capital allocation, peer comparison, recent catalysts, and SEC lineage. Three depth modes: 'quick' (3 tools, snapshot), 'full' (8 tools, default — institutional brief), 'forensic' (adds rest... |
-| `valuein_analyst` | Valuein Analyst | `sample` | The Valuein analyst playbook, the method Warren (the Valuein Workspace agent) runs: reading plan, report standard and figure rules for any SEC filing (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, Form 4, 13F, SC 13D/G, S-1, S-4, proxy and more). Routes the form to its case, adds a sector... |
+| `valuein_analyst` | Valuein Analyst | `sample` | Write a sourced research draft on one SEC filing of any form (10-K, 10-Q, 8-K, 20-F, 40-F, 6-K, Form 4, 13F, SC 13D/G, S-1, S-4, proxy and more), or, with task 'equity_report', an equity research report on a company. Gives the order of the tools, the as-of-date rule, the secti... |
 | `screen_and_shortlist` | Screen and Shortlist | `sample` | PM idea-generation workflow: build a PIT universe, factor-rank it, QC the leaders with a period-over-period change check, and hand off the top-ranked names to equity_research_brief for full write-ups. Survivorship-free via get_pit_universe; renders as a markdown shortlist arti... |
 | `smart_money_brief` | Smart Money Brief | `full` | Single-ticker smart-money brief: composite flow score, top holders (classified), 13F deltas, activist blockholders, and insider sentiment overlay. Three depth modes: 'quick' (3 composites only), 'standard' (default, + 13F + blockholders), 'deep' (+ insider transactions + compa... |
 | `activist_surveillance` | Activist Surveillance | `full` | Event-driven surveillance for activist target / takeover candidates. Surfaces filers flipping 13G → 13D within the lookback window (the strongest activist signal in the dataset), then cross-references defensive insider activity and 8-K item 1.01 filings to check whether a corp... |
@@ -2034,17 +2034,17 @@ _Generated from the MCP server manifest (v3.64.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.64.0); 7 resources._
+_Generated from the MCP server manifest (v3.65.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
-| `schema` | Parquet table schema | `sample` | Column-level contract for every R2 Parquet table the server reads (types, primary keys, foreign-key references). Read schema://{table} to learn the exact columns and types before writing a query — e.g. schema://fact (raw observations), schema://ratio (derived ratios), schema:/... |
+| `schema` | Parquet table schema | `sample` | Column-level contract for every Parquet table the server reads (types, primary keys, foreign-key references). Read schema://{table} to learn the exact columns and types before writing a query — e.g. schema://fact (raw observations), schema://ratio (derived ratios), schema://re... |
 | `sp500-universe` | S&P 500 universe | `sample` | Current S&P 500 members as a single JSON roster — ticker, CIK, company name, sector, industry, and primary exchange for every active constituent. Reads as the latest membership snapshot from the references table; for survivorship-free historical universes use the get_pit_unive... |
 | `pricing-current` | Pricing & plan tiers | `sample` | Full tier ladder (Sample → Benchmark (free) → Pro → Institutional → Enterprise) with prices, (a subscription buys data; a separate balance pays for AI compute, with no run limits), Stripe SKUs, breadth/depth coverage, filing types, and feature flags. Plus the MPP price book (c... |
-| `analyst-report-standard` | Analyst report standard | `sample` | What every Valuein Analyst report must contain: thesis first, business model, lifecycle, split risks, valuation assumptions, a filing cited for every figure. |
-| `analyst-figure-rules` | Analyst figure rules | `sample` | The three receipts a number may carry, and the market-price rule (a dated price from get_price_history, or none). |
-| `analyst-cases` | Analyst cases | `sample` | Every case the Analyst routes a form to (periodic review, results release, event, foreign issuer report, proxy statement, insider activity, ownership change, offering, merger or exchange offer, other filing): forms, sections and checklist. |
-| `analyst-lenses` | Analyst sector lenses | `sample` | The sector lenses (banks, insurance, REITs, software, semiconductors, ... general): KPIs, statement quirks, risks, valuation approach, accounting traps. |
+| `analyst-report-standard` | Analyst report standard | `sample` | What a finished report holds: its sections with one plain line each, the as-of date, a filing cited for every figure, and how to check and save it. |
+| `analyst-figure-rules` | Analyst figure rules | `sample` | How to copy, cite and check a figure, what an unavailable one means, and when a share price may be used. |
+| `analyst-cases` | Analyst cases | `sample` | The kinds of filing the Analyst reads (periodic review, results release, event, foreign issuer report, proxy statement, insider activity, ownership change, offering, merger or exchange offer, other filing), with its forms and what it is. |
+| `analyst-lenses` | Analyst sector lenses | `sample` | The sectors a company can be read as (banks, insurers, REITs, software, semiconductors and more), and how the ratio tools treat a sector. |
 <!-- /GEN:mcp-resources -->
 
 The URIs are `schema://{table}`, `reference://sp500` and `pricing://current`. A signed-in caller also gets `valuein://signals/feed`, its own signal inbox, so an agent can read and triage fired signals.
