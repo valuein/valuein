@@ -1,6 +1,6 @@
 {
   "$schema": "https://valuein.biz/schemas/accuracy_baseline.v1.json",
-  "_about": "Quantitative accuracy proof for the Valuein SEC fact dataset, regenerated nightly from production by .github/workflows/publish-accuracy-baseline.yml.  Re-derive locally: scripts/accuracy/accuracy_check.sql.",
+  "_about": "Measured accuracy of the Valuein SEC fact dataset on S&P 500 annual filings, re-measured after each full production run. docs/accuracy/methodology.md says what it means and leaves out. The script under 'reproducibility' tests the standard accounting equations on the same data; it does not reproduce this score.",
   "version": "1.0.0",
   "measured_at": "2026-12-26T15:30:47Z",
   "universe": {
@@ -18,7 +18,7 @@
     ]
   },
   "standardized_facts": {
-    "_definition": "A filing is 'clean' when it passes every active error-severity accounting identity in identities.json. Only EVALUABLE filings count \u2014 those carrying at least one standardized numeric fact, so some identity actually had inputs to test. Filings with no testable facts are excluded from the denominator rather than scored as passes.",
+    "_definition": "A filing is 'clean' when it passes every check named in identity_set. Only EVALUABLE filings count \u2014 those carrying at least one standardized numeric fact, so there was something to test. Filings with no testable facts are excluded from the denominator rather than scored as passes.",
     "overall": {
       "filings": 21295,
       "filings_in_universe": 23082,
@@ -87,7 +87,7 @@
     ]
   },
   "identity_set": {
-    "_definition": "Fingerprint of the rule set the accuracy figure was graded against: every active error-severity accounting identity (key, tolerance, severity) plus the QA runner. A change in it means the figure moved because the rules moved, not (only) the data.",
+    "_definition": "Fingerprint of the checks the accuracy figure was graded against. A change in it means the figure moved because the checks moved, not (only) the data.",
     "fingerprint": "4275dd8978ae9b136c6c8a22e26cd593b6e788a332bb4784dea8422977e8a0a2",
     "identities": [
       {
@@ -340,7 +340,7 @@
     ]
   },
   "unstandardized_facts": {
-    "_definition": "A fact with standard_concept='Other' is correctly unstandardized if it is non-us-gaap namespace or a long-tail us-gaap tag with < 5 000 facts in our corpus.",
+    "_definition": "Facts with standard_concept='Other', by our own classification: correctly_unstandardized = a company's own tag or a rare disclosure, which needs no standard name; mapping_gaps = tags that should have a standard name and do not have one yet.",
     "facts_with_standard_concept_other": 39693328,
     "correctly_unstandardized": 23237696,
     "mapping_gaps": 16455632,
@@ -355,9 +355,6 @@
   "sources": [
     "FASB ASC 210 / 220 / 230 / 260 / 740 / 810",
     "Penman (2013) \u2014 Financial Statement Analysis and Security Valuation 5e",
-    "Ohlson (1995) \u2014 Contemporary Accounting Research",
-    "FactSet Fundamentals Methodology v3.4",
-    "XBRL US-GAAP Taxonomy + Calculation Linkbase 2009-2026",
-    "WRDS Compustat Point-in-Time"
+    "XBRL US-GAAP Taxonomy + Calculation Linkbase 2009-2026"
   ]
 }
