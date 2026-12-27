@@ -28,14 +28,14 @@
             "standard_concept": "851"
         },
         "measuredAt": "2026-11-27",
-        "source": "data.valuein.biz manifest (schemaVersion, tableCount via sync-schema-version.yml); data-pipeline export snapshot_20261126 (counts)"
+        "source": "test fixture"
     },
     "mcp": {
         "toolCount": 107,
         "promptCount": 31,
         "resourceCount": 7,
         "researchToolCount": 21,
-        "source": "sync-mcp-tools.yml via scripts/sync-site-config-counts.mjs (counts); mcp DIRECTORY_TOOLS (researchToolCount)",
+        "source": "test fixture",
         "serverToolCount": 108
     },
     "plans": {
@@ -46,7 +46,7 @@
         "smartMoneyTableCount": 9,
         "formAdvFirms": "16,000",
         "measuredAt": "2026-11-27",
-        "source": "cloudflare/shared/plans.ts (history windows); Pro start year = current UTC year minus proHistoryYears, derived in src/lib/figures.ts; smart-money start years: first filing year of each form in the pipeline's insider/13F/13D-G tables",
+        "source": "test fixture",
         "sampleHistoryYears": 5,
         "sampleHistoryNote": "the free Sample tier reads the most recent five fiscal years",
         "schedule13dgHistoryStart": 1993,
@@ -58,7 +58,7 @@
     "filerMix": {
         "measuredAt": "2026-11-27T06:31:02Z",
         "newestFiling": "2026-11-19",
-        "source": "valuein_db (Postgres on metal), read-only",
+        "source": "test fixture",
         "counts": {
             "registrants": 33421,
             "with_statements": 29076,

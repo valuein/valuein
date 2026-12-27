@@ -2,13 +2,6 @@
   "generated": "2026-12-26",
   "source": "https://data.valuein.biz/v1/sample/manifest",
   "concept_count": 412,
-  "accuracy_score_guide": {
-    "1.00": "human_verified",
-    "0.70-0.85": "taxonomy_rule",
-    "0.45-0.65": "pattern_match",
-    "0.30-0.44": "keyword_heuristic",
-    "0.00": "unmapped"
-  },
   "concepts": [
     {
       "name": "AccountsPayable",
@@ -18,12 +11,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Trade payables due within a year (IFRS filers - trade and other current payables).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -34,12 +23,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Combined accounts payable and accrued liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -50,12 +35,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: accounts payable change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -66,12 +47,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Current receivables from customers and others, net of the allowance for credit losses.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -82,12 +59,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: accounts receivable change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -98,12 +71,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Trade accounts receivable before the allowance for doubtful accounts.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -114,12 +83,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: accrued liabilities change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -130,12 +95,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Pay, bonuses and benefits owed to employees within a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -146,12 +107,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in employee-related liabilities (accrued compensation and benefits).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -162,12 +119,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accrued liabilities due within a year; accrued pay stands in AccruedCompensation where the filer states it apart.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -178,12 +131,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Taxes owed within a year on one line, of every kind the filer puts there (income, payroll, sales, property).  Income taxes alone are TaxPayable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -194,12 +143,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accumulated amortization on finite-lived intangible assets. IntangibleAssetsNet = IntangibleAssetsGross - this.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -210,12 +155,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total accumulated depreciation on PP&E.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -226,12 +167,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash paid for business acquisitions (M&A).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -242,12 +179,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Excess of issue price over par value on equity issuances.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -258,12 +191,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "AFFO = FFO − recurring CapEx − straight-line rent adjustments.\nCloser to free-cash-flow-per-share than FFO.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -274,12 +203,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Amortized cost basis of available-for-sale securities — the pre-fair-value carrying basis, deliberately separate from AvailableForSaleSecurities (fair value).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -290,12 +215,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Reserve against uncollectible receivables.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -306,12 +227,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Shares excluded from diluted EPS as antidilutive.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -322,12 +239,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accumulated other comprehensive income/loss balance.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -337,13 +250,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "A change of the accumulated-OCI balance in the year that is not other comprehensive income, read from the row the equity statement prints in the accumulated-OCI column (the cumulative effect of a new accounting standard, the purchase of a noncontrolling interest). A term of the AOCI roll-forward and of the comprehensive-income walk, stored at its filed value; never a difference computed to close a check.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "A change of the accumulated-OCI balance in the year that is not other comprehensive income (the cumulative effect of a new accounting standard, the purchase of a noncontrolling interest), at its filed value.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -354,12 +263,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Asset retirement obligation liability (ASC 410) — present value of legally-required asset decommissioning, restoration, or environmental remediation costs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -370,12 +275,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Assets held for sale within a year, single assets or a business to be sold or discontinued.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -386,12 +287,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Assets of a business held for sale or discontinued that will be sold after a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -402,12 +299,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Securities classified as available-for-sale (AFS) under ASC 320\n— neither held-to-maturity nor trading.  Carried at fair value\nwith unrealized gains/losses in OCI.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -418,12 +311,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Credit loss provision (CF add-back).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -433,13 +322,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Buildings and improvements at cost (gross PP&E class); Compustat FATB.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Buildings and improvements at cost (gross PP&E class).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -449,13 +334,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Capital expenditure — purchases of property, plant and equipment (us-gaap and IFRS). Falls back to us-gaap:PaymentsToAcquireProductiveAssets (a superset that adds intangibles and other productive assets) only where a filer files no PP&E tag for the period; CONCEPT_PRECEDENCE ranks the PP&E tags first, so a filer that files both (GOOGL) always reports PP&E.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Capital expenditure — purchases of property, plant and equipment (us-gaap and IFRS). For a filer that reports only its purchases of productive assets, that figure, which also includes intangible and other productive assets.",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -466,12 +347,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received as capital contributions from owners.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -481,13 +358,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Interest capitalized into the cost of assets during the period (not in interest expense); Compustat INTC.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Interest capitalized into the cost of assets during the period (not in interest expense).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -498,12 +371,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Capitalized internally developed software. Amortized over the\nexpected useful life (typically 3–5 years).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -514,12 +383,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Cash, demand deposits, and highly liquid investments with original maturities ≤ 90 days — UNRESTRICTED only (the ASC 210 balance-sheet line). Restricted balances live in RestrictedCash; the ASU 2016-18 cash-flow reconciliation total lives in CashIncludingRestricted.",
-      "bloomberg_equivalent": "BS_CASH_NEAR_CASH_ITEM",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -530,12 +395,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Cash, cash equivalents, AND restricted cash — the ASU 2016-18 cash-flow-statement reconciliation total. Articulates: CashAndEquivalents + RestrictedCash.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -546,12 +407,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Claims paid + change in claim reserves + policyholder benefits.\nThe largest expense line for most insurers; drives the loss ratio.",
-      "bloomberg_equivalent": "BENEF_CLAIMS",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -562,12 +419,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Costs incurred running clinical trials. Not always disclosed as a\nseparate line — often embedded in R&D. When broken out,\nreveals development-stage focus.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -578,12 +431,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Loss ratio + expense ratio. Below 100 % = underwriting profit;\nabove = underwriting loss. The single most-watched P&C metric.",
-      "bloomberg_equivalent": "COMB_RATIO",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -594,12 +443,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Common shareholders' equity: parent equity less preferred.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -610,12 +455,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Maximum shares authorized per corporate charter.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -626,12 +467,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Total common shares issued (including treasury).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -642,12 +479,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Common shares currently outstanding (issued minus treasury).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -658,12 +491,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash proceeds from issuing common stock — IPO, follow-on offering,\nprivate placement.  Distinct from EquityIssuance (broader,\nincludes non-cash issuances).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -674,12 +503,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Par or stated value per common share.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -690,12 +515,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Common stock at par or stated value, as carried in equity (IFRS filers - issued capital).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -706,12 +527,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Comprehensive income attributable to the PARENT (net income + OCI). Pairs with NetIncome + OtherComprehensiveIncome, which are both parent-scope.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -722,12 +539,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "CONSOLIDATED comprehensive income including non-controlling interest. Pairs with NetIncomeIncludingNCI + OtherComprehensiveIncomeIncludingNCI.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -738,12 +551,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Comprehensive income attributable to non-controlling interests.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -753,13 +562,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Construction in progress at cost (gross PP&E class, not yet depreciated); Compustat FATC.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Construction in progress at cost (gross PP&E class, not yet depreciated).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -770,12 +575,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Fair-value re-measurement of earnout / contingent consideration.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -786,12 +587,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "ASC 606 contract assets — earned but unbilled revenue. Common in\nmulti-year SaaS contracts billed annually but recognized monthly.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -802,12 +599,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received from noncontrolling owners of subsidiaries.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -818,12 +611,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash used to repay convertible debt.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -834,12 +623,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Notes payable convertible into equity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -850,12 +635,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cost of the goods and services sold in the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -866,12 +647,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total assets expected to be turned into cash or used within a year or one operating cycle.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -882,12 +659,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Aggregated current-period income tax expense (federal + state +\nforeign).  Distinct from the deferred-tax component, which moves\nthrough DeferredTaxExpense.  Companies that report only an\naggregated figure surface here; per-jurisdiction filers expose\nCurrentTaxFederal / CurrentTaxState / CurrentTaxForeign.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -898,12 +671,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total obligations due within a year or one operating cycle.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -914,12 +683,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt maturing within 12 months.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -930,12 +695,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Federal/national current income tax.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -946,12 +707,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Foreign jurisdiction current income tax.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -962,12 +719,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "State and local current income tax.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -978,12 +731,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Short-term borrowings plus current maturities of long-term debt (us-gaap:DebtCurrent). Replaces ShortTermDebt and CurrentPortionLTD when a gross debt is built from components.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -994,12 +743,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Gain (loss) on extinguishment or early retirement of debt — a financing P&L item, deliberately separate from GainLossOnAssetSale (operating asset disposals).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1010,12 +755,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received from borrowing (financing activities).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1026,12 +767,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Fees and costs paid for issuing debt.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1042,12 +779,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due after year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1058,12 +791,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due within 12 months.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1074,12 +803,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due in year 2.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1090,12 +815,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due in year 3.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1106,12 +827,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due in year 4.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1122,12 +839,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt principal repayments due in year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1138,12 +851,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash paid to repay borrowings (financing activities).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1154,12 +863,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Capitalized policy acquisition costs (commissions, underwriting)\namortized over the policy life. Asset on the BS under GAAP.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1170,12 +875,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Unamortized debt-issuance costs presented as a contra-liability to\nlong-term debt (ASU 2015-03).  Material for issuers with frequent\ndebt refinancings.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1186,12 +887,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: deferred revenue change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1202,12 +899,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Contract liabilities / deferred revenue (current).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1218,12 +911,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term deferred revenue / contract liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1234,12 +923,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total contract liability / deferred revenue (current + noncurrent, ASC 606). Articulates: DeferredRevenueCurrent + DeferredRevenueNoncurrent.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1250,12 +935,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total deferred tax assets of the tax note after the valuation allowance and before the deferred tax liabilities are set off.  The balance-sheet line is DeferredTaxAssetsNet.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -1266,12 +947,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax assets shown under current assets (before ASU 2015-17).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -1282,12 +959,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total deferred tax assets before valuation allowance.  Less\nDeferredTaxValuationAllowance it is DeferredTaxAssetsAfterAllowance.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1297,13 +970,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Net deferred tax position (DTA − DTL) reported as a single line.\nMost filers post-ASU 2015-17 net everything to noncurrent; legacy\ncurrent vs. noncurrent split aliases are folded in here.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Net deferred tax position (DTA − DTL) reported as a single line. Most filers net everything to noncurrent after ASU 2015-17; the older current and noncurrent split is included here.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1314,12 +983,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Net deferred tax assets (the long-term line of a classified balance sheet; the current one is DeferredTaxAssetsCurrent).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1330,12 +995,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "DTA from net operating loss carryforwards.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1346,12 +1007,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax assets from sources not separately disclosed.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1362,12 +1019,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Deferred income tax provision from timing differences.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1378,12 +1031,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total deferred tax liabilities (gross), before netting against\ndeferred tax assets.  After netting: DeferredTaxLiabilitiesNet, and\non the balance sheet DeferredTaxLiabNoncurrent.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1394,12 +1043,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax liabilities due within one year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1410,12 +1055,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax liabilities after the deferred tax assets are set off, as a filing states them under the element of its total.  DeferredTaxLiabNoncurrent is the balance sheet's own line, DeferredTaxAssetsLiabNet the same position with the assets positive.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -1426,12 +1067,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax liabilities from sources not separately disclosed.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1442,12 +1079,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Deferred tax liabilities (non-current).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1458,12 +1091,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Non-cash deferred tax provision (CF add-back).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1474,12 +1103,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Valuation allowance against deferred tax assets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1490,12 +1115,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "401(k) and other defined contribution plan expense.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1506,12 +1127,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Period write-down of natural-resource asset basis based on units\nextracted. Energy/mining specific cousin of depreciation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1522,12 +1139,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Customer deposits (checking, savings, time deposits, money market).\nLargest liability on most bank balance sheets and the cheapest\nfunding source.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1538,12 +1151,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Change in customer deposits (bank financing cash-flow line).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1554,12 +1163,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Interest-bearing customer deposits — component of Deposits.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1570,12 +1175,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Noninterest-bearing customer deposits — component of Deposits.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1586,12 +1187,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Depreciation, depletion and amortization expense of the period (the total, never one part).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1602,12 +1199,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Derivative assets as presented on the balance sheet, after netting (the gross fair value where the filing states no net amount).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1618,12 +1211,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Derivative liabilities as presented on the balance sheet, after netting (the gross fair value where the filing states no net amount).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1634,12 +1223,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net income from discontinued business segments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1650,12 +1235,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Income from discontinued operations, net of tax, including the NCI portion (the un-suffixed FASB NetOfTax tag is the consolidated total — same triplet pattern as ProfitLoss). Parent-only scope: DiscontinuedOpsIncome.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1666,12 +1247,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash distributed to non-controlling interests.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1682,12 +1259,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received from divesting businesses or subsidiaries.  Mirror of\nAcquisitions; together they bracket net M&A activity (the\n``net_ma_activity`` field in get_capital_allocation_profile).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1698,12 +1271,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Dividend per common share, declared or paid as the filer states it.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1714,12 +1283,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash dividends paid to shareholders.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1730,12 +1295,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash dividends DECLARED in the period on the common shares, or on all shares where the filer states one amount (the retained-earnings charge); preferred dividends stated apart are PreferredDividendsDeclared. Differs from Dividends (cash PAID, financing cash flow) by dividends-payable timing.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1746,12 +1307,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Amounts owed to related parties.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1762,12 +1319,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Effective income tax rate.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1778,12 +1331,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Basic earnings per share.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1794,12 +1343,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Combined basic and diluted EPS (equal when no dilutive securities).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1810,12 +1355,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Basic EPS from continuing operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1826,12 +1367,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Diluted EPS from continuing operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1842,12 +1379,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Diluted earnings per share, counting options, awards and convertibles that would lower it.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1858,12 +1391,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Basic EPS from discontinued operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1874,12 +1403,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Diluted EPS from discontinued operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1890,12 +1415,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash from issuing common shares (IPO, secondary, option exercises).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1906,12 +1427,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Share of income from unconsolidated affiliates (20-50% ownership).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1922,12 +1439,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Equity method investees (20-50% ownership stakes).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1938,12 +1451,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Tax benefit realised on SBC in excess of grant-date expense.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1954,12 +1463,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Cost of exploring for new oil/gas/mineral reserves. Often\nwritten off in the period (successful efforts vs full cost\naccounting choice matters here).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1970,12 +1475,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Exploration costs for extractive industries (oil/gas, mining).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -1986,12 +1487,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Overnight borrowings of reserves from other banks.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2002,12 +1499,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Overnight loans of excess reserves to other banks.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2018,12 +1511,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Wholesale funding from FHLB system.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2034,12 +1523,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Fee income from deposit accounts, cards, advisory, custody.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2049,13 +1534,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Finance (capital) lease liability due within one year; Compustat DCLO family. Twin of OperatingLeaseLiabCurrent.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Finance (capital) lease liability due within one year. Twin of OperatingLeaseLiabCurrent.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2065,13 +1546,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Finance (capital) lease liability due after one year; Compustat DCLO family. Twin of OperatingLeaseLiabNoncurrent.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Finance (capital) lease liability due after one year. Twin of OperatingLeaseLiabNoncurrent.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2081,13 +1558,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Total finance (capital) lease liability; Compustat DCLO (capitalized lease obligations). Twin of OperatingLeaseLiabTotal.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Total finance (capital) lease liability. Twin of OperatingLeaseLiabTotal.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2097,13 +1570,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Principal repaid on finance (capital) lease obligations, a financing outflow (positive = paid). The ASC 842 tag ranks before the ASC 840 one.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Principal repaid on finance (capital) lease obligations, a financing outflow (positive = paid).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2114,12 +1583,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net cash provided by or used in financing activities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2130,12 +1595,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Financing cash flow from CONTINUING operations only.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2146,12 +1607,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Financing cash flow of discontinued operations; with FinancingCashFlowContinuing it sums to FinancingCashFlow.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2162,12 +1619,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Net finite-lived (amortizing) intangible assets — ASC 350 component of IntangibleAssetsNet.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2178,12 +1631,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "FX translation and transaction gains/losses.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2194,12 +1643,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "NAREIT FFO: Net income + Real estate D&A − Gains on property sales.\nThe standard REIT earnings proxy. AFFO subtracts recurring CapEx\nto approximate distributable cash.",
-      "bloomberg_equivalent": "FFO",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2210,12 +1655,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Foreign exchange rate impact on cash balances.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2226,12 +1667,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Gains/losses on asset dispositions and debt extinguishments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2242,12 +1679,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Realized and unrealized gains/losses on investment securities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2258,12 +1691,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "G&A — corporate overhead, management, office costs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2274,12 +1703,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Goodwill from acquisitions, net of impairment.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2290,12 +1715,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Goodwill recognized during the period from business combinations.\nA direct signal of M&A activity; complements the existing\nAcquisitions cash-outflow canonical.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2305,13 +1726,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Total intangible assets including goodwill, as filed on one line; Compustat INTAN.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Total intangible assets including goodwill, as filed on one line.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2322,12 +1739,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Goodwill before accumulated impairment.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2338,12 +1751,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Gross loan charge-offs (CECL allowance-rollforward write-off flow, before recoveries). NET charge-offs (net of recoveries) live in NetChargeOffs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2354,12 +1763,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Revenue less the cost of revenue.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2370,12 +1775,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Held-to-maturity debt securities at amortized cost (banks, insurers); sibling of AvailableForSaleSecurities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -2386,12 +1787,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Asset write-downs to fair value (goodwill, intangibles, PP&E).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2402,12 +1799,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net income from continuing operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2418,12 +1811,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Income from continuing operations including the portion attributable to noncontrolling interests (consolidated scope). Parent-only scope: IncomeContinuingOps.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2434,12 +1823,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Income tax expense or benefit on continuing operations, current plus deferred.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2450,12 +1835,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Additional shares from dilutive securities (options, RSUs, convertibles).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2466,12 +1847,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Indefinite-lived intangible assets excluding goodwill (brands, licenses) — ASC 350 component of IntangibleAssetsNet.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2482,12 +1859,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "In-process research & development acquired in M&A. Charged off\nat acquisition under US GAAP if abandoned; otherwise capitalized.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2498,12 +1871,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Commission income for insurance agencies and brokerages.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2514,12 +1883,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Premiums earned during the period. The core revenue line for any\ninsurance carrier; net of premiums ceded to reinsurers.",
-      "bloomberg_equivalent": "PREM_EARNED",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2530,12 +1895,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Amortization of intangible assets for the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -2546,12 +1907,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles after year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2562,12 +1919,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles in the next 12 months.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2578,12 +1931,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles in year 2.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2594,12 +1943,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles in year 3.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2610,12 +1955,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles in year 4.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2626,12 +1967,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expected amortization expense for finite-lived intangibles in year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2642,12 +1979,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Intangible assets at historical cost.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2658,12 +1991,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Intangible assets (patents, trademarks, etc.) net of amortization.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2674,12 +2003,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash spent on intangible assets (patents, software, licenses).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2689,13 +2014,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Cost of debt financing.  Bloomberg: IS_INT_EXPENSE.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Cost of debt financing.",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2706,12 +2027,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Interest paid on deposits, borrowings, FHLB advances. Bank-specific.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2722,12 +2039,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Interest income and expense in one net line. The tag is an income (credit), so a net expense is negative.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2738,12 +2051,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Interest and dividend income from investments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2754,12 +2063,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Interest earned on loans and investment securities. Bank-specific.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2770,12 +2075,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Interest and fees earned on loans and leases, the largest part of a bank's interest income (InterestIncomeBank is the whole).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -2786,12 +2087,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash interest paid (supplemental disclosure).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2802,12 +2099,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accrued interest on debt not yet paid.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2818,12 +2111,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: interest payable change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2834,12 +2123,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accrued interest receivable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2850,12 +2135,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Inventories held for sale or production, net of write-downs and reserves.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2866,12 +2147,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: inventory change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2882,12 +2159,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Finished goods inventory (ready for sale).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2898,12 +2171,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Raw material inventory (unprocessed inputs).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2914,12 +2183,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Contra-asset reserve reducing inventory to net realisable value.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2930,12 +2195,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Work-in-process inventory (partially completed).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2945,13 +2206,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "The company's share of an equity-method investee's comprehensive income, a line some filers print between the total OCI and their comprehensive income. A term of the parent's comprehensive-income walk at its printed value; written only where the statement prints it.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "The company's share of an equity-method investee's comprehensive income, a line some filers print between the total OCI and their comprehensive income. Present only where the statement prints it.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2962,12 +2219,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net cash provided by or used in investing activities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2978,12 +2231,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Investing cash flow from CONTINUING operations only.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -2994,12 +2243,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Investing cash flow of discontinued operations; with InvestingCashFlowContinuing it sums to InvestingCashFlow.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -3010,12 +2255,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "The investments line of the balance sheet; for an insurer or an asset manager the total of its portfolio.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3026,12 +2267,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash used to purchase investment securities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3042,12 +2279,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Proceeds from selling/maturing investment securities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3058,12 +2291,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Wages, salaries and related employee costs stated as one line.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3074,12 +2303,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Land carried at cost (non-depreciating PP&E component).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3089,13 +2314,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Leasehold improvements at cost (gross PP&E class); Compustat FATL.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Leasehold improvements at cost (gross PP&E class).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -3106,12 +2327,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Costs of lawyers, litigation, arbitration and settlements the filer states apart; a part of ProfessionalFees where it states both.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -3122,12 +2339,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Liabilities of a business held for sale or discontinued, due within a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3138,12 +2351,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Liabilities of a business held for sale or discontinued, due after a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3154,12 +2363,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Maximum (committed) borrowing capacity under all revolving credit\nfacilities.  Standard credit-strength metric; the drawn portion\nsits in ShortTermDebt or LongTermDebt depending on maturity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3170,12 +2375,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Expense recognised for litigation settlements.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3186,12 +2387,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Reserve held against probable / expected loan losses. CECL under\nUS GAAP, ECL under IFRS 9. Contra-asset against gross loans.",
-      "bloomberg_equivalent": "ALLOW_LOAN_LOSS",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3202,12 +2399,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Loans payable due within one year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3218,12 +2411,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Loans and leases held for investment, net of the allowance for credit\nlosses. Largest asset on most bank balance sheets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3234,12 +2423,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Loans, notes and finance receivables due within a year, net of allowance.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3250,12 +2435,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Loans, notes and finance receivables due after a year, net of allowance.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3266,12 +2447,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt due after 12 months, before unamortized discount or\ndeferred financing costs.  Excludes lease obligations (use\nOperatingLeaseLiabNoncurrent) and current maturities (use\nCurrentPortionLTD).",
-      "bloomberg_equivalent": "BS_LT_BORROW",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3282,12 +2459,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Long-term debt INCLUDING current maturities (the us-gaap:LongTermDebt total). Articulates: LongTermDebt (noncurrent) + CurrentPortionLTD.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3298,12 +2471,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Non-current investment securities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3314,12 +2483,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Claims paid / premiums earned. Sub-100 % means underwriting\nprofitability before expenses. Industry benchmark for P&C.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3329,13 +2494,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Machinery and equipment at cost (gross PP&E class); Compustat FATE.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Machinery and equipment at cost (gross PP&E class).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -3346,12 +2507,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Upfront / milestone / royalty payments under licensing or\ncollaboration agreements (often with big-pharma partners).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3362,12 +2519,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Dividends/distributions paid to non-controlling interest holders.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3377,13 +2530,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "The single cash-flow line for discontinued operations, or for cash moved to held-for-sale businesses, that a filer\nprints OUTSIDE its operating, investing and financing sections.  It is a term of NetChangeInCash beside the three\nsection totals and FXEffectOnCash.  Discontinued lines INSIDE a section are OperatingCashFlowDiscontinued and its\nsiblings.  Read only from the printed statement, where it closes the equation; no raw tag maps here, because\nus-gaap:NetCashProvidedByUsedInDiscontinuedOperations is also used for a memo total of in-section lines.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "The single cash-flow line for discontinued operations, or for cash moved to held-for-sale businesses, that a filer prints OUTSIDE its operating, investing and financing sections. It is a term of NetChangeInCash beside the three section totals and FXEffectOnCash. Discontinued lines INSIDE a section are OperatingCashFlowDiscontinued and its siblings.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-14",
       "review_confidence": 1
     },
     {
@@ -3393,13 +2542,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "The cash-flow line a filer prints OUTSIDE its operating, investing and financing sections that says the change in cash\ncame from consolidating or deconsolidating funds, variable interest entities or subsidiaries, from cash acquired or\ndivested with a business, from a reclassification to or from restricted or segregated cash, from restating cash for\ninflation (IAS 29, hyperinflationary economies), from the adjustment that conforms a pooled company's fiscal year to\nthe filer's, or from a predecessor's net cash for a stub month the combined statement adds.  A term of\nNetChangeInCash beside the three section totals, FXEffectOnCash and NetCashFlowDiscontinued.  Read only from the\nprinted statement, where the line closes the equation; no raw tag maps here.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "The cash-flow line a filer prints OUTSIDE its operating, investing and financing sections that says the change in cash\ncame from consolidating or deconsolidating funds, variable interest entities or subsidiaries, from cash acquired or\ndivested with a business, from a reclassification to or from restricted or segregated cash, from restating cash for\ninflation (IAS 29, hyperinflationary economies), from the adjustment that conforms a pooled company's fiscal year to\nthe filer's, or from a predecessor's net cash for a stub month the combined statement adds. A term of\nNetChangeInCash beside the three section totals, FXEffectOnCash and NetCashFlowDiscontinued.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-14",
       "review_confidence": 1
     },
     {
@@ -3410,12 +2555,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net change in cash over the period, on the cash basis the filer's cash flow statement uses.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3426,12 +2567,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Loans written off during the period minus recoveries on previously\ncharged-off loans. Realized credit losses; flow-side complement to\nProvisionForLoanLosses.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3442,12 +2579,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Bottom-line profit attributable to the parent.  Strict prevents OCI and per-share variants.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3458,12 +2591,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Consolidated net income including non-controlling interest — institutional total. Additive to parent-only NetIncome.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3474,12 +2603,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net income or loss attributable to noncontrolling interests.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3490,12 +2615,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net income available to common shareholders, after preferred dividends (IFRS filers - profit attributable to the owners of the parent).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3506,12 +2627,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net income available to common stockholders on the DILUTED basis (the diluted EPS numerator, after dilutive adjustments). The basic-basis figure lives in NetIncomeToCommon, which the eps_01 identity multiplies by EPSBasic.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3522,12 +2639,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Total interest income on loans and investments minus interest\nexpense on deposits and borrowings. Bank equivalent of gross\nprofit — the core of bank profitability.",
-      "bloomberg_equivalent": "NET_INT_INCOME",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3538,12 +2651,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Net interest income AFTER provision for credit losses — the post-provision bank P&L subtotal. Pre-provision NII lives in NetInterestIncome.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3554,12 +2663,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Income from investments after investment expense, before realized gains; a revenue line of insurers.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -3570,12 +2675,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Property rental revenue − property operating expenses (excludes\nD&A, interest, G&A). Same-store NOI growth is the canonical REIT\noperational metric.",
-      "bloomberg_equivalent": "NOI",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3586,12 +2687,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Pension / OPEB net periodic benefit cost (per ASC 715).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3602,12 +2699,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Outsiders' share of consolidated subsidiaries' permanent equity (minority interest).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3618,12 +2711,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total non-current assets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3634,12 +2723,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Operating expenses unrelated to interest cost (compensation,\noccupancy, technology, regulatory). Drives the bank efficiency\nratio (NonInterestExpense / (NetInterestIncome + NonInterestIncome)).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3650,12 +2735,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Fee income, trading revenue, advisory, brokerage commissions\n— bank revenue that does not derive from net interest spread.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3666,12 +2747,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Loans 90+ days past due or on non-accrual status. NPL ratio\n(NPL / total loans) is the canonical asset-quality metric.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3682,12 +2759,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Short-term notes payable (typically < 12 months).  Distinct from\naccounts payable — these are formal promissory notes.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3698,12 +2771,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Notes receivable, net of allowance.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3714,12 +2783,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total full-time equivalent employees.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3730,12 +2795,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Number of operating segments, before similar ones are combined into reportable segments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3746,12 +2807,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Number of reportable segments, the segments the company discloses separately.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3762,12 +2819,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Percentage of total rentable square footage currently leased.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3778,12 +2831,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "OCI — cash flow hedge gains/losses of the period after reclassification and tax.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3794,12 +2843,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "OCI — foreign currency translation adjustments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3810,12 +2855,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "OCI — pension and postretirement benefit plan adjustments. The tags are debits, so a loss is positive.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3826,12 +2867,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "OCI — unrealized gains/losses on available-for-sale securities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3842,12 +2879,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Crude oil produced during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3858,12 +2891,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Net cash provided by or used in operating activities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3874,12 +2903,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Operating cash flow from CONTINUING operations only — differs from OperatingCashFlow for filers with discontinued operations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3890,12 +2915,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Operating cash flow of discontinued operations; with OperatingCashFlowContinuing it sums to OperatingCashFlow.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -3906,12 +2927,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Total operating expenses (SGA + R&D + D&A + other operating).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3922,12 +2939,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Income from operations, before interest, other nonoperating items and income taxes.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3938,12 +2951,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Cash paid for operating lease liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3954,12 +2963,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Imputed interest discount on undiscounted lease payments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3970,12 +2975,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease liability due within a year (IFRS filers - the current lease liability, which IFRS does not split by lease type).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -3986,12 +2987,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease liability due after a year (IFRS filers - the noncurrent lease liability, which IFRS does not split by lease type).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4002,12 +2999,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total operating lease liability.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4018,12 +3011,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total undiscounted future operating lease payments.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4034,12 +3023,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due after year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4050,12 +3035,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due within 12 months.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4066,12 +3047,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due in year 2.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4082,12 +3059,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due in year 3.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4098,12 +3071,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due in year 4.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4114,12 +3083,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease payments due in year 5.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4130,12 +3095,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted average discount rate for operating leases.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4146,12 +3107,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Accrued liabilities due within a year that the filer states as \"other\", beside its named ones; a part of AccruedExpenses, never the whole.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -4162,12 +3119,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Single ``Other Assets`` line item — neither current nor non-current\nsplits.  Used by issuers that report a flat ``Other Assets`` total.\nFor the explicitly-current and explicitly-non-current variants use\nOtherCurrentAssets / OtherNoncurrentAssets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4178,12 +3131,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Total OCI net of tax attributable to the PARENT. Parent-scope so it pairs with NetIncome, matching the analyst default set by the NetIncome / NetIncomeIncludingNCI split.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4194,12 +3143,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "CONSOLIDATED total OCI net of tax, including the portion attributable to non-controlling interest.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4209,13 +3154,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "OCI attributable to non-controlling interests. Exists to CLAIM this tag; with no rule of its own it fell through the starts-with tier into the OtherComprehensiveIncome TOTAL, booking a component as a consolidated total.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "OCI attributable to non-controlling interests.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4226,12 +3167,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Current assets not classified elsewhere.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4242,12 +3179,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in other current assets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4258,12 +3191,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Current liabilities not classified elsewhere.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4274,12 +3203,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in other current liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4290,12 +3215,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Equity components not separately captured by another equity concept.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4305,13 +3226,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Residual financing cash-flow line the filer labels other (positive = inflow); Compustat FIAO.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Residual financing cash-flow line the filer labels other (positive = inflow).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4322,12 +3239,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Single ``Other Income'' line — issuer-disclosed bucket for\nnon-operating income items not otherwise classified.  Use\nOtherNonOperating for the netted version.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4338,12 +3251,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Interest a filer states as \"other\", beside its main interest lines (a bank's other earning assets, sundry interest); a part of the interest income, never the whole.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-25",
       "review_confidence": 1
     },
     {
@@ -4353,13 +3262,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Residual investing cash-flow line the filer labels other, as filed (positive = net cash PAID); Compustat IVACO with the opposite sign.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Residual investing cash-flow line the filer labels other, as filed (positive = net cash PAID).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4370,12 +3275,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Single ``Other Liabilities`` line — used by issuers that don't\nsplit current vs non-current.  See OtherCurrentLiabilities /\nOtherNoncurrentLiabilities for the split variants.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4386,12 +3287,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Other non-cash items in net income. The tag is an income (credit), so a charge added back is negative.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4402,12 +3299,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Non-current assets not classified elsewhere.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4418,12 +3311,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Change in other noncurrent assets (cash-flow adjustment line).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4434,12 +3323,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Non-current liabilities not classified elsewhere.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4450,12 +3335,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Change in other noncurrent liabilities (cash-flow adjustment line).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4466,12 +3347,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Miscellaneous non-operating income/expense.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4482,12 +3359,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in other operating assets (cash-flow adjustment line).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4497,13 +3370,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Residual operating cash-flow line the filer labels other (positive = inflow); Compustat FOPO.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Residual operating cash-flow line the filer labels other (positive = inflow).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4514,12 +3383,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Miscellaneous operating expenses not classified elsewhere.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4530,12 +3395,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in other operating liabilities (cash-flow adjustment line).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4546,12 +3407,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Receivables other than trade accounts receivable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4562,12 +3419,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Revenue not classified in primary categories.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4578,12 +3431,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Parent shareholders' equity: common plus preferred, excluding non-controlling interest.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4594,12 +3443,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Net carrying value of acquired or licensed patents.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4610,12 +3455,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Defined benefit pension and postretirement obligations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4626,12 +3467,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Fair value of defined-benefit plan assets; with ProjectedBenefitObligation it gives the funded status.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4642,12 +3479,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Pension plan assets minus PBO (funded status).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4658,12 +3491,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Cost of writing new policies (commissions, underwriting). May be\ncapitalized as Deferred Acquisition Costs and amortized.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4674,12 +3503,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Total policy reserves — future obligations to policyholders for\nclaims, annuities, and policy benefits. Usually the largest\ninsurance liability.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4690,12 +3515,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "PP&E at historical cost before accumulated depreciation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4706,12 +3527,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Property, plant and equipment, net of accumulated depreciation and impairment.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4722,12 +3539,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Proceeds from selling PP&E or productive assets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4737,13 +3550,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Preferred dividends deducted from net income to reach income available to common shareholders; Compustat DVP.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Preferred dividends deducted from net income to reach income available to common shareholders.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4753,13 +3562,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "The whole bridge from net income to income available to common shareholders - preferred dividends plus deemed dividends, redemption premiums and accretion.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Everything between net income and income available to common shareholders: preferred dividends plus deemed dividends, redemption premiums and accretion.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4770,12 +3575,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Preferred dividends DECLARED in the period (the equity-statement charge), cash or in kind.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -4785,13 +3586,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Preferred stock as filed (carrying value where reported; par-only filings are labelled by the equity bridge). Part of ParentEquity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Preferred stock as filed, at its carrying value where reported. Part of ParentEquity.",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4802,12 +3599,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Preferred stock liquidation preference. Memo item, in no balance-sheet equation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4818,12 +3611,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Preferred shares authorized for issuance under the corporate charter.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Rainer Arencibia",
-      "reviewed_at": "2026-08-12",
       "review_confidence": 1
     },
     {
@@ -4834,12 +3623,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total preferred shares issued (including any held in treasury).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Rainer Arencibia",
-      "reviewed_at": "2026-08-12",
       "review_confidence": 1
     },
     {
@@ -4850,12 +3635,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Preferred shares currently outstanding (issued minus any held in treasury).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4866,12 +3647,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Par or stated value per preferred share.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4882,12 +3659,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Advance payments for future expenses.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4898,12 +3671,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working capital: prepaid expense change.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4913,13 +3682,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Earnings before income taxes (EBT).  Bloomberg: IS_INC_BEF_TAX.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Earnings before income taxes (EBT).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4930,12 +3695,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Pretax income from continuing operations attributable to DOMESTIC operations (ASC 740 disclosure component of PretaxIncome).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4946,12 +3707,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Pretax income from continuing operations attributable to FOREIGN operations (ASC 740 disclosure component of PretaxIncome).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4962,12 +3719,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Revenue from sale of goods/products (pre-ASC-606 SalesRevenueGoodsNet line). Component of TotalRevenue; pairs with ServiceRevenue.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4978,12 +3731,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Legal, audit, consulting, and professional service costs.  Legal costs alone are LegalFees.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -4994,12 +3743,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Pension / OPEB projected benefit obligation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5010,12 +3755,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Estimated economically recoverable natural gas reserves.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5026,12 +3767,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Estimated quantities of oil that can be economically recovered\nunder current conditions. Reserve life (reserves / annual\nproduction) is a core upstream operator metric.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5042,12 +3779,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Charge to income for expected loan losses (CECL under US GAAP /\nECL under IFRS 9). Negative impact on earnings; movement in\nLoanLossAllowance.",
-      "bloomberg_equivalent": "PROV_LOAN_LOSS",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5058,12 +3791,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Aggregate market value of common equity held by non-affiliates as the filer states it on the cover page (dei:EntityPublicFloat), at the last business day of its second fiscal quarter. Filed by the company, not derived from a price.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -5074,12 +3803,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Accumulated depreciation of real estate investment property.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -5090,12 +3815,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Net real estate investment property (the REIT PP&E analog).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5106,12 +3827,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Real estate investment property at cost, before accumulated depreciation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5122,12 +3839,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Amounts reclassified out of AOCI into net income this period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5138,12 +3851,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Costs a regulated utility will recover from customers after a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -5154,12 +3863,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Amounts a regulated utility will return to customers after a year.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -5170,12 +3875,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Estimated amounts recoverable from reinsurers for ceded losses.\nImportant credit exposure to reinsurer counterparties.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5186,12 +3887,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Revenue earned from related parties.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5202,12 +3899,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "ASC 606 disclosure: total transaction price for unsatisfied\nperformance obligations. Closest GAAP-disclosed proxy for\ncontracted backlog / forward revenue (often bigger than ARR for\nenterprise SaaS).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5218,12 +3911,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Lessor rental / lease income (ASC 842 lessor and legacy operating-lease revenue lines). The REIT top line; component of TotalRevenue.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5234,12 +3923,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Lease, rent, and occupancy expense.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5250,12 +3935,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "R&D expense — forward-looking innovation investment indicator.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5266,12 +3947,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Cash restricted as to withdrawal or use (collateral, escrow, regulatory deposits). Current and noncurrent variants included; excluded from CashAndEquivalents.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5282,12 +3959,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Period change in restricted cash — reconciling item in CF statement.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5298,12 +3971,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "One-time reorganization, layoff, and facility closure costs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5314,12 +3983,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Liability for future restructuring costs (severance, lease exit,\ncontract termination) accrued under ASC 420 / IAS 37.  Movement\nfeeds the income statement RestructuringCharges line.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5330,12 +3995,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Retained earnings, or the accumulated deficit when negative.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5346,12 +4007,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Revenue from the issuer's home country.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5362,12 +4019,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Revenue from markets outside the issuer's home country.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5378,12 +4031,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Finance lease right-of-use asset.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5394,12 +4043,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Operating lease right-of-use asset (ASC 842).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5410,12 +4055,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Non-cash: ROU assets obtained for new operating lease liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5426,12 +4067,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Adjustment to weighted-average diluted shares for option / RSU /\nwarrant dilution.  Equals WeightedAvgSharesDiluted minus\nWeightedAvgSharesBasic.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5442,12 +4079,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Stock options currently exercisable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5458,12 +4091,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg exercise price of options currently exercisable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5474,12 +4103,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Stock options exercised during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5490,12 +4115,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg exercise price on options exercised in period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5506,12 +4127,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Stock options forfeited during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5522,12 +4139,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg exercise price on options forfeited/expired.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5538,12 +4151,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Stock options granted during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5554,12 +4163,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg exercise price on options granted in period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5570,12 +4175,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg grant-date fair value of options granted.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5586,12 +4187,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Aggregate intrinsic value of outstanding options.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5602,12 +4199,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Stock options currently outstanding.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5618,12 +4211,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Number of options vested + expected to vest (outstanding-weighted).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5634,12 +4223,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Aggregate intrinsic value of options vested + expected to vest.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5650,12 +4235,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg exercise price of options vested + expected to vest.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5666,12 +4247,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted average exercise price of outstanding options.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5682,12 +4259,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "RSUs granted during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5698,12 +4271,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Weighted-avg grant-date fair value of nonvested RSUs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5714,12 +4283,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Restricted stock units (RSUs) currently outstanding.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5730,12 +4295,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "RSUs vested during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5746,12 +4307,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Income tax benefit from equity compensation.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5762,12 +4319,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Tax withholding payments related to equity award settlement.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5778,12 +4331,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Remaining unrecognized SBC expense for unvested awards.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5794,12 +4343,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Revenue / operating profit by reportable segment.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5810,12 +4355,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Sales, marketing, and advertising costs.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5826,12 +4367,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "SG&A — combined selling, general and administrative overhead.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5842,12 +4379,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Assets held in separate accounts on behalf of variable annuity /\nuniversal life policyholders. Off-balance-sheet for credit risk\nbut on-balance-sheet under GAAP/IFRS.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5858,12 +4391,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Revenue from services (pre-ASC-606 SalesRevenueServicesNet line). Component of TotalRevenue; pairs with ProductRevenue.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5874,12 +4403,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash spent repurchasing company shares.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5890,12 +4415,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Board-authorized share repurchase program amount.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5906,12 +4427,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Common shares outstanding as stated on the filing's cover page (dei:EntityCommonStockSharesOutstanding), at the cover's \"latest practicable date\", not the balance-sheet date.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5922,12 +4439,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Short-term borrowings, such as commercial paper and bank loans due within a year. Leaves out the current portion of long-term debt.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5937,13 +4450,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Net change in short-term borrowings (maturities of three months or less, positive = net borrowing); Compustat DLCCH.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Net change in short-term borrowings (maturities of three months or less, positive = net borrowing).",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -5954,12 +4463,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash proceeds from issuing short-term debt.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5970,12 +4475,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Marketable securities and short-term investment holdings.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -5986,12 +4487,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Short-term lease cost (ASC 842 component — leases ≤ 12 months, off-balance-sheet). Component of TotalLeaseCost.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6002,12 +4499,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Statutory federal income tax rate from the rate-reconciliation footnote (21% post-TCJA, 35% pre-2018). Distinct from the realized EffectiveTaxRate.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6018,12 +4511,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Stock-based compensation added back in the cash flow statement, or the expense stated in the notes where the statement has no such line.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6034,12 +4523,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received from employees exercising stock options.  Separate\nfrom non-cash equity issuance disclosures.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6050,12 +4535,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash received for shares issued under employee stock plans, option exercises included.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -6065,13 +4546,9 @@
       "unit": "USD",
       "level": "L2",
       "is_flow": true,
-      "definition": "Recurring revenue from SaaS subscriptions. Not a standardized\nXBRL tag — companies disclose under various extensions; mostly\nreachable through the cost-of-revenue product/service split.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Recurring revenue from SaaS subscriptions. Not a standard XBRL tag: companies report it under their own, so it is usually missing.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6082,12 +4559,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Cash income taxes paid (supplemental disclosure).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6098,12 +4571,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Working-capital change in income taxes payable (net of taxes receivable where the filer nets them).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6114,12 +4583,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Current income taxes owed to tax authorities.  Taxes of every kind on one line are AccruedTaxes.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6129,13 +4594,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Income taxes receivable (refunds due from tax authorities); Compustat TXR. Twin of TaxPayable.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Income taxes receivable (refunds due from tax authorities). Twin of TaxPayable.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-09",
       "review_confidence": 1
     },
     {
@@ -6146,12 +4607,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Mezzanine (temporary) equity total: redeemable equity between liabilities and permanent equity. Never inside TotalEquity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6161,13 +4618,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "Redeemable non-controlling interest (mezzanine). Presented between liabilities and equity, so Assets = Liabilities + Temporary + Total equity only closes with it (Federal Realty FY2018 0000034903-19-000013).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Redeemable non-controlling interest (mezzanine). Presented between liabilities and equity, so Assets = Liabilities + Temporary + Total equity only closes with it.",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6178,12 +4631,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Temporary equity attributable to the parent (redeemable preferred plus redeemable common).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6194,12 +4643,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Redeemable (mandatory) preferred stock presented as temporary equity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6210,12 +4655,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Tier 1 capital divided by risk-weighted assets. Basel III\nregulatory minimum for well-capitalized banks is 8 %. Below 6 %\ntriggers prompt corrective action.",
-      "bloomberg_equivalent": "TIER1_RATIO",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6226,12 +4667,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total assets.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6242,12 +4679,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Total costs and expenses as the income statement prints them, before non-operating items. An insurer's total of benefits, losses and expenses holds all of its costs, interest included.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6258,12 +4691,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total current liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6273,13 +4702,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": false,
-      "definition": "All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. The filer's own total where it is not below its printed debt lines, else their sum (bridge:TotalDebt names them).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. The filer's own total or the sum of its debt lines.",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6290,12 +4715,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Permanent equity including non-controlling interest (whole-company book value). Never includes temporary (mezzanine) equity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6306,12 +4727,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Total ASC 842 lease cost: operating lease cost + finance-lease amortization and interest + variable + short-term. Broader than RentAndOccupancy (rent economics only).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6322,12 +4739,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total liabilities, current and noncurrent, without temporary equity and noncontrolling interests.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6338,12 +4751,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Must equal Total Assets (accounting identity).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6354,12 +4763,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Sum of non-current (long-term) assets.  Reciprocal of CurrentAssets;\ntogether they sum to TotalAssets.  Reported directly by some\nissuers (us-gaap:AssetsNoncurrent) and derivable as TotalAssets −\nCurrentAssets when not reported.",
-      "bloomberg_equivalent": "BS_TOT_NON_CUR_ASSET",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6370,12 +4775,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Total non-current liabilities.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6385,13 +4786,9 @@
       "unit": "USD",
       "level": "L1",
       "is_flow": true,
-      "definition": "Total revenue as the filing's income statement prints it, the last total above the first cost line, or the only revenue line of a statement that prints no total. Where the statement deducts excise tax, allowances or a provision for bad debts and prints a net revenue line above the costs, that net line is the revenue. Never a segment, a product line or a figure of a note.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
+      "definition": "Total revenue as the filing's income statement prints it. Where the statement deducts excise tax, allowances or a provision for bad debts and prints a net revenue line above the costs, that net line is the revenue. Never a segment, a product line or a figure of a note.",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6402,12 +4799,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Total regulatory capital (Tier 1 + Tier 2) divided by\nrisk-weighted assets. Basel III minimum is 10.5 % for\nwell-capitalized banks.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6418,12 +4811,8 @@
       "level": "L2",
       "is_flow": true,
       "definition": "Realized + unrealized gains/losses from trading book activity.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6434,12 +4823,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Number of common shares held in treasury.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6450,12 +4835,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Number of shares repurchased into treasury during the period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Rainer Arencibia",
-      "reviewed_at": "2026-08-12",
       "review_confidence": 1
     },
     {
@@ -6466,12 +4847,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Cost of repurchased shares held in treasury (contra-equity).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6482,12 +4859,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Value of treasury stock acquired in the period (equity-statement flow, accrual basis). The cash-settled counterpart is ShareBuyback (financing cash flow).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6498,12 +4871,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Income of affiliates net of the dividends received from them (the cash-flow adjustment); positive when income exceeds dividends.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "Claude (founder-delegated review)",
-      "reviewed_at": "2026-12-23",
       "review_confidence": 1
     },
     {
@@ -6514,12 +4883,8 @@
       "level": "L2",
       "is_flow": false,
       "definition": "Premiums collected for coverage not yet provided — the deferred\nrevenue analog for P&C insurers. Earned over the policy period.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6530,12 +4895,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Uncertain tax positions that could result in future obligations.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6546,12 +4907,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Variable lease cost (ASC 842 component — usage/index-linked payments not in the lease liability). Component of TotalLeaseCost.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6562,12 +4919,8 @@
       "level": "L1",
       "is_flow": false,
       "definition": "Product warranty accrual balance (standard + extended warranty obligations).",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6578,12 +4931,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Weighted average basic shares outstanding.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "True",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     },
     {
@@ -6594,12 +4943,8 @@
       "level": "L1",
       "is_flow": true,
       "definition": "Weighted average diluted shares outstanding.",
-      "bloomberg_equivalent": "",
-      "factset_equivalent": "",
       "gaap_ifrs_comparable": "False",
       "reviewed": true,
-      "reviewed_by": "",
-      "reviewed_at": "",
       "review_confidence": 1
     }
   ],

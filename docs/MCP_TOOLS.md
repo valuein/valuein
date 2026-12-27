@@ -297,7 +297,7 @@ As-reported statement figures for one company by fiscal period, from 10-K and 10
 | `strict` | boolean | no | default `false` | When true, fail with LIMIT_EXCEEDED (subcode DEPTH_LIMIT_EXCEEDED) if the plan cannot satisfy the requested limit. Default false: return what's available and explain the gap in _meta.truncation. |
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-period provenance envelope + per-metric availability/provenance sidecars. 'compact' (default) returns source_filing + source_url (the SEC Inline-XBRL viewer with every tagged fact highlighted when the filing is iXBRL, else the rendered document, else the filing index) + sec_url/document_url/inline_viewer_url + restated flag, plus lean per-metric availability + fact_id + source_filing. 'full' adds first_filed_at + accepted_at + per-metric source_url + computed inputs[]. 'off' omits all provenance. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | Output shape. 'flat' (default) returns the legacy `metrics` object plus the additive `metrics_availability`/`metrics_provenance`/`metrics_display` sidecars — `metrics_display` holds each figure already rendered for prose ("$402.83B"), and you should quote it verbatim rather than reformatting `metrics` yourself. 'envelope' additionally attaches `metric_envelopes` — one canonical {metric,value,unit,scale,period,availability,provenance,display} object per metric. Both shapes carry the same display strings. |
-| `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score is a PENALTY FROM EVIDENCE — every fact starts at 1.0 and is docked only for something checkable: a failed accounting identity (-0.40), a later filing that revised the number (-0.20), an unaudited filing (-0.05). It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
+| `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score is a PENALTY FROM EVIDENCE — every fact starts at 1.0 and is docked only for something checkable: a failed accounting identity, a later filing that revised the number, an unaudited filing. It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
 | `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
@@ -877,7 +877,7 @@ Schedule 13D and 13G filings (5%+ stakes) for one company: `percent_owned`, voti
 
 **Insider Sentiment (composite)** · min plan `full` · read-only · paging: none
 
-Net direction of one company's insider buying and selling over a lookback window, weighted by role (CEO and CFO 3, other officers 2, 10% owners 1.5, directors 1) on a fixed [-100, +100] scale; purchases count +1, sales -1, and grants, exercises and tax withholdings are neutral...
+Net direction of one company's insider buying and selling over a lookback window, weighted by role on a fixed [-100, +100] scale; purchases count +1, sales -1, and grants, exercises and tax withholdings are neutral...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1638,7 +1638,7 @@ Trailing-twelve-month financials for a company as known on `as_of_date`, safe fo
 
 **Daily Price History** · min plan `sp500` · read-only · paging: none
 
-Daily stock prices for one company over a date range, from free public sources: IEX last regular-session sales (from 2016-12-12) and the prior-day closes in SEC Fails-to-Deliver data (from 2007). Prices are as traded, never split- or dividend-adjusted (`split_suspect` flags a ...
+Daily stock prices for one company over a date range, from IEX last regular-session sales (from 2016-12-12) and the prior-day closes in SEC Fails-to-Deliver data (from 2007). Prices are as traded, never split- or dividend-adjusted (`split_suspect` flags a ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|

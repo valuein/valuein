@@ -8,22 +8,10 @@
 
 ## Overview
 
-The Valuein pipeline normalizes 11,900+ raw SEC EDGAR XBRL tags into a set of canonical financial concepts listed below.  Every fact in the dataset carries:
+Valuein maps the XBRL tags of SEC EDGAR filings to the canonical financial concepts listed below.  Every fact in the dataset carries:
 
-- `standard_concept` — the canonical name from this catalog (or `'Other'` if unmapped)
-- `accuracy_score` — standardization confidence (0.0–1.0)
-
-### Accuracy Score Guide
-
-| Score | Meaning | Recommended use |
-|-------|---------|----------------|
-| 1.00 | Human-verified exact match | Any query |
-| 0.70–0.85 | US GAAP taxonomy rule | Any query |
-| 0.45–0.65 | Automated pattern match | Use with review |
-| 0.30–0.44 | Keyword heuristic | Research / exploratory only |
-| 0.00 | Unmapped (`standard_concept = 'Other'`) | Exclude from analytics |
-
-**Recommended filter for production queries:** `accuracy_score >= 0.70`
+- `standard_concept` — the canonical name from this catalog, or `'Other'` when the tag is not mapped: exclude `'Other'` from screens that compare companies
+- `confidence_score` — 0.0 to 1.0, where 1.0 means no evidence against the figure (see the `fact` table in [schema.json](schema.json))
 
 ---
 
@@ -137,7 +125,7 @@ with unrealized gains/losses in OCI.
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
-Buildings and improvements at cost (gross PP&E class); Compustat FATB.
+Buildings and improvements at cost (gross PP&E class).
 
 ### `CapitalizedSoftwareCosts`
 
@@ -198,7 +186,7 @@ Common stock at par or stated value, as carried in equity (IFRS filers - issued 
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
-Construction in progress at cost (gross PP&E class, not yet depreciated); Compustat FATC.
+Construction in progress at cost (gross PP&E class, not yet depreciated).
 
 ### `ContractAssets`
 
@@ -293,9 +281,7 @@ DeferredTaxValuationAllowance it is DeferredTaxAssetsAfterAllowance.
 
 **Unit:** USD  ·  **Category:** tax  ·  **Flow:** no
 
-Net deferred tax position (DTA − DTL) reported as a single line.
-Most filers post-ASU 2015-17 net everything to noncurrent; legacy
-current vs. noncurrent split aliases are folded in here.
+Net deferred tax position (DTA − DTL) reported as a single line. Most filers net everything to noncurrent after ASU 2015-17; the older current and noncurrent split is included here.
 
 ### `DeferredTaxAssetsNet`
 
@@ -419,19 +405,19 @@ Wholesale funding from FHLB system.
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
-Finance (capital) lease liability due within one year; Compustat DCLO family. Twin of OperatingLeaseLiabCurrent.
+Finance (capital) lease liability due within one year. Twin of OperatingLeaseLiabCurrent.
 
 ### `FinanceLeaseLiabNoncurrent`
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
-Finance (capital) lease liability due after one year; Compustat DCLO family. Twin of OperatingLeaseLiabNoncurrent.
+Finance (capital) lease liability due after one year. Twin of OperatingLeaseLiabNoncurrent.
 
 ### `FinanceLeaseLiabTotal`
 
 **Unit:** USD  ·  **Category:** leases  ·  **Flow:** no
 
-Total finance (capital) lease liability; Compustat DCLO (capitalized lease obligations). Twin of OperatingLeaseLiabTotal.
+Total finance (capital) lease liability. Twin of OperatingLeaseLiabTotal.
 
 ### `FiniteLivedIntangibles`
 
@@ -449,7 +435,7 @@ Goodwill from acquisitions, net of impairment.
 
 **Unit:** USD  ·  **Category:** intangibles  ·  **Flow:** no
 
-Total intangible assets including goodwill, as filed on one line; Compustat INTAN.
+Total intangible assets including goodwill, as filed on one line.
 
 ### `GoodwillGross`
 
@@ -539,7 +525,7 @@ Land carried at cost (non-depreciating PP&E component).
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
-Leasehold improvements at cost (gross PP&E class); Compustat FATL.
+Leasehold improvements at cost (gross PP&E class).
 
 ### `LiabilitiesHeldForSaleCurrent`
 
@@ -610,7 +596,7 @@ Non-current investment securities.
 
 **Unit:** USD  ·  **Category:** fixed_assets  ·  **Flow:** no
 
-Machinery and equipment at cost (gross PP&E class); Compustat FATE.
+Machinery and equipment at cost (gross PP&E class).
 
 ### `NoncontrollingInterest`
 
@@ -769,7 +755,7 @@ Property, plant and equipment, net of accumulated depreciation and impairment.
 
 **Unit:** USD  ·  **Category:** equity  ·  **Flow:** no
 
-Preferred stock as filed (carrying value where reported; par-only filings are labelled by the equity bridge). Part of ParentEquity.
+Preferred stock as filed, at its carrying value where reported. Part of ParentEquity.
 
 ### `PreferredLiquidationValue`
 
@@ -912,7 +898,7 @@ Current income taxes owed to tax authorities.  Taxes of every kind on one line a
 
 **Unit:** USD  ·  **Category:** working_capital  ·  **Flow:** no
 
-Income taxes receivable (refunds due from tax authorities); Compustat TXR. Twin of TaxPayable.
+Income taxes receivable (refunds due from tax authorities). Twin of TaxPayable.
 
 ### `TemporaryEquity`
 
@@ -924,7 +910,7 @@ Mezzanine (temporary) equity total: redeemable equity between liabilities and pe
 
 **Unit:** USD  ·  **Category:** equity  ·  **Flow:** no
 
-Redeemable non-controlling interest (mezzanine). Presented between liabilities and equity, so Assets = Liabilities + Temporary + Total equity only closes with it (Federal Realty FY2018 0000034903-19-000013).
+Redeemable non-controlling interest (mezzanine). Presented between liabilities and equity, so Assets = Liabilities + Temporary + Total equity only closes with it.
 
 ### `TemporaryParentEquity`
 
@@ -954,7 +940,7 @@ Total current liabilities.
 
 **Unit:** USD  ·  **Category:** leverage  ·  **Flow:** no
 
-All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. The filer's own total where it is not below its printed debt lines, else their sum (bridge:TotalDebt names them).
+All interest-bearing debt on the balance sheet: short-term borrowings, commercial paper, the current part of long-term debt and long-term debt; leases only where the filer prints them in a debt line. The filer's own total or the sum of its debt lines.
 
 ### `TotalEquity`
 
@@ -1056,7 +1042,7 @@ Credit loss provision (CF add-back).
 
 **Unit:** USD  ·  **Category:** cash_flow_other  ·  **Flow:** yes
 
-Capital expenditure — purchases of property, plant and equipment (us-gaap and IFRS). Falls back to us-gaap:PaymentsToAcquireProductiveAssets (a superset that adds intangibles and other productive assets) only where a filer files no PP&E tag for the period; CONCEPT_PRECEDENCE ranks the PP&E tags first, so a filer that files both (GOOGL) always reports PP&E.
+Capital expenditure — purchases of property, plant and equipment (us-gaap and IFRS). For a filer that reports only its purchases of productive assets, that figure, which also includes intangible and other productive assets.
 
 ### `CapitalContributions`
 
@@ -1156,7 +1142,7 @@ Tax benefit realised on SBC in excess of grant-date expense.
 
 **Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
 
-Principal repaid on finance (capital) lease obligations, a financing outflow (positive = paid). The ASC 842 tag ranks before the ASC 840 one.
+Principal repaid on finance (capital) lease obligations, a financing outflow (positive = paid).
 
 ### `FinancingCashFlow`
 
@@ -1254,11 +1240,7 @@ Dividends/distributions paid to non-controlling interest holders.
 
 **Unit:** USD  ·  **Category:** cash_flow_other  ·  **Flow:** yes
 
-The single cash-flow line for discontinued operations, or for cash moved to held-for-sale businesses, that a filer
-prints OUTSIDE its operating, investing and financing sections.  It is a term of NetChangeInCash beside the three
-section totals and FXEffectOnCash.  Discontinued lines INSIDE a section are OperatingCashFlowDiscontinued and its
-siblings.  Read only from the printed statement, where it closes the equation; no raw tag maps here, because
-us-gaap:NetCashProvidedByUsedInDiscontinuedOperations is also used for a memo total of in-section lines.
+The single cash-flow line for discontinued operations, or for cash moved to held-for-sale businesses, that a filer prints OUTSIDE its operating, investing and financing sections. It is a term of NetChangeInCash beside the three section totals and FXEffectOnCash. Discontinued lines INSIDE a section are OperatingCashFlowDiscontinued and its siblings.
 
 ### `NetCashFlowOther`
 
@@ -1268,9 +1250,8 @@ The cash-flow line a filer prints OUTSIDE its operating, investing and financing
 came from consolidating or deconsolidating funds, variable interest entities or subsidiaries, from cash acquired or
 divested with a business, from a reclassification to or from restricted or segregated cash, from restating cash for
 inflation (IAS 29, hyperinflationary economies), from the adjustment that conforms a pooled company's fiscal year to
-the filer's, or from a predecessor's net cash for a stub month the combined statement adds.  A term of
-NetChangeInCash beside the three section totals, FXEffectOnCash and NetCashFlowDiscontinued.  Read only from the
-printed statement, where the line closes the equation; no raw tag maps here.
+the filer's, or from a predecessor's net cash for a stub month the combined statement adds. A term of
+NetChangeInCash beside the three section totals, FXEffectOnCash and NetCashFlowDiscontinued.
 
 ### `NetChangeInCash`
 
@@ -1312,13 +1293,13 @@ Working-capital change in other current liabilities.
 
 **Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
 
-Residual financing cash-flow line the filer labels other (positive = inflow); Compustat FIAO.
+Residual financing cash-flow line the filer labels other (positive = inflow).
 
 ### `OtherInvestingPayments`
 
 **Unit:** USD  ·  **Category:** cash_flow_investing  ·  **Flow:** yes
 
-Residual investing cash-flow line the filer labels other, as filed (positive = net cash PAID); Compustat IVACO with the opposite sign.
+Residual investing cash-flow line the filer labels other, as filed (positive = net cash PAID).
 
 ### `OtherNonCashCharges`
 
@@ -1348,7 +1329,7 @@ Working-capital change in other operating assets (cash-flow adjustment line).
 
 **Unit:** USD  ·  **Category:** cash_flow_operating  ·  **Flow:** yes
 
-Residual operating cash-flow line the filer labels other (positive = inflow); Compustat FOPO.
+Residual operating cash-flow line the filer labels other (positive = inflow).
 
 ### `OtherOperatingLiabilitiesChange`
 
@@ -1396,7 +1377,7 @@ Cash spent repurchasing company shares.
 
 **Unit:** USD  ·  **Category:** cash_flow_financing  ·  **Flow:** yes
 
-Net change in short-term borrowings (maturities of three months or less, positive = net borrowing); Compustat DLCCH.
+Net change in short-term borrowings (maturities of three months or less, positive = net borrowing).
 
 ### `ShortTermDebtIssuance`
 
@@ -1454,7 +1435,7 @@ Closer to free-cash-flow-per-share than FFO.
 
 **Unit:** USD  ·  **Category:** interest  ·  **Flow:** yes
 
-Interest capitalized into the cost of assets during the period (not in interest expense); Compustat INTC.
+Interest capitalized into the cost of assets during the period (not in interest expense).
 
 ### `CombinedRatio`
 
@@ -2183,7 +2164,7 @@ Amortization of intangible assets for the period.
 
 **Unit:** USD  ·  **Category:** non_operating  ·  **Flow:** yes
 
-Cost of debt financing.  Bloomberg: IS_INT_EXPENSE.
+Cost of debt financing.
 
 ### `InterestExpenseBank`
 
@@ -2366,19 +2347,19 @@ capitalized as Deferred Acquisition Costs and amortized.
 
 **Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
 
-Preferred dividends deducted from net income to reach income available to common shareholders; Compustat DVP.
+Preferred dividends deducted from net income to reach income available to common shareholders.
 
 ### `PreferredDividendsAndAdjustments`
 
 **Unit:** USD  ·  **Category:** shareholder_returns  ·  **Flow:** yes
 
-The whole bridge from net income to income available to common shareholders - preferred dividends plus deemed dividends, redemption premiums and accretion.
+Everything between net income and income available to common shareholders: preferred dividends plus deemed dividends, redemption premiums and accretion.
 
 ### `PretaxIncome`
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-Earnings before income taxes (EBT).  Bloomberg: IS_INC_BEF_TAX.
+Earnings before income taxes (EBT).
 
 ### `PretaxIncomeDomestic`
 
@@ -2484,9 +2465,7 @@ Statutory federal income tax rate from the rate-reconciliation footnote (21% pos
 
 **Unit:** USD  ·  **Category:** tech_saas  ·  **Flow:** yes
 
-Recurring revenue from SaaS subscriptions. Not a standardized
-XBRL tag — companies disclose under various extensions; mostly
-reachable through the cost-of-revenue product/service split.
+Recurring revenue from SaaS subscriptions. Not a standard XBRL tag: companies report it under their own, so it is usually missing.
 
 ### `TotalCostsAndExpenses`
 
@@ -2504,7 +2483,7 @@ Total ASC 842 lease cost: operating lease cost + finance-lease amortization and 
 
 **Unit:** USD  ·  **Category:** revenue  ·  **Flow:** yes
 
-Total revenue as the filing's income statement prints it, the last total above the first cost line, or the only revenue line of a statement that prints no total. Where the statement deducts excise tax, allowances or a provision for bad debts and prints a net revenue line above the costs, that net line is the revenue. Never a segment, a product line or a figure of a note.
+Total revenue as the filing's income statement prints it. Where the statement deducts excise tax, allowances or a provision for bad debts and prints a net revenue line above the costs, that net line is the revenue. Never a segment, a product line or a figure of a note.
 
 ### `TradingRevenue`
 
@@ -2536,7 +2515,7 @@ Weighted average diluted shares outstanding.
 
 **Unit:** USD  ·  **Category:** comprehensive_income  ·  **Flow:** yes
 
-A change of the accumulated-OCI balance in the year that is not other comprehensive income, read from the row the equity statement prints in the accumulated-OCI column (the cumulative effect of a new accounting standard, the purchase of a noncontrolling interest). A term of the AOCI roll-forward and of the comprehensive-income walk, stored at its filed value; never a difference computed to close a check.
+A change of the accumulated-OCI balance in the year that is not other comprehensive income (the cumulative effect of a new accounting standard, the purchase of a noncontrolling interest), at its filed value.
 
 ### `ComprehensiveIncome`
 
@@ -2560,7 +2539,7 @@ Comprehensive income attributable to non-controlling interests.
 
 **Unit:** USD  ·  **Category:** comprehensive_income  ·  **Flow:** yes
 
-The company's share of an equity-method investee's comprehensive income, a line some filers print between the total OCI and their comprehensive income. A term of the parent's comprehensive-income walk at its printed value; written only where the statement prints it.
+The company's share of an equity-method investee's comprehensive income, a line some filers print between the total OCI and their comprehensive income. Present only where the statement prints it.
 
 ### `OCICashFlowHedges`
 
@@ -2602,7 +2581,7 @@ CONSOLIDATED total OCI net of tax, including the portion attributable to non-con
 
 **Unit:** USD  ·  **Category:** profitability  ·  **Flow:** yes
 
-OCI attributable to non-controlling interests. Exists to CLAIM this tag; with no rule of its own it fell through the starts-with tier into the OtherComprehensiveIncome TOTAL, booking a component as a consolidated total.
+OCI attributable to non-controlling interests.
 
 ### `ReclassificationFromAOCI`
 
@@ -2614,7 +2593,7 @@ Amounts reclassified out of AOCI into net income this period.
 
 ## Financial Ratios
 
-The pipeline also derives **169 financial ratios** per company into the `ratio` table (exported as `ratio.parquet`), spanning profitability, per-share, liquidity, efficiency, leverage, forensic, growth/CAGR, and sector-percentile ranks.
+The `ratio` table (`ratio.parquet`) holds **169 financial ratios** per company, spanning profitability, per-share, liquidity, efficiency, leverage, forensic, growth/CAGR, and sector-percentile ranks.
 
 ### Annual (FY) vs Trailing-Twelve-Month (TTM)
 
@@ -2856,4 +2835,4 @@ Each `ratio` row carries: `entity_id`, `ratio_name`, `category`, `value`, `unit`
 
 ---
 
-*This catalog is generated from the live Valuein R2 manifest (`https://data.valuein.biz/v1/sample/manifest`). The underlying matching rules are proprietary — this document describes what each concept represents, not how it is detected.*
+*This catalog is generated from the live Valuein manifest (`https://data.valuein.biz/v1/sample/manifest`). It describes what each concept represents.*

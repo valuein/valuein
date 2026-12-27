@@ -96,7 +96,7 @@ jobs:
           sudo mv mcp-publisher /usr/local/bin/
           mcp-publisher --version || true
 
-      # The server is `biz.valuein/mcp` (founder, 2026-11-09): a domain
+      # The server is `biz.valuein/mcp`: a domain
       # namespace the registry grants only to whoever proves valuein.biz, the
       # way Stripe publishes `com.stripe/mcp`. Proof is an Ed25519 key: its
       # public half is the `v=MCPv1; k=ed25519; p=...` TXT record on the APEX
