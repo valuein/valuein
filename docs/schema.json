@@ -293,7 +293,7 @@
         },
         "security_12b_title": {
           "type": "VARCHAR",
-          "description": "The registrant's own title of the class as its filing prints it ('Class A Common Stock, $0.001 par value'), latest first: the cover-page 12(b) title, or the title on its registration form.  It is the text `instrument_class` was read from, except on an ADS line whose cover page puts the symbol on the ordinary-share row: the title is then that row's ('Ordinary Shares') while `instrument_class` is `depositary`.  NULL when the registrant's filings give no usable title; `instrument_class` may still be known from other SEC filings."
+          "description": "The registrant's own title of the class as its filing prints it ('Class A Common Stock, $0.001 par value'): a cover-page 12(b) title or the title on its registration form.  It is the text `instrument_class` was read from, except on an ADS line whose cover page puts the symbol on the ordinary-share row: the title is then that row's ('Ordinary Shares') while `instrument_class` is `depositary`.  NULL when the registrant's filings give no usable title; `instrument_class` may still be known from other SEC filings."
         },
         "ingested_at": {
           "type": "TIMESTAMPTZ"
