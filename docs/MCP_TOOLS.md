@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.65.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.66.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -580,7 +580,7 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 |---|---|---|---|---|
 | `ticker` | string | no | — | Stock ticker symbol, e.g. AAPL, MSFT, BRK.B — or a CIK (SEC identifier), e.g. '0000320193'. Required with a bare 64-hex `fact_id` or with `concept`: a fact_id is unique within its company's filings, so pass the company it came from (every result that gives you a fact_id also names the company's CIK). Not needed with a fact reference (`<CIK>-<fact_id>`) or with `derived_id`. |
 | `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`; a segment figure id `sg1:<CIK>-<64 hex>` (from get_segment_figures) works the same way. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
-| `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures`, `DebtMaturityY1`, `DebtMaturityY2`, `DebtMaturityY3`, `DebtMaturityY4`, `DebtMaturityY5`, `DebtMaturityThereafter`, `OperatingLeasePaymentsDue`, `OperatingLeasePaymentsY1`, `OperatingLeasePaymentsY2`, `OperatingLeasePaymentsY3`, `OperatingLeasePaymentsY4`, `OperatingLeasePaymentsY5`, `OperatingLeasePaymentsThereafter`, `OperatingLeaseImputedInterest`, `OperatingLeaseWADiscountRate`, `OperatingLeaseCashPayments`, `TotalLeaseCost`, `EffectiveTaxRate`, `StatutoryTaxRate`, `CurrentTaxFederal`, `CurrentTaxState`, `CurrentTaxForeign`, `DeferredTaxValuationAllowance`, `DeferredTaxAssetsNOL`, `UnrecognizedTaxBenefits`, `PretaxIncomeDomestic`, `PretaxIncomeForeign`, `IntangibleAmortizationY1`, `IntangibleAmortizationY2`, `IntangibleAmortizationY3`, `IntangibleAmortizationY4`, `IntangibleAmortizationY5`, `IntangibleAmortizationThereafter`, `SBCUnrecognizedCost`, `SBCOptionsOutstanding`, `InventoryRawMaterials`, `InventoryWIP`, `InventoryFinishedGoods`, `PensionPlanAssets`, `PensionPlanFundedStatus`, `DefinedContributionCost`, `RemainingPerformanceObligation`, `WarrantyAccrual`, `RestructuringReserve`, `AllowanceForDoubtfulAccounts`, `ShareRepurchaseAuthorized`, `LineOfCreditMax`, `LitigationSettlementExpense` | Standard concept to look up the most recently known fact for (see the enum for the fundamentals, capital-allocation and note-figure set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
+| `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures`, `DebtMaturityY1`, `DebtMaturityY2`, `DebtMaturityY3`, `DebtMaturityY4`, `DebtMaturityY5`, `DebtMaturityThereafter`, `OperatingLeasePaymentsDue`, `OperatingLeasePaymentsY1`, `OperatingLeasePaymentsY2`, `OperatingLeasePaymentsY3`, `OperatingLeasePaymentsY4`, `OperatingLeasePaymentsY5`, `OperatingLeasePaymentsThereafter`, `OperatingLeaseImputedInterest`, `OperatingLeaseWADiscountRate`, `OperatingLeaseCashPayments`, `TotalLeaseCost`, `EffectiveTaxRate`, `StatutoryTaxRate`, `CurrentTaxFederal`, `CurrentTaxState`, `CurrentTaxForeign`, `DeferredTaxValuationAllowance`, `DeferredTaxAssetsNOL`, `UnrecognizedTaxBenefits`, `PretaxIncomeDomestic`, `PretaxIncomeForeign`, `IntangibleAmortizationY1`, `IntangibleAmortizationY2`, `IntangibleAmortizationY3`, `IntangibleAmortizationY4`, `IntangibleAmortizationY5`, `IntangibleAmortizationThereafter`, `SBCUnrecognizedCost`, `SBCOptionsOutstanding`, `SBCRSUsOutstanding`, `IncrementalDilutiveShares`, `SBCDilutiveAdjustment`, `AntidilutiveShares`, `InventoryRawMaterials`, `InventoryWIP`, `InventoryFinishedGoods`, `PensionPlanAssets`, `PensionPlanFundedStatus`, `DefinedContributionCost`, `RemainingPerformanceObligation`, `WarrantyAccrual`, `RestructuringReserve`, `AllowanceForDoubtfulAccounts`, `ShareRepurchaseAuthorized`, `LineOfCreditMax`, `LitigationSettlementExpense` | Standard concept to look up the most recently known fact for (see the enum for the fundamentals, capital-allocation and note-figure set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
 | `period_end` | string | no | — | [DEPRECATED — pass `as_of_date` instead.] Filing-acceptance cutoff (YYYY-MM-DD) used with `concept`; despite the name it filters on filing accepted_at, not the returned fact's period_end. Kept one release for back-compat. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) used with `concept` — returns the latest fact whose 10-K/10-Q was accepted by SEC on or before this date (true PIT, no lookahead; any calendar date works). Canonical name across the suite; supersedes the legacy `period_end`. |
 | `derived_id` | string | no | — | Citation id of a computed figure (`drv1:...`), exactly as a tool result gave it to you. Re-derived from its input facts; `as_of_date` applies the point-in-time cut to every input. |
@@ -651,7 +651,7 @@ One company's core metrics for two fiscal periods side by side, with the change.
 | `period_a` | string | yes | — | Earlier fiscal period. Format: 'FY2023' for annual or 'Q1-2023' for quarterly. |
 | `period_b` | string | yes | — | Later fiscal period. Format: 'FY2024' for annual or 'Q1-2024' for quarterly. |
 | `as_of_date` | string | no | — | Point-in-time date (YYYY-MM-DD). Only returns facts with accepted_at on or before this date — eliminates look-ahead bias for backtesting. |
-| `statement` | enum | no | one of `cash_flow` | Omit for the 15 core metrics plus free cash flow. 'cash_flow' returns the cash-flow statement lines (and free cash flow) instead; quote each line's `period_x_statement_display` with its `period_x_statement_id`; `sign_note` explains the stored sign. |
+| `statement` | enum | no | one of `cash_flow` | Omit for the 16 core metrics plus free cash flow. 'cash_flow' returns the cash-flow statement lines (and free cash flow) instead; quote each line's `period_x_statement_display` with its `period_x_statement_id`; `sign_note` explains the stored sign. |
 
 **Output fields:** `ticker`, `company_name`, `period_a`, `period_b`, `as_of_date`, `swapped`, `total_metrics`, `material_changes`, `changes`
 
@@ -1600,8 +1600,8 @@ Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WAC
 | `wacc` | number | no | default `0.09` | Discount rate. Default 0.09. |
 | `terminal_growth_rate` | number | no | default `0.025` | Long-run growth. Default 0.025. |
 | `stage1_years` | integer | no | default `5` | Number of explicit high-growth projection years before the terminal stage (3–15). Defaults to 5. |
-| `fcf_base_override` | number | no | — | Override the filed FCF base (USD). An override ships no `derived_id`: quote the result as your own assumption. |
-| `shares_override` | number | no | — | Override the filed shares outstanding. An override ships no `derived_id`: quote the result as your own assumption. |
+| `fcf_base_override` | number | no | — | Override the filed cash base (USD), used as given: no stock pay is taken off it. An override ships no `derived_id`: quote the result as your own assumption. |
+| `shares_override` | number | no | — | Override the share count, used as given: no granted shares are added. An override ships no `derived_id`: quote the result as your own assumption. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) for the auto-pulled inputs. Fundamentals are filtered by SEC accepted_at (strict PIT). Omit to use the latest knowable inputs. |
 | `share_price` | object | no | — | Optional share price YOU supply (never from memory) for the company valued, same fields as a `compute_price_multiples` row (cik optional, ticker not used). Adds `result.upside_pct` (the gap between the DCF value per share and your price, value ÷ price − 1, a number and never a rating) and `result.implied_growth` (the stage-1 growth your price implies on the same model), each with the price and its date in its `derived_id`. Call it your price, user-supplied, with its date. |
 | `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound the FCF base by `stage1_growth_rate` every year. "three_statement": take the FCF stream from `project_three_statement`'s linked projection; `stage1_growth_rate` is then ignored, the detail is in `three_statement_detail`, and no `derived_id` is shipped. |
@@ -1990,7 +1990,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.65.0); 31 prompts._
+_Generated from the MCP server manifest (v3.66.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2034,7 +2034,7 @@ _Generated from the MCP server manifest (v3.65.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.65.0); 7 resources._
+_Generated from the MCP server manifest (v3.66.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
