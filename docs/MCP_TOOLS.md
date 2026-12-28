@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.66.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.67.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -375,14 +375,15 @@ Links to a company's original SEC EDGAR filings, filtered by form and date: per 
 
 **Filed Form Types** · min plan `sample` · read-only · paging: none
 
-Which SEC form types each of up to 200 companies filed in the last N months (default 24), as a count per form, in one call. Use it to offer only the forms a set of companies actually files; amendments count toward their base form. A company that could not be read is `readable:...
+Which SEC form types each of up to 200 companies filed in the last N months, as a count per form. Use it to offer only the forms companies actually file; amendments count as their base form. An unread company is `readable: false` with a `reason` (`unknown_ticker`, `not_on_plan...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `tickers` | array | yes | — | Tickers or CIKs, at most 200. |
 | `months` | integer | no | default `24` | Look-back window in months. Defaults to 24. |
+| `include_ownership` | boolean | no | default `false` | Also count Forms 3, 4, 5, 144, SC 13D and SC 13G, and the days with one (`ownership_days`). Institutional plan, at most 25 companies; otherwise `ownership_note` says why not. |
 
-**Output fields:** `since`, `companies`
+**Output fields:** `since`, `companies`, `ownership_note`
 
 ### `latest_filings`
 
@@ -1990,7 +1991,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.66.0); 31 prompts._
+_Generated from the MCP server manifest (v3.67.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2034,7 +2035,7 @@ _Generated from the MCP server manifest (v3.66.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.66.0); 7 resources._
+_Generated from the MCP server manifest (v3.67.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
