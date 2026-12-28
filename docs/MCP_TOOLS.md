@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.67.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.69.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -298,7 +298,7 @@ As-reported statement figures for one company by fiscal period, from 10-K and 10
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Per-period provenance envelope + per-metric availability/provenance sidecars. 'compact' (default) returns source_filing + source_url (the SEC Inline-XBRL viewer with every tagged fact highlighted when the filing is iXBRL, else the rendered document, else the filing index) + sec_url/document_url/inline_viewer_url + restated flag, plus lean per-metric availability + fact_id + source_filing. 'full' adds first_filed_at + accepted_at + per-metric source_url + computed inputs[]. 'off' omits all provenance. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | Output shape. 'flat' (default) returns the legacy `metrics` object plus the additive `metrics_availability`/`metrics_provenance`/`metrics_display` sidecars — `metrics_display` holds each figure already rendered for prose ("$402.83B"), and you should quote it verbatim rather than reformatting `metrics` yourself. 'envelope' additionally attaches `metric_envelopes` — one canonical {metric,value,unit,scale,period,availability,provenance,display} object per metric. Both shapes carry the same display strings. |
 | `min_confidence` | number | no | — | Withhold any metric whose backing fact scores below this confidence [0, 1]. The score falls only for evidence against the number: an accounting identity that fails, a later filing that revised it, an unaudited filing. It is NOT a function of age: a clean 1995 fact scores the same as a clean 2026 one. Guide: 0.95 = 'no evidence against this number' (the normal case, in every year); 0.80 = tolerate a fact a later filing revised; 0.60 = tolerate a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed' — never dropped silently, and never as 'not_reported', which would claim the company did not file it. Facts with no confidence score are withheld too (fail closed). |
-| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. |
+| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments, share_claims. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. `share_claims` adds each period's options, share units, warrants and convertibles as `share_claims`. |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
 
@@ -580,13 +580,13 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | no | — | Stock ticker symbol, e.g. AAPL, MSFT, BRK.B — or a CIK (SEC identifier), e.g. '0000320193'. Required with a bare 64-hex `fact_id` or with `concept`: a fact_id is unique within its company's filings, so pass the company it came from (every result that gives you a fact_id also names the company's CIK). Not needed with a fact reference (`<CIK>-<fact_id>`) or with `derived_id`. |
-| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`; a segment figure id `sg1:<CIK>-<64 hex>` (from get_segment_figures) works the same way. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
+| `fact_id` | string | no | — | The fact to trace, in either form: a fact reference `<CIK 10 digits>-<fact_id>` (e.g. 0000320193-97960097ffc0ea39388b21822abea04be91df63698bec0422f8e4327b0a5247b), which needs no `ticker`; or the bare 64-hex fact_id (SHA-256(entity_id\|accession_id\|concept\|period_end\|unit)) together with `ticker`; or a per-share-class id `sc1:<CIK>-<64 hex>` (a figure a multi-class filer states per class, from get_company_fundamentals `share_classes`), which also needs no `ticker`; a segment figure id `sg1:<CIK>-<64 hex>` (from get_segment_figures) and a share claim id `cl1:<CIK>-<64 hex>`, with `:price` and the like for its other numbers (from `share_claims`), work the same way. Whitespace and capitals are tolerated; a shorter CIK is zero-padded. Copy it exactly as a tool result gave it to you. Provide either fact_id OR concept. |
 | `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures`, `DebtMaturityY1`, `DebtMaturityY2`, `DebtMaturityY3`, `DebtMaturityY4`, `DebtMaturityY5`, `DebtMaturityThereafter`, `OperatingLeasePaymentsDue`, `OperatingLeasePaymentsY1`, `OperatingLeasePaymentsY2`, `OperatingLeasePaymentsY3`, `OperatingLeasePaymentsY4`, `OperatingLeasePaymentsY5`, `OperatingLeasePaymentsThereafter`, `OperatingLeaseImputedInterest`, `OperatingLeaseWADiscountRate`, `OperatingLeaseCashPayments`, `TotalLeaseCost`, `EffectiveTaxRate`, `StatutoryTaxRate`, `CurrentTaxFederal`, `CurrentTaxState`, `CurrentTaxForeign`, `DeferredTaxValuationAllowance`, `DeferredTaxAssetsNOL`, `UnrecognizedTaxBenefits`, `PretaxIncomeDomestic`, `PretaxIncomeForeign`, `IntangibleAmortizationY1`, `IntangibleAmortizationY2`, `IntangibleAmortizationY3`, `IntangibleAmortizationY4`, `IntangibleAmortizationY5`, `IntangibleAmortizationThereafter`, `SBCUnrecognizedCost`, `SBCOptionsOutstanding`, `SBCRSUsOutstanding`, `IncrementalDilutiveShares`, `SBCDilutiveAdjustment`, `AntidilutiveShares`, `InventoryRawMaterials`, `InventoryWIP`, `InventoryFinishedGoods`, `PensionPlanAssets`, `PensionPlanFundedStatus`, `DefinedContributionCost`, `RemainingPerformanceObligation`, `WarrantyAccrual`, `RestructuringReserve`, `AllowanceForDoubtfulAccounts`, `ShareRepurchaseAuthorized`, `LineOfCreditMax`, `LitigationSettlementExpense` | Standard concept to look up the most recently known fact for (see the enum for the fundamentals, capital-allocation and note-figure set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
 | `period_end` | string | no | — | [DEPRECATED — pass `as_of_date` instead.] Filing-acceptance cutoff (YYYY-MM-DD) used with `concept`; despite the name it filters on filing accepted_at, not the returned fact's period_end. Kept one release for back-compat. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) used with `concept` — returns the latest fact whose 10-K/10-Q was accepted by SEC on or before this date (true PIT, no lookahead; any calendar date works). Canonical name across the suite; supersedes the legacy `period_end`. |
 | `derived_id` | string | no | — | Citation id of a computed figure (`drv1:...`), exactly as a tool result gave it to you. Re-derived from its input facts; `as_of_date` applies the point-in-time cut to every input. |
 
-**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `segment`, `error`, `verdict`, `see_instead`
+**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `segment`, `share_claim`, `error`, `verdict`, `see_instead`
 
 ### `verify_facts`
 
@@ -1592,7 +1592,7 @@ Searches published research reports by keyword over title and abstract. Use it t
 
 **Compute Forward DCF** · min plan `sp500` · read-only · paging: none
 
-Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth, horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote exactly with its assumptions. It is a sc...
+Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth, horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote with its assumptions. It is a scenario, ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1755,11 +1755,12 @@ Check a backtest signal file for look-ahead: per row, whether the filing it reli
 
 **Compute Multiples on Your Price** · min plan `sample` · read-only · paging: none
 
-Market cap, P/E, P/B, P/S, EV/EBITDA, EV/revenue and dividend yield on 1 to 25 dated share prices you pass, each joined to the filings accepted before the price was observed. Use it when you hold a price; for filed ratios with no price use `get_financial_ratios`. Pass a price ...
+Market cap, P/E, P/B, P/S, price to free cash flow, EV/EBITDA, EV/revenue and dividend yield on 1 to 25 dated share prices you pass, each joined to the filings accepted before it. `period: "ttm"` uses the last twelve months, for a multiple as of now (default: last fiscal year)...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `prices` | array | yes | — | 1 to 25 prices, one per company and date. A split effective after the filing and on or before the price date is applied to the filed share count and per-share figures; one between period end and filing is already in the filing. A split missing from the corporate-action record is not detected, so check that your price and the filing use the same share basis. A company with more than one listed share class gets no multiple (`multi_class_price_needed`). |
+| `period` | enum | no | one of `annual`, `ttm` | What the price is put over. `ttm`: the twelve months to the latest report, with that report's balance sheet and share count; right for a multiple as of now. `annual` (default): the last fiscal year, whose report also states diluted EPS and dividends per share. |
 | `as_of_date` | string | no | — | Optional cap, YYYY-MM-DD: only filings accepted before the end of this day are used, even when a price is later. |
 
 **Output fields:** `results`, `price_inputs_echo`, `warnings`
@@ -1856,7 +1857,7 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 | `ticker` | string | no | — | Optional ticker for context/catalog. Case-insensitive. |
 | `abstract` | string | no | — | Optional 1–2 sentence summary. |
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
-| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id, a `drv1:` derived id, or a segment `sg1:` / share-class `sc1:` id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. A citations block written in the text is moved into citations. |
+| `citations` | array | no | — | Lineage you already hold for the figures in `markdown` — pass it rather than dropping it. Each claim should quote the figure exactly as the prose writes it, so figure review can link the two. Every `fact_ids` entry must be a whole id copied exactly as a tool returned it (a 64-hex fact_id, a `drv1:` derived id, or a segment `sg1:` / share-class `sc1:` / share claim `cl1:` id): a truncated or annotated id rejects the call and nothing is saved. Ids are only shape-checked here; the figure check resolves them later. A citations block written in the text is moved into citations. |
 
 **Output fields:** `report`, `report_id`, `status`, `version`, `citation_blocks_moved`
 
@@ -1991,7 +1992,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.67.2); 31 prompts._
+_Generated from the MCP server manifest (v3.69.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2035,7 +2036,7 @@ _Generated from the MCP server manifest (v3.67.2); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.67.2); 7 resources._
+_Generated from the MCP server manifest (v3.69.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
