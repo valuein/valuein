@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.74.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.75.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -330,10 +330,10 @@ Precomputed ratios for one company by period. A bare call returns the 2 most rec
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Stock ticker symbol, e.g. AAPL, MSFT — or a CIK (SEC identifier), e.g. '0000320193'. |
-| `categories` | array | no | — | Ratio categories to include (see the enum). Omit to return every category this ticker has except growth and rank, which are returned only when named here. `valuation` (graham_number, ncav_per_share) are precomputed at each fiscal period end. Availability is per-ticker (the envelope lists this ticker's available_categories). |
+| `categories` | array | no | — | Ratio categories to include (see the enum). Omit for every category this ticker has except growth and rank, returned only when named here. `owner_earnings` is the per-share figure and its growth. `valuation` (graham_number, ncav_per_share) are precomputed at each fiscal period end. The envelope lists this ticker's available_categories. |
 | `fiscal_period` | enum | no | one of `FY`, `TTM`, `Q1`, `Q2`, `Q3`, `Q4` | Filter to a specific fiscal period type. Use 'TTM' for trailing twelve months. Omit to return both annual (FY) and TTM rows. |
 | `as_of_date` | string | no | — | Historical cutoff (canonical cross-tool date param). PIT by SEC accepted_at when the ratio data carries it (latest value knowable on/before the date, zero look-ahead, _meta.pit_safe=true), else by ratio.period_end (pit_safe=false). For guaranteed accepted_at PIT use get_company_fundamentals. |
-| `period_end_before` | string | no | — | Alias of as_of_date (as_of_date preferred — the canonical name). Returns ratios with period_end on or before this date. |
+| `period_end_before` | string | no | — | Alias of as_of_date, the preferred name. |
 | `limit` | integer | no | default `2` | Number of distinct period_end dates to return (1–20). Defaults to 2. Within each period, all matching ratio_names are included. |
 
 **Output fields:** `ticker`, `plan`, `note`, `periods_returned`, `data`, `lineage`
@@ -2050,7 +2050,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.74.0); 6 prompts._
+_Generated from the MCP server manifest (v3.75.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2069,7 +2069,7 @@ _Generated from the MCP server manifest (v3.74.0); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.74.0); 7 resources._
+_Generated from the MCP server manifest (v3.75.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
