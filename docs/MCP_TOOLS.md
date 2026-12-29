@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.72.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.74.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1615,21 +1615,22 @@ Searches published research reports by keyword over title and abstract. Use it t
 
 **Compute Forward DCF** · min plan `sp500` · read-only · paging: none
 
-Two-stage discounted-cash-flow scenario on your assumptions: stage-1 growth, WACC, terminal growth, horizon. Returns value per share, enterprise and equity value and a 5×5 WACC × terminal-growth grid, each with a display string to quote with its assumptions. It is a scenario, ...
+Two-stage discounted-cash-flow scenario on your stage-1 growth, WACC, terminal growth and horizon. Cash is the twelve months to the latest report (`cash_basis`), with the last full year's value beside it (`last_year`). Returns value per share, enterprise and equity value and a...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `ticker` | string | yes | — | Stock ticker symbol of the company to value, e.g. AAPL, MSFT, BRK.B. |
-| `stage1_growth_rate` | number | yes | — | Stage-1 FCF growth rate (e.g. 0.12 = 12%/yr). |
+| `ticker` | string | yes | — | Ticker of the company to value, e.g. AAPL, BRK.B. |
+| `stage1_growth_rate` | number | yes | — | Stage-1 FCF growth (0.12 = 12%/yr). |
 | `wacc` | number | no | default `0.09` | Discount rate. Default 0.09. |
 | `terminal_growth_rate` | number | no | default `0.025` | Long-run growth. Default 0.025. |
-| `stage1_years` | integer | no | default `5` | Number of explicit high-growth projection years before the terminal stage (3–15). Defaults to 5. |
-| `fcf_base_override` | number | no | — | Override the filed cash base (USD), used as given: no stock pay is taken off it. An override ships no `derived_id`: quote the result as your own assumption. |
-| `shares_override` | number | no | — | Override the share count, used as given: no granted shares are added. An override ships no `derived_id`: quote the result as your own assumption. |
-| `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) for the auto-pulled inputs. Fundamentals are filtered by SEC accepted_at (strict PIT). Omit to use the latest knowable inputs. |
-| `share_price` | object | no | — | Optional dated share price for the company valued (never from memory), same fields as a `compute_price_multiples` row (cik optional, ticker not used). Adds `result.upside_pct` (DCF value per share ÷ price − 1, a number and never a rating) and `result.implied_growth` (the stage-1 growth the price implies on the same model), each with the price and its date in its `derived_id`. |
-| `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound the FCF base by `stage1_growth_rate` every year. "three_statement": take the FCF stream from `project_three_statement`'s linked projection; `stage1_growth_rate` is then ignored, the detail is in `three_statement_detail`, and no `derived_id` is shipped. |
-| `three_statement_assumptions` | object | no | — | Only used when fcf_source is "three_statement". Overrides for the underlying projection; unset fields use project_three_statement's defaults. |
+| `stage1_years` | integer | no | default `5` | Projection years before the terminal stage (3–15). Default 5. |
+| `cash_from` | enum | no | one of `twelve_months`, `fiscal_year`; default `twelve_months` | Cash base: the twelve months to the latest report (default) or the last fiscal year. |
+| `fcf_base_override` | number | no | — | Your own cash base (USD), used as given: no stock pay is taken off it. Ships no `derived_id`: quote the result as your assumption. |
+| `shares_override` | number | no | — | Your own share count, used as given: no granted shares are added. Ships no `derived_id`: quote the result as your assumption. |
+| `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD): only filings the SEC accepted by then are read. Omit for the latest. |
+| `share_price` | object | no | — | Optional dated share price for the company valued (never from memory), same fields as a `compute_price_multiples` row (cik optional, no ticker). Adds `result.upside_pct` (DCF value per share ÷ price − 1, never a rating) and `result.implied_growth` (the stage-1 growth the price implies on the same model). |
+| `fcf_source` | enum | no | one of `trend`, `three_statement`; default `trend` | "trend" (default): compound the FCF base by `stage1_growth_rate` every year. "three_statement": take the FCF stream from `project_three_statement`'s linked projection, where `stage1_growth_rate` grows revenue; detail in `three_statement_detail`, with no `derived_id`. |
+| `three_statement_assumptions` | object | no | — | Only for fcf_source "three_statement": overrides for its projection; unset fields use project_three_statement's defaults. |
 
 **Output fields:** `ticker`, `result`
 
@@ -1959,7 +1960,7 @@ Delete one of the caller's uploaded files before it expires. Use it when the per
 
 **Generate DCF Workbook (xlsx)** · min plan `pro` · writes · paging: none
 
-Renders a `compute_dcf` result as an Excel workbook: a Summary, a 5×5 sensitivity grid and an Inputs sheet. Use it after `compute_dcf` when the person wants a file; pass its `result` as `dcf_result`. Returns: `url` (a 15-minute download link), `filename`, `expires_at`, `verifi...
+Renders a `compute_dcf` result as an Excel workbook: a Summary with the last full year beside, a 5×5 sensitivity grid and Inputs. Use it after `compute_dcf` when the person wants a file; pass its `result` as `dcf_result`. Returns: `url` (a 15-minute download link), `filename`,...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -2049,7 +2050,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.72.0); 6 prompts._
+_Generated from the MCP server manifest (v3.74.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2068,7 +2069,7 @@ _Generated from the MCP server manifest (v3.72.0); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.72.0); 7 resources._
+_Generated from the MCP server manifest (v3.74.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
