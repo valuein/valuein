@@ -322,9 +322,7 @@ def update_server_json(manifest: dict) -> tuple[str, str]:
 README_SUMMARY_TEMPLATE = (
     "The server exposes **{live} live tools{stub_clause}**, "
     "plus **{prompts} guided prompts** "
-    "(two flagship cross-persona briefs — `equity_research_brief` and "
-    "`screen_and_shortlist` — plus specialised chains for analyst, PM, "
-    "quant, ratio, smart-money, and workflow personas) and **{resources} "
+    "(listed in [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md)) and **{resources} "
     "data resources** (`schema://{{table}}`, `reference://sp500`, "
     "`pricing://current`). Tier gating happens at the data layer — the "
     "free Sample (no token, the most recent {sample_years} fiscal years) and "

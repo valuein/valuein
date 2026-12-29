@@ -23,7 +23,7 @@ Point-in-time financial facts · every SEC-reporting US company, active and deli
 
 ---
 
-> **Point-in-time financial facts for every SEC-reporting US company (full EDGAR history, zero survivorship bias) — wired into a chat-first workspace with the full Valuein MCP tool set and ready-to-run analyst playbooks.**
+> **Point-in-time financial facts for every SEC-reporting US company (full EDGAR history, zero survivorship bias) — wired into a chat-first workspace with the full Valuein MCP tool set and an analyst method you can run on any company.**
 
 This is a simple, cadence-based setup so the Workspace earns its keep in your *daily, weekly, and monthly* routine within the first week.
 
@@ -60,7 +60,7 @@ A checklist that takes you from zero to first real value. Tick these in order.
 - [ ] **2. Paste your LLM key into chat** (`/workspace`). Claude (`sk-ant-…`), OpenAI (`sk-…`), or OpenRouter (`sk-or-…`). It's sealed with AES-GCM in a 24-hour httpOnly cookie, plus an encrypted vault so your scheduled agents can still run while you're away. Uncheck one box for strict zero-retention (cookie only, wiped on disconnect). Either way it is never sent to anyone but your provider and never used to train anything of ours.
 - [ ] **3. Run your first query.** Paste this into chat:
   > *"Give me a quick equity research brief on NVDA — fundamentals, valuation, and the one thing a skeptic would flag."*
-  This invokes the `equity_research_brief` playbook at `quick` depth. You'll see cited, point-in-time data come back in ~30s.
+  The tool for this is the company brief pack (`get_company_brief_pack`): one call returns the sourced figures, so the answer comes back cited and point-in-time.
 - [ ] **4. Create your first watchlist** (`/workspace/watchlists/new`). Paste 5–20 tickers you actually care about. Add a one-line criteria note (e.g. *"core coverage — quality compounders"*). This becomes the spine of your daily routine.
 - [ ] **5. Set one signal** (`/workspace/signals/new`). Pick **Watchlist change** → your new watchlist → **Dashboard** channel. Now any 8-K/10-Q/10-K from those names lands in your Inbox. Hit **Send test fire** to confirm it works.
 - [ ] **6. Connect your desktop AI** (`/account/settings/api`). Copy the Claude Desktop / Cursor / Codex config (your token is pre-filled), paste it, restart the app, hit **Test connection**. Now Valuein is in the tool you already use all day.
@@ -71,7 +71,7 @@ A checklist that takes you from zero to first real value. Tick these in order.
 
 ## 3. Pick your playbook
 
-Find the persona closest to you and follow its **Setup → Daily → Weekly → Monthly**. Each routine names the exact playbook or tool to use and gives a copy-paste prompt. Run playbooks either in the in-app chat ("run the X playbook on TICKER") or from Claude Desktop/Cursor once connected.
+Find the persona closest to you and follow its **Setup → Daily → Weekly → Monthly**. Each routine gives a prompt to copy and names the tool or skill behind it (all of them are in §6). Ask in plain words, in the in-app chat or from Claude Desktop/Cursor once connected.
 
 ---
 
@@ -90,15 +90,15 @@ Find the persona closest to you and follow its **Setup → Daily → Weekly → 
 - Quick fundamental pulls in chat as questions come up — every answer is cited to the filing.
 
 **Weekly (30–60 min)**
-- Run **`equity_research_brief`** (`full` depth) on the 1–2 names most in focus → save as a Report.
-- Before any earnings: **`earnings_pulse`** → *"Run earnings_pulse on [TICKER] — last 8 quarters, trend, and management credibility."*
-- **`peer_benchmarking_memo`** on a contested name to pressure-test relative value.
+- *"Write an equity research report on [TICKER]"* (**`valuein_analyst`**) for the 1–2 names most in focus → save as a Report.
+- After a company files: *"Review the 10-Q [TICKER] just filed: what changed, what was restated, which flags fired."* (**`get_filing_review_pack`**)
+- *"Compare [TICKER] with its closest peers on margins, returns and leverage."* (**`get_peer_comparables`**) to pressure-test a contested name.
 - **Publish one report** publicly (see §4) — your weekly credibility deposit.
 
 **Monthly (deep work)**
-- **`margin_and_moat_teardown`** — 5-year operating-efficiency + moat read on a core holding.
-- **`capital_allocation_review`** — is management actually creating value with retained earnings?
-- **`restatement_radar`** across Coverage (`since` = last month) — catch quiet 10-K/A and 10-Q/A amendments.
+- **`business_quality`** — margins and returns through a downturn, against peers, on a core holding.
+- **`capital_allocation_dividends`** — is management actually creating value with retained earnings?
+- *"Which of my Coverage names restated a figure since last month?"* (**`list_restatements`**) — catch 10-K/A and 10-Q/A amendments.
 
 **Upgrade path:** DCF, three-statement projection, LBO and forensic audit already run on the free Benchmark tier. **Pro** unlocks the full active + delisted US universe (cover anything, not just S&P 500), your public analyst profile, and one-click **XLSX/DOCX deliverables** (DCF, comps and LBO workbooks; Word research briefs) for client and IC work. **Institutional** adds the smart-money layer, filing-event webhooks and full history back to 1993.
 
@@ -114,16 +114,16 @@ Find the persona closest to you and follow its **Setup → Daily → Weekly → 
 - Signals: **Watchlist change** on Portfolio → Dashboard; plus **Ratio threshold** signals on your levered names (e.g. `net_debt_to_ebitda > 4`, `interest_coverage < 2`) → Email.
 
 **Daily (5 min)**
-- **`morning_briefing`** → *"Run morning_briefing on my Portfolio watchlist since yesterday — rank by likely impact."* Material filings, ranked, before the open.
+- *"What changed since yesterday on my Portfolio watchlist?"* (**`get_morning_brief`**) New filings and fired signals, before the open.
 - Clear the **Inbox**.
 
 **Weekly (45 min)**
-- **`screen_and_shortlist`** for fresh ideas → *"Screen the S&P 500 industrials for quality, give me a top-10 shortlist, QC the top 3."* Best candidates flow straight into a research brief.
-- **`quality_and_risk_audit`** on any new position before sizing — capital-structure safety + dividend sustainability scorecard.
-- *(Institutional)* **`smart_money_pulse`** on Portfolio → who's accumulating, insider clusters, activist filings.
+- *"Screen the S&P 500 industrials for quality and give me a top-10 shortlist."* (**`screen_universe`**) Take the best candidates straight into a research report.
+- **`business_quality`** and **`forensic_flags`** on any new position before sizing: leverage, returns, and which earnings-quality flags fired.
+- *(Institutional)* *"Who is buying and selling my Portfolio names?"* (**`get_ownership_pack`**) → large holders, insider clusters, activist filings.
 
 **Monthly**
-- **`capital_allocation_review`** on the names you're adding to.
+- **`capital_allocation_dividends`** on the names you're adding to.
 - Trim/rotate the **Pipeline** watchlist and refresh convictions.
 
 **Upgrade path:** **Institutional** unlocks the full **smart-money layer** — insider transactions (Forms 3/4/5/144), 13F manager portfolios + QoQ deltas, 13D/13G blockholders with going-active flags, and a composite smart-money flow score. Plus filing-event **webhooks** and priority data freshness.
@@ -139,11 +139,10 @@ Find the persona closest to you and follow its **Setup → Daily → Weekly → 
 - One watchlist per factor sleeve if you want to monitor live screens.
 
 **Working loop (continuous)**
-- **`survivorship_free_backtest`** → *"Set up a survivorship-free backtest from 2010-01-01 to 2024-12-31."* Returns the historical universe definition + Parquet URLs, ready for DuckDB.
-- **`pit_factor_constructor`** → build Quality / Value / Momentum factor scores cross-sectionally, point-in-time correct.
+- **`point_in_time_research`** → *"Set up a survivorship-free backtest from 2010-01-01 to 2024-12-31."* The rules that keep it honest: one as-of date everywhere, acceptance-time filters, CIK keys.
 - **`get_pit_universe`** → reconstructed index/sector membership on any historical date (no lookahead); its `pit_safe` flag says whether every matched date is high confidence.
 - **`get_compute_ready_stream`** → presigned Parquet URLs for `fact`, `ratio`, `filing`, `references`, `index_membership` → stream into the SDK's out-of-core DuckDB.
-- **`screen_to_thesis`** → screen → forensic audit → a shortlist of the top N candidates, ready for a research brief.
+- **`screen_universe`** then **`forensic_audit`** → a shortlist of the top N candidates, ready for a research report.
 
 **Why it matters here:** every PIT-tabled value is filtered at `as_of` — no survivorship bias, no restatement leakage. That's the difference between a backtest you can trust and one you can't.
 
@@ -163,7 +162,7 @@ This is the highest-leverage path — your published work becomes an SEO/AEO-ind
 
 **The publishing flywheel (weekly rhythm)**
 1. **Pick the question** → a name on your beat and the question your audience is asking about it.
-2. **Build the case** → run `equity_research_brief` in chat → save as a **Report**.
+2. **Build the case** → *"Write an equity research report on [TICKER]"* in chat → save as a **Report**.
 3. **Polish** → edit in the report editor (`/workspace/reports/[id]`), autosave on.
 4. **Publish** → **Share** → visibility **Public** → set your byline display name → you get `valuein.biz/r/[slug]` with Article JSON-LD + clickable SEC EDGAR citations baked in.
 5. **Distribute** → drop the link on LinkedIn/X/Substack. Every citation is verifiable, which is the whole pitch.
@@ -228,19 +227,23 @@ See **[full pricing](https://valuein.biz/pricing)** for the complete breakdown; 
 
 ## 6. Reference — the full toolkit
 
-### Playbooks (your ready-made workflows)
+### Playbooks (how to do the work)
 
-**Flagships**
-- **`equity_research_brief`** — single-ticker institutional brief. Depth: `quick` / `full` / `forensic`.
-- **`screen_and_shortlist`** — PM idea generation: screen a universe by objective → QC top 3 → hand off to the brief.
+**The Analyst**
+- **`valuein_analyst`** — a sourced report on one filing or one company, step by step: which tools to call, which sections to write, how to cite. A person signs it off.
 
-**Analyst** — `margin_and_moat_teardown` · `earnings_pulse` · `forensic_earnings_brief` · `sector_overview_flow` · `dcf_build_flow` · `restatement_radar`
-**Portfolio Manager** — `quality_and_risk_audit` · `capital_allocation_review` · `smart_money_pulse`* · `morning_briefing`
-**Quant** — `survivorship_free_backtest` · `pit_factor_constructor` · `screen_to_thesis`
-**Ratio specialist** — `ratio_deep_dive` · `sector_ratio_screen`
-**Smart money*** — `smart_money_brief` · `activist_surveillance` · `activist_radar` · `peer_benchmarking_memo`
+**Five skills** — how to judge what the tools return. Each takes an optional ticker.
+- **`forensic_flags`** — read earnings-quality flags and restatements without turning them into a verdict.
+- **`valuation_discipline`** — labelled assumptions, a terminal value kept in check, and what the price already expects.
+- **`capital_allocation_dividends`** — what management did with the cash, and whether the dividend is covered.
+- **`business_quality`** — margins and returns through a downturn, against peers.
+- **`point_in_time_research`** — screens and backtests with no look-ahead and no survivorship bias.
 
-*\* Smart-money playbooks require the Institutional tier.*
+**Three packs** — one call each, for the figures to start from: `get_company_brief_pack`, `get_filing_review_pack` and `get_ownership_pack`*.
+
+An older playbook name still answers: it says which skill, pack or tool replaced it.
+
+*\* Ownership data needs the Institutional tier.*
 
 ### Key tools (behind chat + MCP)
 
