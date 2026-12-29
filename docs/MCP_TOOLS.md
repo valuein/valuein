@@ -138,9 +138,9 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.70.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.71.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
-**113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
+**116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
 Plan keys: `sample` = Sample · `sp500` = Benchmark (free) · `pro` = Pro · `full` = Institutional.
 
@@ -160,6 +160,7 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`read_filing_section`](#read_filing_section) | Read Filing Section | `sample` | read-only | none |
 | [`find_in_filing`](#find_in_filing) | Find in Filing | `sample` | read-only | none |
 | [`search_filing_notes`](#search_filing_notes) | Search Filing Notes | `sample` | read-only | none |
+| [`find_companies_saying`](#find_companies_saying) | Find Companies Saying | `sample` | read-only | none |
 | [`get_capital_allocation_profile`](#get_capital_allocation_profile) | Capital Allocation Profile | `sample` | read-only | none |
 | [`get_peer_comparables`](#get_peer_comparables) | Peer Comparables | `sample` | read-only | none |
 | [`get_pit_universe`](#get_pit_universe) | Point-in-Time Universe | `sample` | read-only | offset |
@@ -241,6 +242,8 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`forensic_audit`](#forensic_audit) | Forensic Audit (Beneish + Sloan + Solvency) | `sp500` | read-only | none |
 | [`get_pit_valuation_ratios`](#get_pit_valuation_ratios) | Point-in-Time TTM Financials | `pro` | read-only | none |
 | [`get_price_history`](#get_price_history) | Daily Price History | `sp500` | read-only | none |
+| [`find_companies_that_fit`](#find_companies_that_fit) | Find Companies That Fit | `sp500` | read-only | none |
+| [`get_portfolio_risk`](#get_portfolio_risk) | Get Portfolio Risk | `sp500` | read-only | none |
 | [`run_backtest`](#run_backtest) | Run Bounded Factor Backtest | `pro` | read-only | none |
 | [`project_three_statement`](#project_three_statement) | Project Linked Three-Statement Model | `sp500` | read-only | none |
 | [`compute_lbo`](#compute_lbo) | Compute LBO Returns (IRR + MOIC) | `sp500` | read-only | none |
@@ -375,7 +378,7 @@ Links to a company's original SEC EDGAR filings, filtered by form and date: per 
 
 **Filed Form Types** · min plan `sample` · read-only · paging: none
 
-Which SEC form types each of up to 200 companies filed in the last N months, as a count per form. Use it to offer only the forms companies actually file; amendments count as their base form. An unread company is `readable: false` with a `reason` (`unknown_ticker`, `not_on_plan...
+Which SEC form types each of up to 200 companies filed in the last N months, as a count per form, to offer only the forms companies actually file; amendments count as their base form. An unread company is `readable: false` with a `reason` (`unknown_ticker`, `not_on_plan`, `unr...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -389,7 +392,7 @@ Which SEC form types each of up to 200 companies filed in the last N months, as 
 
 **Latest Filings** · min plan `sample` · read-only · paging: none
 
-The newest SEC filing per company per form, for up to 50 companies in one call: form (`10-Q/A` = amended), accession, `accepted_at`. Each row has its `category`; a recent 8-K lists its `items`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`). `readable: false` = a comp...
+The newest SEC filing per company per form, for up to 50 companies: form (`10-Q/A` = amended), accession, `accepted_at`. Each row has its `category`; a recent 8-K lists its `items`. Pass base forms (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`). `readable: false` = a company could no...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -402,7 +405,7 @@ The newest SEC filing per company per form, for up to 50 companies in one call: 
 
 **List Filing Sections** · min plan `sample` · read-only · paging: none
 
-Table of contents of any SEC filing, so you can read its words: form, dates, document link and each section's `key`, `title`, `char_count` and `first_line`. 10-K and 10-Q keys are Item numbers (`7`, `1A`, `I-2`, `II-1A`), notes are `note-N`, an amendment opens with `explanator...
+Table of contents of any SEC filing: form, dates, document link and each section's `key`, `title`, `char_count` and `first_line`. 10-K and 10-Q keys are Item numbers (`7`, `1A`, `I-2`, `II-1A`), notes are `note-N`, an amendment opens with `explanatory-note`, an 8-K's Items are...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -433,7 +436,7 @@ Read one section of an SEC filing as plain text (tables as `label | value` pipe 
 
 **Find in Filing** · min plan `sample` · read-only · paging: none
 
-Find a statement, note, heading or exact phrase inside one SEC filing (8-K and 6-K exhibits included), like grep: each hit returns the `key` and `offset` to pass to `read_filing_section`. Matching is exact words, case-insensitive, never by meaning; separate alternatives with `...
+Find a statement, note, heading or exact phrase inside one SEC filing (8-K and 6-K exhibits included): each hit returns the `key` and `offset` to pass to `read_filing_section`. Matching is exact words, case-insensitive, never by meaning; separate alternatives with `|`; `match:...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -469,6 +472,24 @@ Which notes to the statements up to 25 companies' filings have, which changed si
 | `offset` | integer | no | default `0` | Rows to skip; use the previous page's next_offset. |
 
 **Output fields:** `status`, `note`, `as_of_date`, `companies`, `notes`, `total_matches`, `next_offset`
+
+### `find_companies_saying`
+
+**Find Companies Saying** · min plan `sample` · read-only · paging: none
+
+Counts companies whose 10-K or 10-Q has a phrase, by quarter filed since 2001, and lists the newest with their own sentences. Plan: every plan; sentences as for filing text.
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `phrase` | string | yes | — | A few words as filings print them, e.g. 'tariff refunds'. At most 12. |
+| `quarters` | integer | no | default `5` | Calendar quarters counted, ending with as_of_date's. |
+| `since` | string | no | — | Count one stretch from this filing day on instead of quarters, e.g. to see who is new. |
+| `as_of_date` | string | no | — | Point-in-time cutoff: only filings filed by this day. Default today. |
+| `ciks` | array | no | — | Only these companies of the list. |
+| `limit` | integer | no | default `5` | Companies listed, latest filing first; 0 for the counts alone. Up to 10 come with their sentences. |
+| `offset` | integer | no | default `0` | Companies to skip; use next_offset. |
+
+**Output fields:** `phrase`, `counted_as`, `as_of_date`, `quarters`, `companies`, `total_companies`, `next_offset`, `note`
 
 ### `get_capital_allocation_profile`
 
@@ -694,7 +715,7 @@ Reported EPS and revenue by fiscal period with year-over-year revenue growth, pl
 
 **Filing Review Pack** · min plan `sample` · read-only · paging: none
 
-Start here for a 10-K or 10-Q case, one cited call: the filing, the period against the prior one, ratios, earnings signals, forensic flags, restatements, and the reading order (`read_filing_section` and `find_in_filing` arguments). Tool sections are unchanged output: quote `me...
+Start here for a 10-K or 10-Q case, one cited call: the filing, the period against the prior one, ratios, earnings signals, forensic flags, restatements, and the reading order (`read_filing_section` and `find_in_filing` arguments). Quote `metrics_display` exactly. A refused or...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1654,6 +1675,40 @@ Daily stock prices for one company over a date range: IEX last regular-session s
 
 **Output fields:** `status`, `message`, `ticker`, `cik`, `company_name`, `plan`, `start_date`, `end_date`, `min_grade`, `as_of_date`, `row_count`, `matching_rows`, `truncated`, `source_note`, `attribution`, `rows`
 
+### `find_companies_that_fit`
+
+**Find Companies That Fit** · min plan `sp500` · read-only · paging: none
+
+Which listed companies fit the 10x rules, the 100x rules or the user's own limits, today or at the end of a past year: how many fit, and each one's figures with its filing. With `company`, how that one stands against each limit. Plan: Benchmark and above.
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `rules` | enum | no | one of `10x`, `100x` | A ready set of limits. Default `10x`, unless `limits` are given. |
+| `limits` | array | no | — | The user's own limits, in place of the ready set. |
+| `sector` | string | no | — | Only this sector, e.g. Industrials. |
+| `day` | string | no | — | A past day: one of the year ends in `past_days`, e.g. 2016-12-31. Only what was filed and priced by then. Default: the newest day. |
+| `company` | string | no | — | A ticker or CIK: answer for this one company, whether it fits or not. |
+| `limit` | integer | no | default `20` | Most companies returned, 1 to 100. |
+| `offset` | integer | no | default `0` | Companies to skip, for the next page. |
+
+**Output fields:** `day`, `newest_day`, `past_days`, `start`, `limits`, `sector`, `listed`, `judged`, `fit`, `figures`, `offset`, `companies`, `company`, `note`, `attribution`
+
+### `get_portfolio_risk`
+
+**Get Portfolio Risk** · min plan `sp500` · read-only · paging: none
+
+Where the risk of the user's saved list (or of `weights`) is: each company's part of the money and of the risk, a normal month, what moves together, and what two past falls would have done to it. With `method`, the weights that way gives under their limits. Read-only: `save_wa...
+
+| Input | Type | Required | Values | Description |
+|---|---|---|---|---|
+| `list` | string | no | — | Name or id of the user's saved list. Omit it when they have only one. |
+| `weights` | object | no | — | Instead of a saved list: ticker to weight, in any unit, e.g. {"KO": 30, "JNJ": 70}. |
+| `method` | enum | no | one of `equal`, `risk`, `sure`, `calm` | How to set the weights: `equal`; `risk`, the same risk from each company; `sure`, by the dots the user gave each company on the page; `calm`, the mix that moved least. |
+| `most_per_company_pct` | number | no | — | With `method`: no company above this percent. Default: the user's limit for the list. |
+| `cash_pct` | number | no | — | With `method`: percent kept in cash. Default: the user's limit for the list. |
+
+**Output fields:** `list`, `weighted`, `now`, `sized`, `not_measured`, `weeks`, `prices`, `note`, `attribution`
+
 ### `run_backtest`
 
 **Run Bounded Factor Backtest** · min plan `pro` · read-only · paging: none
@@ -1761,7 +1816,7 @@ Market cap, P/E, P/B, P/S, price to free cash flow, EV/EBITDA, EV/revenue and di
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `prices` | array | yes | — | 1 to 25 prices, one per company and date. A split effective after the filing and on or before the price date is applied to the filed share count and per-share figures; one between period end and filing is already in the filing. A split missing from the corporate-action record is not detected, so check that your price and the filing use the same share basis. A company with more than one listed share class gets no multiple (`multi_class_price_needed`). |
+| `prices` | array | yes | — | 1 to 25 prices, one per company and date. A split effective after the filing and on or before the price date is applied to the filed share count and per-share figures once daily closes confirm it; an unconfirmed one gives no multiple (`split_uncertain`). A split missing from the corporate-action record is not detected, so check that your price and the filing use the same share basis. Several listed share classes: answered, with a warning, only when they earn alike (else `multi_class_price_needed`). |
 | `period` | enum | no | one of `annual`, `ttm` | What the price is put over. `ttm`: the twelve months to the latest report, with that report's balance sheet and share count; right for a multiple as of now. `annual` (default): the last fiscal year, whose report also states diluted EPS and dividends per share. |
 | `as_of_date` | string | no | — | Optional cap, YYYY-MM-DD: only filings accepted before the end of this day are used, even when a price is later. |
 
@@ -1994,7 +2049,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.70.0); 31 prompts._
+_Generated from the MCP server manifest (v3.71.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2038,7 +2093,7 @@ _Generated from the MCP server manifest (v3.70.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.70.0); 7 resources._
+_Generated from the MCP server manifest (v3.71.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
