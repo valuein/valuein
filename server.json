@@ -3,7 +3,7 @@
   "name": "biz.valuein/mcp",
   "title": "Valuein — SEC EDGAR Fundamentals & Smart-Money Data",
   "description": "Point-in-time, survivorship-free SEC EDGAR fundamentals + smart-money signals for AI agents.",
-  "version": "3.71.0",
+  "version": "3.72.0",
   "websiteUrl": "https://valuein.biz",
   "icons": [
     {
@@ -116,7 +116,7 @@
     "biz.valuein/tools_summary": {
       "live": 116,
       "stubs": 0,
-      "prompts": 31,
+      "prompts": 6,
       "resources": 7
     },
     "biz.valuein/surfaces": [
