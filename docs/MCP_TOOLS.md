@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.69.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.70.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **113 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -488,18 +488,19 @@ How a company deploys its cash over several years: capex, R&D, acquisitions, div
 
 **Peer Comparables** · min plan `sample` · read-only · paging: none
 
-Ratios for a company and up to 10 of its closest peers by SIC code, side by side: profitability, liquidity, leverage, efficiency, per-share, owner earnings and price-free reference values (TTM when available). Use it to benchmark one company; for a market-wide ranking use `scr...
+Ratios for a company and up to 10 of its closest peers over the same twelve months: profitability, liquidity, leverage, efficiency, per-share, owner earnings and price-free reference values. To rank a market use `screen_universe`. The table stands on the newest quarter all hav...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Subject company ticker or CIK, e.g. AAPL or '0000320193'. Peers are auto-selected by SIC code. |
-| `categories` | array | no | default `["profitability", "valuation", "leverage"]` | Ratio categories to include in the comparison. Defaults to profitability, valuation, and leverage. |
-| `as_of_date` | string | no | — | Historical date (canonical cross-tool date param). Peers are the companies listed on this date, including ones delisted since, chosen as of this date. Figures are point-in-time by SEC acceptance time when the ratio data carries it (_meta.pit_safe=true), else limited to periods ending on or before this date (_meta.pit_safe=false). |
-| `period_end_before` | string | no | — | Alias of as_of_date (as_of_date preferred — the canonical name). Only include ratios with period_end on or before this date. |
-| `limit` | integer | no | default `5` | Maximum number of peers to return alongside the subject company (1–10). Defaults to 5. |
+| `categories` | array | no | default `["profitability", "valuation", "leverage"]` | Ratio categories to compare. |
+| `as_of_date` | string | no | — | A past day: peers listed on it, delisted since included, and the figures known by it (_meta.pit_safe=true when the data carries acceptance times). |
+| `period_end_before` | string | no | — | Alias of as_of_date, which is preferred. |
+| `limit` | integer | no | default `5` | Peers to return beside the company (1–10). |
 | `peer_universe` | enum | no | one of `sic`, `sp500_sector` | Where peers come from: 'sic' (default) matches SIC industry codes; 'sp500_sector' uses S&P 500 members in the subject's own sector, in ticker order. |
+| `ten_year_middle` | boolean | no | — | Add each ratio's middle, lowest and highest value over the last ten annual reports. |
 
-**Output fields:** `subject`, `categories`, `as_of_date`, `period_end_before`, `peers_returned`, `peers_omitted_no_data`, `note`, `data`, `subject_ratios`, `lineage`
+**Output fields:** `subject`, `categories`, `as_of_date`, `period_end_before`, `peers_returned`, `peers_omitted_no_data`, `twelve_months`, `note`, `data`, `subject_ratios`, `lineage`
 
 ### `get_pit_universe`
 
@@ -660,19 +661,20 @@ One company's core metrics for two fiscal periods side by side, with the change.
 
 **Screen Universe by Factor Scores** · min plan `sample` · read-only · paging: offset
 
-Rank companies by cross-sectional factor scores: ROE, margins, revenue growth, free cash flow to assets, debt to equity, asset turnover, current ratio and Piotroski F-score, each with a percentile rank (1.0 best). [withheld] (the default sort) is a multi-factor shortcut;...
+Find and rank companies across the whole market. `filters` sets limits on the figures (growth over 1 to 10 years, margins, returns, debt, share count, sales), all to be met; `screen` counts how many fit and how many lack a figure. Each stands on its latest annual report known ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `ticker` | string | no | — | If provided, show only this ticker's factor scores (single-entity mode). Omit to screen the full universe. |
+| `ticker` | string | no | — | Show only this company; omit to screen the full universe. |
 | `sector` | string | no | — | Filter to a specific sector (case-insensitive partial match). E.g. 'Technology', 'Healthcare'. |
-| `sort_by` | enum | no | one of `roe_rank`, `gross_margin_rank`, `operating_margin_rank`, `net_profit_margin_rank`, `revenue_growth_yoy_rank`, `fcf_to_assets_rank`, `debt_to_equity_rank`, `asset_turnover_rank`, `current_ratio_rank`, `piotroski_f_score_rank` + 1 [withheld]; default [withheld] | Which factor rank to sort by (see the enum). Defaults to [withheld]. An unrecognized column is rejected with INVALID_ARGUMENT (no silent fallback). |
+| `filters` | array | no | — | Limits a company must ALL meet, each with `min`, `max` or both, e.g. [{"metric":"return_on_equity","min":0.15},{"metric":"debt_to_equity","max":0.5}]. A company without a figure does not meet its limit and is counted. With `ticker` the company is returned either way, with `fits`. |
+| `sort_by` | enum | no | one of `roe_rank`, `gross_margin_rank`, `operating_margin_rank`, `net_profit_margin_rank`, `revenue_growth_yoy_rank`, `fcf_to_assets_rank`, `debt_to_equity_rank`, `asset_turnover_rank`, `current_ratio_rank`, `piotroski_f_score_rank`, `composite_sector_rank` + 1 [withheld]; default [withheld] | The rank to sort by, best first. [withheld] (default) is the equal-weight average of a company's market ranks, `composite_sector_rank` of its sector ranks. A company without the rank comes last. |
 | `limit` | integer | no | default `25` | Number of results to return (1-100). Defaults to 25. |
-| `offset` | integer | no | default `0` | Zero-based row offset for paging within the requested `limit` window. At most 250 rows are inlined per call; if the response carries a `truncation` envelope, pass its `next_offset` here. Defaults to 0. |
-| `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD). When set, the screen is reconstructed as of this date via [withheld] — each entity ranked at its latest-knowable period, zero look-ahead, survivorship-free. Omit for the latest snapshot. |
-| `exclude_outliers` | boolean | no | default `false` | Optional data-quality guard (default false). When true, additionally drops rows with implausible raw factor values (non-finite, or e.g. asset_turnover > 50x, \|FCF/assets\| > 10) from shell companies with near-zero denominators. Rows that do not join to a company (null symbol) are ALWAYS omitted in full-universe mode, regardless of this flag. |
+| `offset` | integer | no | default `0` | Zero-based position in the ranked list where this page starts; `limit` is the page size. While companies remain the response carries `truncation`: pass its `next_offset` here. Defaults to 0. |
+| `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD): the companies listed then on what they had filed by then, zero look-ahead, survivorship-free. Each row then carries `afterwards`. Omit for today. |
+| `exclude_outliers` | boolean | no | default `false` | Also drop companies with implausible figures (asset_turnover > 50x, \|FCF/assets\| > 10), shells with near-zero denominators. |
 
-**Output fields:** `plan`, `sort_by`, `sector_filter`, `ticker`, `as_of_date`, `pit_safe`, `results_returned`, `note`, `truncation`, `data`, `lineage`
+**Output fields:** `plan`, `sort_by`, `sector_filter`, `ticker`, `as_of_date`, `pit_safe`, `basis`, `ranked_among`, `screen`, `results_returned`, `note`, `truncation`, `data`, `lineage`
 
 ### `get_earnings_signals`
 
@@ -1992,7 +1994,7 @@ These are pre-written multi-step instructions an MCP-aware agent can invoke as a
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.69.0); 31 prompts._
+_Generated from the MCP server manifest (v3.70.0); 31 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2036,7 +2038,7 @@ _Generated from the MCP server manifest (v3.69.0); 31 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.69.0); 7 resources._
+_Generated from the MCP server manifest (v3.70.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
