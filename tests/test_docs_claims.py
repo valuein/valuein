@@ -274,17 +274,20 @@ def test_no_stale_universe_count_or_form_scope() -> None:
     assert "6-K (FPI interims) is not currently in the ingest scope" not in _read("docs/METHODOLOGY.md")
 
 
-def test_raw_tag_count_agrees_across_docs() -> None:
-    """The catalog generator and the methodology quote the same raw-tag count (taxonomy_guide: 11,966)."""
+def test_taxonomy_counts_agree_across_docs() -> None:
+    """The methodology and the DDQ state one count of raw tags and one of concepts.
+
+    The sync bot fills both from the site's figures.json, so the counts move with the data: this checks that the pages
+    agree, never a saved value.
+    """
     assert "15,000+" not in _read("scripts/generate_catalog.py")
     assert "15,000+" not in _read("docs/data_catalog.md")
-    figures = json.loads((Path(__file__).parent / "fixtures" / "figures.json").read_text())
-    tags = figures["dataset"]["tableCounts"]["taxonomy_guide"]
-    concepts = figures["dataset"]["conceptCount"]
-    for rel in ("docs/METHODOLOGY.md", "docs/COMPLIANCE_AND_DDQ.md"):
-        text = _read(rel)
-        assert f"<!-- GEN:taxonomy-tags -->{tags}<!-- /GEN:taxonomy-tags -->" in text, rel
-        assert f"<!-- GEN:taxonomy-concepts -->{concepts}<!-- /GEN:taxonomy-concepts -->" in text, rel
+    pages = [_read(rel) for rel in ("docs/METHODOLOGY.md", "docs/COMPLIANCE_AND_DDQ.md")]
+    for name in ("taxonomy-tags", "taxonomy-concepts"):
+        stated = {n for text in pages for n in re.findall(rf"<!-- GEN:{name} -->(.*?)<!-- /GEN:{name} -->", text)}
+        assert len(stated) == 1, f"{name}: {sorted(stated)}"
+        assert re.fullmatch(r"[\d,]+\+?", stated.pop()), name
+        assert all(f"<!-- GEN:{name} -->" in text for text in pages), name
 
 
 def test_sql_blocks_do_not_name_a_cte_with_a_duckdb_keyword() -> None:

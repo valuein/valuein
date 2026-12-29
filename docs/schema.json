@@ -1,5 +1,5 @@
 {
-  "version": "7.14.0",
+  "version": "7.15.1",
   "project": "Valuein SEC Data Warehouse",
   "tables": {
     "references": {
@@ -1238,6 +1238,103 @@
         "source": {
           "type": "VARCHAR",
           "description": "instance (the filing's XBRL) or notes_set (SEC's monthly notes data sets)."
+        },
+        "accepted_at": {
+          "type": "TIMESTAMPTZ",
+          "description": "SEC acceptance instant of the filing; never the load time."
+        },
+        "ingested_at": {
+          "type": "TIMESTAMPTZ"
+        }
+      }
+    },
+    "share_claim": {
+      "description": "Every kind of claim on a company's shares, as each filing states it at its period end: stock options, share units and restricted stock, performance awards, warrants, convertible debt and convertible preferred stock.  One row per claim a periodic report, a 6-K or a registration statement (S-1, F-1, S-4 and the like; amendments too) tags with a count, by award type, plan, price range or instrument.  `fact` holds only the counts a company does not split; this table holds the split ones too.  Before you add rows: take one `accession_id`, keep `is_total` = TRUE, and add claim types only as the question needs (an option is not a share: weigh it by its `price` against the share price).  `shares` is NULL where a filing gives only the two halves of a conversion: divide `principal` by `price`, or multiply `units` by `shares_per_unit`, and say so.  Restricted stock is often already in the shares outstanding.  A stored 0 is a filed 0; a claim a filing does not tag has no row, so never read a missing row as zero.  Not included: awards settled in cash, grants, exercises and vestings of the period, values of another legal entity, and counts tagged a thousand times too large.  A filer's own mistake in a value is kept as filed.  Point-in-time: `accepted_at` is the filing's SEC acceptance instant, and a later filing is a new row, never an update.  SEC-only.",
+      "columns": {
+        "claim_id": {
+          "type": "VARCHAR",
+          "description": "Lineage id of the row, cl1:<CIK>-<hash of the key>; the same in every snapshot."
+        },
+        "entity_id": {
+          "type": "VARCHAR",
+          "references": "entity.cik"
+        },
+        "accession_id": {
+          "type": "VARCHAR",
+          "references": "filing.accession_id",
+          "description": "The filing that states the claim."
+        },
+        "claim_type": {
+          "type": "VARCHAR",
+          "description": "option, share_unit (restricted stock and share units, also where one count holds performance awards too), performance_unit, warrant, convertible_debt, convertible_preferred or other (stock appreciation rights, purchase-plan and contingently issuable shares)."
+        },
+        "holder": {
+          "type": "VARCHAR",
+          "description": "employees or investors; NULL when the filing does not say who holds the claim."
+        },
+        "label": {
+          "type": "VARCHAR",
+          "description": "The award, plan, range or instrument in the filing's words; NULL when it names none."
+        },
+        "shares": {
+          "type": "DOUBLE",
+          "description": "Shares the claims can become, in single shares, as filed; NULL when the filing gives only the halves of a conversion.  For a performance award it is the count the company states, usually at target: the shares finally given can be fewer or more."
+        },
+        "units": {
+          "type": "DOUBLE",
+          "description": "Preferred shares or warrants outstanding, where one of them is not one share."
+        },
+        "shares_per_unit": {
+          "type": "DOUBLE",
+          "description": "Common shares one of `units` becomes, as filed."
+        },
+        "principal": {
+          "type": "DOUBLE",
+          "description": "Convertible debt still owed, or convertible preferred at its liquidation value, in `currency`."
+        },
+        "price": {
+          "type": "DOUBLE",
+          "description": "Exercise or conversion price per share (a weighted average for options); NULL for share units, which have none, and where the filing does not tag one."
+        },
+        "currency": {
+          "type": "VARCHAR",
+          "description": "ISO 4217 code of `price`, `grant_value` and `principal`; NULL when the row has none."
+        },
+        "grant_value": {
+          "type": "DOUBLE",
+          "description": "Weighted-average value per share on the day of grant; NULL when not filed."
+        },
+        "term_years": {
+          "type": "DOUBLE",
+          "description": "Weighted-average remaining term in years; NULL when not filed."
+        },
+        "expires_on": {
+          "type": "DATE",
+          "description": "Last day of a warrant or maturity of convertible debt; NULL when not filed."
+        },
+        "is_total": {
+          "type": "BOOLEAN",
+          "description": "TRUE when no other row of the same filing contains this one: adding the TRUE rows never counts a claim twice.  A type can have several (each of six convertible notes).  FALSE rows are the parts, by range, plan or tranche."
+        },
+        "concept": {
+          "type": "VARCHAR",
+          "description": "The XBRL tag the row is read from, with its prefix: the tag of the count, or of the conversion price or ratio where the filing tags no count."
+        },
+        "dimensions": {
+          "type": "VARCHAR",
+          "description": "Every axis=member pair of the value, sorted and joined by ';'; NULL when the filing states it without a member."
+        },
+        "period_end": {
+          "type": "DATE",
+          "description": "The filing's balance date."
+        },
+        "fiscal_year": {
+          "type": "SMALLINT",
+          "description": "As `fact.fiscal_year`."
+        },
+        "fiscal_period": {
+          "type": "VARCHAR",
+          "description": "As `fact.fiscal_period` (FY, Q1, ...)."
         },
         "accepted_at": {
           "type": "TIMESTAMPTZ",
