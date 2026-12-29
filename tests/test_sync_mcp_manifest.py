@@ -281,6 +281,13 @@ def test_summary_pro_clause_carries_pro_count_not_headline() -> None:
     assert "guided prompts" in text and "SOP" not in text
 
 
+def test_summary_names_no_prompt() -> None:
+    """The summary carries the count and a link: a name typed in the template outlives its prompt."""
+    text = sync.render_summary(COUNTS_ONLY, load_figures_fixture())
+    clause = text.split("guided prompts** ")[1].split(" and **")[0]
+    assert clause == "(listed in [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md))"
+
+
 def test_summary_moves_with_figures() -> None:
     """Changing a figure changes the rendered text: nothing is typed in the template."""
     figures = load_figures_fixture()

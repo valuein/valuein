@@ -326,3 +326,49 @@ def test_ddq_service_levels_and_sources() -> None:
     assert "more than 3 days in a row" in text
     assert "4-hour response target in business hours" in text
     assert "OpenFIGI" in text
+
+#: Playbooks the MCP server retired (manifest `retired_prompts`). A guide that names one sends the reader to a pointer.
+RETIRED_PLAYBOOKS = (
+    "activist_radar",
+    "activist_surveillance",
+    "capital_allocation_review",
+    "dcf_build_flow",
+    "dividend_sustainability_review",
+    "earnings_pulse",
+    "earnings_war_room",
+    "equity_research_brief",
+    "forensic_earnings_brief",
+    "fundamental_deep_dive",
+    "initiation_of_coverage",
+    "margin_and_moat_teardown",
+    "morning_briefing",
+    "multi_factor_signal",
+    "peer_benchmarking_memo",
+    "pit_factor_constructor",
+    "quality_and_risk_audit",
+    "ratio_deep_dive",
+    "restatement_radar",
+    "review_and_signoff",
+    "screen_and_shortlist",
+    "screen_to_thesis",
+    "sector_overview_flow",
+    "sector_ratio_screen",
+    "smart_money_brief",
+    "smart_money_pulse",
+    "standing_research_desk",
+    "survivorship_free_backtest",
+    "value_screen_pipeline",
+    "watchlist_and_signal_setup",
+)
+GENERATED_BLOCK = re.compile(r"<!-- GEN:(?P<name>[a-z-]+) -->.*?<!-- /GEN:(?P=name) -->", re.DOTALL)
+
+
+GUIDES = ("README.md", "AGENTS.md", *(f"docs/{p.name}" for p in sorted((ROOT / "docs").glob("*.md"))))
+
+
+@pytest.mark.parametrize("rel", GUIDES)
+def test_no_hand_written_doc_names_a_retired_playbook(rel: str) -> None:
+    """Hand-written prose names only playbooks the server lists; generated blocks follow the manifest."""
+    prose = GENERATED_BLOCK.sub("", _read(rel))
+    named = [name for name in RETIRED_PLAYBOOKS if f"`{name}`" in prose]
+    assert not named, (rel, named)

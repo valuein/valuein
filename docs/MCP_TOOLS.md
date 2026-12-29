@@ -11,7 +11,7 @@ Valuein's MCP server exposes SEC EDGAR fundamentals to any MCP-capable AI client
 - **Manifest in this repo:** [`server.json`](../server.json)
 - **Live manifest:** `https://mcp.valuein.biz/manifest.json` — the source every table on this page is generated from. The tables below describe `/mcp`, the full catalog.
 
-The server registers tools across data lookup, screening, point-in-time financials, smart money, persisted research state (watchlists, citation overrides, signals, reports, scheduled tasks, rules, staged-action approvals, the morning brief and agent runs), report publishing, compute (DCF, three-statement, LBO, accretion/dilution, forensic audit, bounded point-in-time backtest) and document generation, plus analyst SOP prompts and reference resources. Live counts: `curl -s https://mcp.valuein.biz/manifest.json | jq .counts` (mirrored, by a daily sync, in [`server.json`](../server.json)).
+The server registers tools across data lookup, screening, point-in-time financials, smart money, persisted research state (watchlists, citation overrides, signals, reports, scheduled tasks, rules, staged-action approvals, the morning brief and agent runs), report publishing, compute (DCF, three-statement, LBO, accretion/dilution, forensic audit, bounded point-in-time backtest) and document generation, plus guided prompts (the Analyst and its skills) and reference resources. Live counts: `curl -s https://mcp.valuein.biz/manifest.json | jq .counts` (mirrored, by a daily sync, in [`server.json`](../server.json)).
 
 Tier gating happens at the data layer — Sample / Benchmark tokens see the Sample / Benchmark slices (S&P 500 members since 1996, former members included); Pro sees the full active + delisted US universe with a rolling point-in-time window (10-K / 10-Q / 8-K / 20-F / 40-F; live window and universe size: `https://data.valuein.biz/v1/plans`); Institutional adds amendments (10-K/A, 10-Q/A) and the smart-money dataset (insider transactions on Forms 3 / 4 / 5 / 144 + institutional ownership on Forms 13F / 13D / 13G), unlimited fundamentals history back to 1993, and filing-event webhooks, for single-seat internal use only (no redistribution); Enterprise (a firm licence by Enterprise Agreement, with analyst seats included and unlimited agents for internal use) adds firm-wide use and, where the Order Form says so, display in your own products and client deliverables with attribution; service levels live in the Order Form. Redistribution, resale and white-label need a separate Redistribution Licence, which no plan includes.
 
@@ -2042,9 +2042,9 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 
 ---
 
-## Prompts (analyst SOPs)
+## Prompts (the Analyst and its skills)
 
-These are pre-written multi-step instructions an MCP-aware agent can invoke as a single high-level command. Each chains the right tools in the right order. `equity_research_brief` (single-ticker analysis), `screen_and_shortlist` (idea generation) and `deferred_research_loop` (research that follows up on itself) are the end-to-end flagships; the rest are narrower chains, daily flows, and state-lifecycle playbooks. `list_sops` and `get_sop` return the same catalog to an agent that cannot read prompts.
+`valuein_analyst` is the step-by-step way to write a sourced report on a filing or a company: which tools to call, which sections to write, how to cite. The others are skills: short guides on how to judge what the tools return, each with an optional ticker. `list_sops` and `get_sop` return the same catalog to an agent that cannot read prompts. An older playbook name still answers `get_sop`: it says which skill, pack or tool replaced it.
 
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
