@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.76.3) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.77.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -298,10 +298,10 @@ As-reported statement figures for one company by fiscal period, from 10-K and 10
 | `as_of_date` | string | no | — | Point-in-time date (YYYY-MM-DD). Only returns facts with accepted_at on or before this date — eliminates look-ahead bias for backtesting. Omit for the full dataset. |
 | `limit` | integer | no | default `5` | Maximum number of periods to return (1–40). Defaults to 5. |
 | `strict` | boolean | no | default `false` | When true, fail with LIMIT_EXCEEDED (subcode DEPTH_LIMIT_EXCEEDED) if the plan cannot satisfy the requested limit. Default false: return what's available and explain the gap in _meta.truncation. |
-| `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Provenance per period and metric. 'compact' (default): source filing, its SEC links, the restated flag, and each metric's availability and fact_id. 'full' adds first_filed_at, accepted_at, each metric's source_url and the inputs of computed ones. 'off' omits it. |
+| `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Provenance per period and metric. 'compact' (default): source filing, its SEC links, the restated flag, and each metric's availability and fact_id. 'full' adds first_filed_at, accepted_at, each metric's source_url, the inputs of computed ones, and every debt with its tags (else the main 20 at most). 'off' omits it. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | 'flat' (default): `metrics` plus the `metrics_availability` / `metrics_provenance` / `metrics_display` sidecars; quote `metrics_display` verbatim ("$402.83B"). 'envelope' adds `metric_envelopes`, one {metric,value,unit,scale,period,availability,provenance,display} object per metric. |
 | `min_confidence` | number | no | — | Withhold any metric whose fact scores below this confidence [0, 1]. The score falls only for evidence against the number, never for age: 0.95 = no evidence against it (the normal case); 0.80 = also accept a fact a later filing revised; 0.60 = also accept a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed', never as 'not_reported'; a fact with no score is withheld too. |
-| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments, share_claims. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. `share_claims` adds each period's options, share units, warrants and convertibles as `share_claims`. |
+| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments, share_claims, debt_instruments. E.g. ["debt_maturities"] for when debt comes due. Two add a block of their own name: `share_claims` (options, share units, warrants, convertibles) and `debt_instruments` (each loan and bond: amounts, rates, due year). |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
 
@@ -602,13 +602,13 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | no | — | The company the fact came from: a ticker, e.g. AAPL, or a CIK. Required with a bare 64-hex `fact_id` or with `concept`; not needed with a fact reference (`<CIK>-<fact_id>`) or `derived_id`. |
-| `fact_id` | string | no | — | The fact to trace, copied exactly as a tool returned it: a fact reference `<CIK 10 digits>-<fact_id>`, or the bare 64-hex fact_id with `ticker`. A per-share-class id (`sc1:`), a segment figure id (`sg1:`) or a share claim id (`cl1:`, with `:price` and the like for its other numbers) needs no `ticker`. Give either fact_id OR concept. |
+| `fact_id` | string | no | — | The fact to trace, copied exactly as a tool returned it: a fact reference `<CIK 10 digits>-<fact_id>`, or the bare 64-hex fact_id with `ticker`. A share-class (`sc1:`), segment (`sg1:`), share-claim (`cl1:`) or debt (`db1:`) id, with its `:price`, `:rate_low` or the like where it has one, needs no `ticker`. Give either fact_id OR concept. |
 | `concept` | enum | no | one of `TotalRevenue`, `CostOfRevenue`, `GrossProfit`, `OperatingIncome`, `OperatingExpenses`, `ResearchAndDevelopment`, `NetIncome`, `EPSDiluted`, `TotalAssets`, `TotalLiabilities`, `ParentEquity`, `TotalEquity`, `CashAndEquivalents`, `TotalDebt`, `OperatingCashFlow`, `CAPEX`, `Dividends`, `ShareBuyback`, `DebtIssuance`, `DebtRepayment`, `Acquisitions`, `Divestitures`, `DebtMaturityY1`, `DebtMaturityY2`, `DebtMaturityY3`, `DebtMaturityY4`, `DebtMaturityY5`, `DebtMaturityThereafter`, `OperatingLeasePaymentsDue`, `OperatingLeasePaymentsY1`, `OperatingLeasePaymentsY2`, `OperatingLeasePaymentsY3`, `OperatingLeasePaymentsY4`, `OperatingLeasePaymentsY5`, `OperatingLeasePaymentsThereafter`, `OperatingLeaseImputedInterest`, `OperatingLeaseWADiscountRate`, `OperatingLeaseCashPayments`, `TotalLeaseCost`, `EffectiveTaxRate`, `StatutoryTaxRate`, `CurrentTaxFederal`, `CurrentTaxState`, `CurrentTaxForeign`, `DeferredTaxValuationAllowance`, `DeferredTaxAssetsNOL`, `UnrecognizedTaxBenefits`, `PretaxIncomeDomestic`, `PretaxIncomeForeign`, `IntangibleAmortizationY1`, `IntangibleAmortizationY2`, `IntangibleAmortizationY3`, `IntangibleAmortizationY4`, `IntangibleAmortizationY5`, `IntangibleAmortizationThereafter`, `SBCUnrecognizedCost`, `SBCOptionsOutstanding`, `SBCRSUsOutstanding`, `IncrementalDilutiveShares`, `SBCDilutiveAdjustment`, `AntidilutiveShares`, `InventoryRawMaterials`, `InventoryWIP`, `InventoryFinishedGoods`, `PensionPlanAssets`, `PensionPlanFundedStatus`, `DefinedContributionCost`, `RemainingPerformanceObligation`, `WarrantyAccrual`, `RestructuringReserve`, `AllowanceForDoubtfulAccounts`, `ShareRepurchaseAuthorized`, `LineOfCreditMax`, `LitigationSettlementExpense` | Standard concept to look up the most recently known fact for (see the enum for the fundamentals, capital-allocation and note-figure set). Use this when you don't have a fact_id. Provide either concept OR fact_id. |
 | `period_end` | string | no | — | [DEPRECATED — pass `as_of_date` instead.] Filing-acceptance cutoff (YYYY-MM-DD) used with `concept`; despite the name it filters on filing accepted_at, not the returned fact's period_end. Kept one release for back-compat. |
 | `as_of_date` | string | no | — | Point-in-time cutoff (YYYY-MM-DD) used with `concept` — returns the latest fact whose 10-K/10-Q was accepted by SEC on or before this date (true PIT, no lookahead; any calendar date works). Canonical name across the suite; supersedes the legacy `period_end`. |
 | `derived_id` | string | no | — | Citation id of a computed figure (`drv1:...`), exactly as a tool result gave it to you. Re-derived from its input facts; `as_of_date` applies the point-in-time cut to every input. |
 
-**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `segment`, `share_claim`, `error`, `verdict`, `see_instead`
+**Output fields:** `verified`, `lookup_by`, `lineage`, `derived`, `share_class`, `segment`, `share_claim`, `debt`, `error`, `verdict`, `see_instead`
 
 ### `verify_facts`
 
@@ -715,7 +715,7 @@ Reported EPS and revenue by fiscal period with year-over-year revenue growth, pl
 
 **Filing Review Pack** · min plan `sample` · read-only · paging: none
 
-Start here for a 10-K or 10-Q case, one cited call: the filing, the period against the prior one, ratios, earnings signals, forensic flags, restatements, and the reading order (`read_filing_section` and `find_in_filing` arguments). Quote `metrics_display` exactly. A refused or...
+Start here for a 10-K or 10-Q case, one cited call: the filing, the period against the prior one, ratios, earnings signals, forensic flags, restatements, main debts (`debt`), and the reading order (`read_filing_section` and `find_in_filing` arguments). Quote `metrics_display` ...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -724,20 +724,20 @@ Start here for a 10-K or 10-Q case, one cited call: the filing, the period again
 | `period` | string | no | default `latest` | 'latest', 'FY2024' or 'Q3-2024'. Ignored when `accession` is given. |
 | `as_of_date` | string | no | — | Point-in-time cutoff: every section reads only what the SEC had accepted by this date. A section that cannot honour it is not run and says so. |
 
-**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`, `reading_guide`, `filing_flags`
+**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `filing`, `sections`, `reading_list`, `reading_guide`, `filing_flags`, `debt`
 
 ### `get_company_brief_pack`
 
 **Company Brief Pack** · min plan `sample` · read-only · paging: none
 
-A company case in one cited call: annual and quarterly fundamentals, SIC peers, valuation metrics. Tool sections are unchanged output: quote `metrics_display` exactly. A refused or failed section says so in `status` and sets `degraded: true`, never empty. `as_of_date` applies ...
+A company case in one cited call: annual and quarterly fundamentals, SIC peers, valuation metrics, main debts (`debt`). Quote `metrics_display` exactly. A failed section says so in `status` and sets `degraded: true`, never empty. `as_of_date` applies to every section. Plan: ev...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `ticker` | string | yes | — | Company ticker or CIK (SEC identifier), e.g. 'AAPL' or '0000320193'. A CIK is the stable identifier. |
 | `as_of_date` | string | no | — | Point-in-time cutoff: every section reads only what the SEC had accepted by this date. A section that cannot honour it is not run and says so. |
 
-**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `sections`, `filing_flags`
+**Output fields:** `pack`, `company`, `as_of_date`, `degraded`, `note`, `sections`, `filing_flags`, `debt`
 
 ### `list_restatements`
 
@@ -1915,7 +1915,7 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 | `ticker` | string | no | — | Optional ticker for context/catalog. Case-insensitive. |
 | `abstract` | string | no | — | Optional 1–2 sentence summary. |
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
-| `citations` | array | no | — | The sources of the figures in `markdown`. Quote each figure in `claim` exactly as the prose writes it, so figure review can link them. Every `fact_ids` entry is a whole id copied as a tool returned it (64-hex, `drv1:`, `sg1:`, `sc1:` or `cl1:`): a truncated or annotated one rejects the call and nothing is saved. A citations block written in the text is moved here. |
+| `citations` | array | no | — | The sources of the figures in `markdown`. Quote each figure in `claim` exactly as the prose writes it, so figure review can link them. Every `fact_ids` entry is a whole id copied as a tool returned it (64-hex, `drv1:`, `sg1:`, `sc1:`, `cl1:` or `db1:`): a truncated or annotated one rejects the call and nothing is saved. A citations block written in the text is moved here. |
 
 **Output fields:** `report`, `report_id`, `status`, `version`, `citation_blocks_moved`
 
@@ -2050,7 +2050,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.76.3); 6 prompts._
+_Generated from the MCP server manifest (v3.77.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2069,7 +2069,7 @@ _Generated from the MCP server manifest (v3.76.3); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.76.3); 7 resources._
+_Generated from the MCP server manifest (v3.77.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
