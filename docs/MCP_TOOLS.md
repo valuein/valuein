@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.76.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.76.3) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1147,7 +1147,7 @@ Delete one of your notes for this user by `key` when it is wrong, superseded or 
 
 **Watchlist Diff** · min plan `sp500` · read-only · paging: none
 
-New SEC filings across a set of companies since a date. Name them with exactly one of `name` (a saved watchlist), `names` (several) or `tickers` (an ad-hoc list: do not save a watchlist just to ask). Filing metadata only. Up to 50 companies per call (`truncated` when more); a ...
+New SEC filings across a set of companies since a date. Name them with exactly one of `name` (a saved watchlist), `names` (several) or `tickers` (an ad-hoc list: do not save a watchlist just to ask). Up to 50 companies per call (`truncated` when more); a company that could not...
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
@@ -1155,9 +1155,9 @@ New SEC filings across a set of companies since a date. Name them with exactly o
 | `names` | array | no | — | Names of saved watchlists to scan together; their companies are de-duplicated. A name that is not found is skipped and listed in `watchlists_not_found`. Pass exactly one of `name`, `names`, `tickers`. |
 | `tickers` | array | no | — | Tickers or CIKs to scan, passed directly. Use this for an ad-hoc question — do NOT create a watchlist in order to ask one, since that writes a durable record into the user's account. Pass exactly one of `name`, `names`, `tickers`. |
 | `since` | string | yes | — | Cutoff date (YYYY-MM-DD); the diff returns SEC filings whose filing_date is on or after this date. |
-| `form_types` | array | no | — | EDGAR form codes to include (any form: 10-K, 8-K, 20-F, 6-K, S-1, ...). Defaults to 10-K + 10-Q + 8-K. |
+| `form_types` | array | no | — | EDGAR form codes to include (any form: 10-K, 8-K, S-1, 4, ...). Defaults to the reports and news of every company, foreign ones included: 10-K, 10-Q, 20-F, 40-F, 8-K, 6-K. |
 
-**Output fields:** `watchlist_name`, `watchlists_not_found`, `since`, `tickers_scanned`, `tickers_requested`, `truncated`, `tickers_failed`, `filings`
+**Output fields:** `watchlist_name`, `watchlists_not_found`, `since`, `tickers_scanned`, `tickers_requested`, `truncated`, `tickers_failed`, `forms_not_on_plan`, `ownership_since`, `ownership_unread`, `filings`
 
 ### `create_signal`
 
@@ -2050,7 +2050,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.76.2); 6 prompts._
+_Generated from the MCP server manifest (v3.76.3); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2069,7 +2069,7 @@ _Generated from the MCP server manifest (v3.76.2); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.76.2); 7 resources._
+_Generated from the MCP server manifest (v3.76.3); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
