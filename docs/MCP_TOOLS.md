@@ -103,7 +103,7 @@ When the first text block is not JSON, the protocol layer answered instead of th
 
 **Offset paging** (`get_pit_universe`, `screen_universe`): `limit` is the page size and `offset` is where the page starts. While rows remain, the result carries `truncation` with `next_offset`: call again with the same arguments and `offset` set to `truncation.next_offset`, until a result has no `truncation`.
 
-**Cursor paging** (`list_citation_overrides`, `list_my_reports`, `list_pending_approvals`, `list_report_versions`, `list_restatements`, `list_rules`, `list_scheduled_tasks`, `list_signal_inbox`, `list_signals`, `list_watchlists`, `search_reports`): Pass the `next_cursor` of one result as `cursor` on the next call, with the same other arguments. A null `next_cursor` is the last page.
+**Cursor paging** (`check_report_figures_current`, `list_citation_overrides`, `list_my_reports`, `list_pending_approvals`, `list_report_versions`, `list_restatements`, `list_rules`, `list_scheduled_tasks`, `list_signal_inbox`, `list_signals`, `list_watchlists`, `search_reports`): Pass the `next_cursor` of one result as `cursor` on the next call, with the same other arguments. A null `next_cursor` is the last page.
 
 ### The `_meta` envelope
 
@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.77.2) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.78.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -232,7 +232,7 @@ Identifiers shown as `[withheld]` name internal datasets and are left out of thi
 | [`run_agent`](#run_agent) | Run Agent | `sp500` | writes | none |
 | [`create_report`](#create_report) | Create Research Report | `sp500` | writes | none |
 | [`get_report`](#get_report) | Get Research Report | `sp500` | read-only | none |
-| [`check_report_figures_current`](#check_report_figures_current) | Check Report Figures Are Current | `sp500` | read-only | none |
+| [`check_report_figures_current`](#check_report_figures_current) | Check Report Figures Are Current | `sp500` | read-only | cursor |
 | [`list_my_reports`](#list_my_reports) | List My Research Reports | `sp500` | read-only | cursor |
 | [`delete_report`](#delete_report) | Delete (Soft) Research Report | `sp500` | destructive | none |
 | [`publish_report`](#publish_report) | Publish Report (free) | `sp500` | writes | none |
@@ -1526,7 +1526,7 @@ Returns the current version of one report: its markdown, its full structured pay
 
 ### `check_report_figures_current`
 
-**Check Report Figures Are Current** · min plan `sp500` · read-only · paging: none
+**Check Report Figures Are Current** · min plan `sp500` · read-only · paging: cursor
 
 Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or derived_ids → verify_facts; a number with no id → match_derived; a number quoted from filing text or insider/13F/13D/G rows → verify_filing_figures; every number in a saved report → verify_report_figures;...
 
@@ -1534,9 +1534,10 @@ Which verifier: one fact_id → verify_fact_lineage; a list of fact_ids or deriv
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`: your own report, or a published one your plan can read. |
 | `since` | string | no | — | A date (YYYY-MM-DD): a figure counts as revised only by a filing made after this day, instead of after the report's sign-off or last save. The whole of this day counts as already known. |
-| `include_cause` | boolean | no | default `false` | Also read why each figure was revised, from the revising filing: adds `cause` (error, merger, reclass or none), `cause_quote` and `cause_state`, one filing read per revised figure. Default false. |
+| `include_cause` | boolean | no | default `false` | Also read why each figure was revised, from the revising filing: adds `cause` (error, merger, reclass or none), `cause_quote` and `cause_state`, one filing read per revising filing. Default false. |
+| `cursor` | string | no | — | `next_cursor` of the page before. |
 
-**Output fields:** `report_id`, `basis`, `checked`, `degraded`, `revised`
+**Output fields:** `report_id`, `basis`, `checked`, `degraded`, `next_cursor`, `revised`
 
 ### `list_my_reports`
 
@@ -1831,7 +1832,7 @@ Replaces whole sections, the title or the abstract of your own report; with `dra
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | yes | — | Identifier of the report to update, as returned by create_report or list_my_reports. |
+| `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
 | `title` | string | no | — | Optional new title. |
 | `abstract` | string | no | — | Optional new abstract. |
 | `sections` | array | yes | — | Sections to replace. Sections not listed are kept: to delete one, name it in `remove_section_ids`. Section ids must match the existing payload. Headings stay unique: an edit giving a section the heading another section already has is refused (`duplicate_heading`, nothing written) because it means the wrong id was sent; edit the section that has that heading instead. |
@@ -1841,7 +1842,7 @@ Replaces whole sections, the title or the abstract of your own report; with `dra
 | `expected_version` | integer | no | — | Optimistic concurrency check: if the current version differs, the call returns `version_conflict` and writes nothing. Pass the version you read, so a concurrent edit is never silently overwritten. |
 | `drafts_only` | boolean | no | — | Pass true when editing a private draft: the call is refused with `not_a_draft` (nothing written) unless the report is private, never published and not signed off. Lets a client run the edit without asking, because a draft edit is undoable and reaches no reader. |
 
-**Output fields:** `report`, `version`, `previous_version`, `archived`, `undo`, `citation_blocks_moved`
+**Output fields:** `report`, `version`, `edition`, `previous_version`, `archived`, `undo`, `citation_blocks_moved`
 
 ### `edit_report`
 
@@ -1858,7 +1859,7 @@ Anchored edits to your own private, unsigned draft report: insert, replace (a bl
 | `rebase` | boolean | no | default `false` | When `expected_version` is stale, replay the ops onto HEAD if every block they address or anchor on is byte-identical to its state in `expected_version`; otherwise the call is refused `version_conflict` and lists `conflicting_block_ids`. Default false: a stale version is always refused. |
 | `accept_changes` | string\|array | no | — | Accept tracked changes: 'all' or the turn numbers. Their marks are dropped to keep the spec small; the text stays. Comments are kept. |
 
-**Output fields:** `report`, `version`, `previous_version`, `turn`, `summary`, `changed_block_ids`, `results`, `accepted_marks`, `rebased_from`, `undo`, `citation_blocks_moved`
+**Output fields:** `report`, `version`, `edition`, `previous_version`, `turn`, `summary`, `changed_block_ids`, `results`, `accepted_marks`, `rebased_from`, `undo`, `citation_blocks_moved`
 
 ### `list_report_versions`
 
@@ -1868,9 +1869,10 @@ Lists the archived versions of your own report, newest first, each with a summar
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | yes | — | Identifier of the report whose version history to list, as returned by create_report or list_my_reports. |
-| `limit` | integer | no | default `20` | Maximum number of archived versions to return (1–100). Defaults to 20. |
+| `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
+| `limit` | integer | no | default `20` | Versions per page. |
 | `cursor` | integer | no | — | Cursor from the previous response's `next_cursor` — the smallest version number on the previous page. Omit for the first page. |
+| `all_saves` | boolean | no | default `false` | Also list the saves made while the report was being written. |
 
 **Output fields:** `versions`, `next_cursor`
 
@@ -1882,7 +1884,7 @@ Returns one archived version of your own report, to compare with the current one
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | yes | — | Identifier of the report whose archived version to fetch, as returned by create_report or list_my_reports. |
+| `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
 | `version` | integer | yes | — | Version number to fetch (from list_report_versions). |
 
 **Output fields:** `version`, `payload`
@@ -1917,7 +1919,7 @@ Saves markdown you wrote (e.g. a chat synthesis) as your own private, unsigned d
 | `idempotency_key` | string | no | — | Optional key for at-most-once semantics. Same key from the same user always yields the same report id. |
 | `citations` | array | no | — | The sources of the figures in `markdown`. Quote each figure in `claim` exactly as the prose writes it, so figure review can link them. Every `fact_ids` entry is a whole id copied as a tool returned it (64-hex, `drv1:`, `sg1:`, `sc1:` or `cl1:`): a truncated or annotated one rejects the call and nothing is saved. A citations block written in the text is moved here. |
 
-**Output fields:** `report`, `report_id`, `status`, `version`, `citation_blocks_moved`
+**Output fields:** `report`, `report_id`, `status`, `version`, `edition`, `citation_blocks_moved`
 
 ### `get_uploaded_document`
 
@@ -2050,7 +2052,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.77.2); 6 prompts._
+_Generated from the MCP server manifest (v3.78.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2069,7 +2071,7 @@ _Generated from the MCP server manifest (v3.77.2); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.77.2); 7 resources._
+_Generated from the MCP server manifest (v3.78.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
