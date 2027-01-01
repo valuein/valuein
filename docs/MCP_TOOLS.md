@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.80.1) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.81.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -301,7 +301,7 @@ As-reported statement figures for one company by fiscal period, from 10-K and 10
 | `lineage_detail` | enum | no | one of `off`, `compact`, `full`; default `compact` | Provenance per period and metric. 'compact' (default): source filing, its SEC links, the restated flag, and each metric's availability and fact_id. 'full' adds first_filed_at, accepted_at, each metric's source_url and the inputs of computed ones. 'off' omits it. |
 | `response_format` | enum | no | one of `flat`, `envelope`; default `flat` | 'flat' (default): `metrics` plus the `metrics_availability` / `metrics_provenance` / `metrics_display` sidecars; quote `metrics_display` verbatim ("$402.83B"). 'envelope' adds `metric_envelopes`, one {metric,value,unit,scale,period,availability,provenance,display} object per metric. |
 | `min_confidence` | number | no | — | Withhold any metric whose fact scores below this confidence [0, 1]. The score falls only for evidence against the number, never for age: 0.95 = no evidence against it (the normal case); 0.80 = also accept a fact a later filing revised; 0.60 = also accept a filing whose accounting identities failed. A withheld metric is reported as availability:'suppressed', never as 'not_reported'; a fact with no score is withheld too. |
-| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 topics of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments, share_claims. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. `share_claims` adds each period's options, share units, warrants and convertibles as `share_claims`. |
+| `note_topics` | array | no | — | Add figures from the notes to each period (`note_figures`), up to 3 of: debt_maturities, leases, taxes, intangibles, stock_compensation, inventory, pension, commitments, balance_sheet, cash_flow, share_claims. E.g. ["leases"] for lease payments by year, ["debt_maturities"] for when debt comes due. `share_claims` adds each period's options, share units, warrants and convertibles as `share_claims`. |
 
 **Output fields:** `ticker`, `company_name`, `cik`, `period`, `as_of_date`, `years_returned`, `data`
 
@@ -2054,7 +2054,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.80.1); 6 prompts._
+_Generated from the MCP server manifest (v3.81.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2073,7 +2073,7 @@ _Generated from the MCP server manifest (v3.80.1); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.80.1); 7 resources._
+_Generated from the MCP server manifest (v3.81.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
