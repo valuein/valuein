@@ -138,7 +138,7 @@ Every success result carries `structuredContent._meta`. Each tool's outputSchema
 ## Tools
 
 <!-- GEN:mcp-tool-reference -->
-_Generated from the MCP server manifest (v3.79.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
+_Generated from the MCP server manifest (v3.80.0) by `scripts/sync_mcp_manifest.py`. Do not edit by hand: the next sync overwrites it._
 
 **116 tools**, in the server's registration order. Effect comes from each tool's MCP annotations (`readOnlyHint`, `destructiveHint`); paging is explained in the agent contract above. Descriptions are the manifest's summaries: the live `tools/list` response carries each tool's full description and JSON Schema.
 
@@ -1033,12 +1033,12 @@ The audit trail behind one of your own agent runs: the prompt, every tool call i
 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
-| `report_id` | string | no | — | Report identifier — from create_report, list_my_reports or search_reports. Resolves the run behind that report and adds the human_review + sources sections. Pass this OR run_id, not both. |
+| `report_id` | string | no | — | Report identifier — from create_report, list_my_reports or search_reports. Resolves the run behind it and adds human_review + sources. Pass this OR run_id, not both. |
 | `run_id` | string | no | — | Run identifier, as returned by list_agent_runs. Pass this OR report_id, not both. |
-| `format` | enum | no | one of `json`, `pdf`, `xlsx`; default `json` | json (default) = the assembled file inline. pdf = a presigned download URL for the branded compliance PDF — the human-facing artifact; rendered fresh on every call, never cached. xlsx = the figure register (with document `figure_register`). |
-| `document` | enum | no | one of `figures`, `audit_file`, `start_here`, `certificate`, `annotated_report`, `figure_register` | A report's evidence document (needs report_id), all drawn from one set of figure records. `figures` (format json): every figure with its F-id, kind (filed, computed, found, judgment, exception), receipt id, verify link and SEC source. `audit_file`, `certificate`, `annotated_report`, `start_here` (format pdf). `figure_register` (format xlsx). Omit it for the run's research file. |
+| `format` | enum | no | one of `json`, `pdf`, `xlsx`; default `json` | json (default) = the assembled file inline. pdf = a presigned download URL for the branded PDF, rendered fresh on every call. xlsx = document `figure_register` only. |
+| `document` | enum | no | one of `figures`, `audit_file`, `start_here`, `certificate`, `annotated_report`, `figure_register` | A document of the report's Compliance pack (needs report_id). `figures` (format json): every figure with its F-id, kind (filed, computed, found, judgment, exception), receipt id, verify link and SEC source. `audit_file`, `certificate`, `annotated_report`, `start_here` (format pdf). `figure_register` (format xlsx). Omit it for the run's research file. |
 
-**Output fields:** `found`, `run_id`, `file`, `figures`, `counts`, `url`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`
+**Output fields:** `found`, `run_id`, `file`, `figures`, `counts`, `filings`, `url`, `filename`, `content_type`, `size_bytes`, `expires_in_seconds`, `expires_at`
 
 ### `verify_report_figures`
 
@@ -1522,8 +1522,9 @@ Returns the current version of one report: its markdown, its full structured pay
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from `create_report` or `list_my_reports`. |
 | `format` | enum | no | one of `markdown`, `json`, `preview`; default `markdown` | `markdown` (default): the rendered body. `json`: sections with `block_ids`, citations and the report type's structured data. `preview`: title and abstract only; a guest who is not the author always gets the preview. |
+| `include_sources` | boolean | no | — | With `json` or `preview`: adds `sources`, every filing behind the figures once, with its link. |
 
-**Output fields:** `report`, `format`, `markdown`, `sections`, `citations`, `structured`
+**Output fields:** `report`, `format`, `markdown`, `sections`, `citations`, `structured`, `sources`
 
 ### `check_report_figures_current`
 
@@ -1899,7 +1900,7 @@ Returns a 15-minute download link for a report as markdown, Word, PDF or Excel. 
 | Input | Type | Required | Values | Description |
 |---|---|---|---|---|
 | `report_id` | string | yes | — | Id from create_report or list_my_reports. |
-| `format` | enum | yes | one of `md`, `docx`, `pdf`, `xlsx` | `md`: the markdown body, as the editor shows it. `docx`: a Word document. `pdf`: the same document as a PDF. Both carry a citations table linked to the SEC filings. `xlsx`: an Excel workbook with a Report sheet (every block, with its block id) and a Citations sheet (claim, fact ids, accession, form, period, EDGAR link), so each figure keeps its source. |
+| `format` | enum | yes | one of `md`, `docx`, `pdf`, `xlsx` | `md`: the markdown body, as the editor shows it. `docx`: a Word document. `pdf`: the same as a PDF. Both end with a table of every filing behind the figures, with its link. `xlsx`: a workbook with the sheets Report (every block, with its id), Citations (claim, fact ids, filings, period, link) and Sources (every filing). |
 | `force_regenerate` | boolean | no | default `false` | If true, rebuild the file instead of serving the cached one, e.g. right after `update_report` or `edit_report`. No effect on `md`. |
 | `author_name` | string | no | — | The author's name, shown as 'Prepared by' on the Word and PDF files; omit to show 'Valuein Research'. |
 
@@ -2053,7 +2054,7 @@ The publishing tools cost nothing on any plan; they need a signed-in token (each
 Invoke a prompt the same way as a tool — most clients surface them in the same picker.
 
 <!-- GEN:mcp-prompts -->
-_Generated from the MCP server manifest (v3.79.0); 6 prompts._
+_Generated from the MCP server manifest (v3.80.0); 6 prompts._
 
 | Prompt | Title | Min plan | Summary |
 |---|---|---|---|
@@ -2072,7 +2073,7 @@ _Generated from the MCP server manifest (v3.79.0); 6 prompts._
 Read-only reference resources for grounding the agent. Resources are cheaper to read than tool calls — agents that just need schema or a ticker list should pull from these.
 
 <!-- GEN:mcp-resources -->
-_Generated from the MCP server manifest (v3.79.0); 7 resources._
+_Generated from the MCP server manifest (v3.80.0); 7 resources._
 
 | Resource | Title | Min plan | Summary |
 |---|---|---|---|
