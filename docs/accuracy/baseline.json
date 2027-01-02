@@ -2,12 +2,12 @@
   "$schema": "https://valuein.biz/schemas/accuracy_baseline.v1.json",
   "_about": "Measured accuracy of the Valuein SEC fact dataset on S&P 500 annual filings, re-measured after each full production run. docs/accuracy/methodology.md says what it means and leaves out. The script under 'reproducibility' tests the standard accounting equations on the same data; it does not reproduce this score.",
   "version": "1.0.0",
-  "measured_at": "2026-12-26T15:30:47Z",
+  "measured_at": "2027-01-02T12:54:49Z",
   "universe": {
     "name": "sp500",
     "as_of_date": "latest",
-    "entities": 1282,
-    "filings": 21295,
+    "entities": 1284,
+    "filings": 21300,
     "form_types": [
       "10-K",
       "20-F",
@@ -20,24 +20,24 @@
   "standardized_facts": {
     "_definition": "A filing is 'clean' when it passes every check named in identity_set. Only EVALUABLE filings count \u2014 those carrying at least one standardized numeric fact, so there was something to test. Filings with no testable facts are excluded from the denominator rather than scored as passes.",
     "overall": {
-      "filings": 21295,
-      "filings_in_universe": 23082,
-      "clean_filings": 20836,
+      "filings": 21300,
+      "filings_in_universe": 23086,
+      "clean_filings": 20841,
       "filings_with_errors": 459,
-      "accuracy_pct": 97.84
+      "accuracy_pct": 97.85
     },
     "by_era": {
       "modern_2010_onward": {
-        "filings": 11256,
-        "filings_in_universe": 11722,
-        "clean_filings": 10894,
+        "filings": 11260,
+        "filings_in_universe": 11726,
+        "clean_filings": 10898,
         "filings_with_errors": 362,
-        "accuracy_pct": 96.78
+        "accuracy_pct": 96.79
       },
       "legacy_pre_2010": {
-        "filings": 10039,
+        "filings": 10040,
         "filings_in_universe": 11360,
-        "clean_filings": 9942,
+        "clean_filings": 9943,
         "filings_with_errors": 97,
         "accuracy_pct": 99.03,
         "_note": "Pre-2010 XBRL was optional, so most pre-2010 filings carry no facts. They are now EXCLUDED from this denominator (filings vs filings_in_universe shows how many); previously they were counted as passes, which inflated the legacy and overall figures."
@@ -245,7 +245,7 @@
       {
         "identity_key": "is_12_minority_share_sign",
         "modern_filings_failed": 62,
-        "modern_pct_without": 97.25
+        "modern_pct_without": 97.26
       },
       {
         "identity_key": "is_10_comprehensive_income",
@@ -315,12 +315,12 @@
       {
         "identity_key": "sp_08_gross_profit_le_revenue",
         "modern_filings_failed": 2,
-        "modern_pct_without": 96.78
+        "modern_pct_without": 96.79
       },
       {
         "identity_key": "bs_04_liab_and_equity_eq_assets",
         "modern_filings_failed": 2,
-        "modern_pct_without": 96.78
+        "modern_pct_without": 96.79
       },
       {
         "identity_key": "sp_01_total_assets_positive",
@@ -341,10 +341,10 @@
   },
   "unstandardized_facts": {
     "_definition": "Facts with standard_concept='Other', by our own classification: correctly_unstandardized = a company's own tag or a rare disclosure, which needs no standard name; mapping_gaps = tags that should have a standard name and do not have one yet.",
-    "facts_with_standard_concept_other": 39693328,
-    "correctly_unstandardized": 23237696,
-    "mapping_gaps": 16455632,
-    "accuracy_pct": 58.54
+    "facts_with_standard_concept_other": 39702349,
+    "correctly_unstandardized": 23244438,
+    "mapping_gaps": 16457911,
+    "accuracy_pct": 58.55
   },
   "reproducibility": {
     "sql_script": "scripts/accuracy/accuracy_check.sql",
@@ -355,6 +355,7 @@
   "sources": [
     "FASB ASC 210 / 220 / 230 / 260 / 740 / 810",
     "Penman (2013) \u2014 Financial Statement Analysis and Security Valuation 5e",
+    "Ohlson (1995) \u2014 Contemporary Accounting Research",
     "XBRL US-GAAP Taxonomy + Calculation Linkbase 2009-2026"
   ]
 }

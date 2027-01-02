@@ -2,14 +2,14 @@
 
 Every statement figure in the dataset carries the filing it came from. This page says how we measure whether the figures are right, what the published score means, and what you can check yourself.
 
-Latest measurement, <!-- accuracy:measured_at:date -->2026-12-26<!-- /accuracy --> (S&P 500 universe, evaluable annual filings only), from [`baseline.json`](baseline.json):
+Latest measurement, <!-- accuracy:measured_at:date -->2027-01-02<!-- /accuracy --> (S&P 500 universe, evaluable annual filings only), from [`baseline.json`](baseline.json):
 
 | Bucket | Filings | Score |
 |---|---:|---:|
-| **Standardized facts — modern era (≥ 2010 XBRL)** — *the figure to quote* | <!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,256<!-- /accuracy --> | **<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy -->** |
-| Standardized facts — overall (all eras, evaluable filings) | <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> | **<!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy -->** |
-| Standardized facts — legacy era (< 2010), evaluable filings only — *do not cite* ⚠️ | <!-- accuracy:standardized_facts.by_era.legacy_pre_2010.filings:count -->10,039<!-- /accuracy --> | see `baseline.json` |
-| **Facts without a standard name** (`standard_concept = 'Other'`; share that is rightly unmapped) | <!-- accuracy:unstandardized_facts.facts_with_standard_concept_other:millions -->39.7 M<!-- /accuracy --> | **<!-- accuracy:unstandardized_facts.accuracy_pct:pct -->58.54 %<!-- /accuracy -->** |
+| **Standardized facts — modern era (≥ 2010 XBRL)** — *the figure to quote* | <!-- accuracy:standardized_facts.by_era.modern_2010_onward.filings:count -->11,260<!-- /accuracy --> | **<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.79 %<!-- /accuracy -->** |
+| Standardized facts — overall (all eras, evaluable filings) | <!-- accuracy:standardized_facts.overall.filings:count -->21,300<!-- /accuracy --> | **<!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.85 %<!-- /accuracy -->** |
+| Standardized facts — legacy era (< 2010), evaluable filings only — *do not cite* ⚠️ | <!-- accuracy:standardized_facts.by_era.legacy_pre_2010.filings:count -->10,040<!-- /accuracy --> | see `baseline.json` |
+| **Facts without a standard name** (`standard_concept = 'Other'`; share that is rightly unmapped) | <!-- accuracy:unstandardized_facts.facts_with_standard_concept_other:millions -->39.7 M<!-- /accuracy --> | **<!-- accuracy:unstandardized_facts.accuracy_pct:pct -->58.55 %<!-- /accuracy -->** |
 
 ⚠️ Pre-2010 XBRL was optional, so many legacy filings carry no facts; filings with no testable facts are left out of the counts above (`filings` vs `filings_in_universe` in `baseline.json`), and the ones that remain carry fewer lines to test. **Quote the modern-era figure.** The numbers above are a dated measurement; [`baseline.json`](baseline.json) is the source.
 

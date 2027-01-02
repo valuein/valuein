@@ -4,7 +4,7 @@ How accurate the figures are, how we measure it, and a script that lets you test
 
 | File | What it holds |
 |---|---|
-| [`baseline.json`](baseline.json) | **The measured score.** S&P 500 universe, evaluable annual filings only; a filing is "clean" when it passes every check of the score. Latest: <!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era (≥ 2010), <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall, <!-- accuracy:standardized_facts.overall.filings:count -->21,295<!-- /accuracy --> filings. Re-measured after each full production run |
+| [`baseline.json`](baseline.json) | **The measured score.** S&P 500 universe, evaluable annual filings only; a filing is "clean" when it passes every check of the score. Latest: <!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.79 %<!-- /accuracy --> modern-era (≥ 2010), <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.85 %<!-- /accuracy --> overall, <!-- accuracy:standardized_facts.overall.filings:count -->21,300<!-- /accuracy --> filings. Re-measured after each full production run |
 | [`methodology.md`](methodology.md) | What the score means, how it is measured, what it leaves out |
 | [`identities.json`](identities.json) | The standard accounting equations by name, with a plain formula and the accounting rule each comes from |
 | [`../../scripts/accuracy/accuracy_check.sql`](../../scripts/accuracy/accuracy_check.sql) | A DuckDB script that tests those equations on the free sample |
@@ -31,7 +31,7 @@ What you can check without trusting us: every equation in the script, every figu
 
 ## Questions
 
-* **How should I read the headline?** As the share of evaluable S&P 500-universe annual filings that pass every check of the score (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.78 %<!-- /accuracy --> modern-era, <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.84 %<!-- /accuracy --> overall at the <!-- accuracy:measured_at:date -->2026-12-26<!-- /accuracy --> measurement), never as a claim about the full universe of 28,000+ companies. A filing that fails one check is not a filing full of errors: `baseline.json` ranks the failing checks in `top_remaining_pareto`.
+* **How should I read the headline?** As the share of evaluable S&P 500-universe annual filings that pass every check of the score (<!-- accuracy:standardized_facts.by_era.modern_2010_onward.accuracy_pct:pct -->96.79 %<!-- /accuracy --> modern-era, <!-- accuracy:standardized_facts.overall.accuracy_pct:pct -->97.85 %<!-- /accuracy --> overall at the <!-- accuracy:measured_at:date -->2027-01-02<!-- /accuracy --> measurement), never as a claim about the full universe of 28,000+ companies. A filing that fails one check is not a filing full of errors: `baseline.json` ranks the failing checks in `top_remaining_pareto`.
 
 * **Why are some facts not mapped to a standard name?** Companies use thousands of tags, many of them their own. A fact whose tag has no standard name stays in the data with `standard_concept = 'Other'`. For most of them that is right; the rest are gaps we still have to close, counted in [`baseline.json`](baseline.json) (`unstandardized_facts`).
 
